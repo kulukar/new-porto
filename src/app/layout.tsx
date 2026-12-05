@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { SakugaScripts } from "@/components/sakuga/SakugaScripts";
 import { siteConfig } from "@/data/site";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const geistSans = Geist({

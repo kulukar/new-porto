@@ -14,6 +14,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
+import { pauseSmoothScroll, resumeSmoothScroll } from "@/lib/smoothScroll";
 
 export interface LightboxImage {
   src: string;
@@ -244,8 +245,10 @@ function LightboxDialog({
     const root = document.documentElement;
     const previous = root.style.overflow;
     root.style.overflow = "hidden";
+    pauseSmoothScroll();
     return () => {
       root.style.overflow = previous;
+      resumeSmoothScroll();
     };
   }, []);
 
@@ -378,6 +381,7 @@ function LightboxDialog({
       <div
         ref={scrollRef}
         tabIndex={0}
+        data-lenis-prevent
         role="group"
         aria-label="Image viewer"
         onPointerDown={handlePointerDown}
@@ -439,8 +443,7 @@ function LightboxDialog({
             <span aria-hidden="true">←</span>
           </button>
           <span className="min-w-16 text-center text-sm text-white/70 tabular-nums">
-            {index + 1} /{" "}
-            {images.length}
+            {index + 1} / {images.length}
           </span>
           <button
             type="button"

@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
-import { animateScrollTo, cancelSmoothScroll } from "@/lib/smoothScroll";
+import {
+  animateScrollTo,
+  destroySmoothScroll,
+  startSmoothScroll,
+} from "@/lib/smoothScroll";
 
 export function SmoothScroll() {
   useEffect(() => {
+    startSmoothScroll();
+
     const handleAnchorClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -23,44 +29,17 @@ export function SmoothScroll() {
       if (!sectionEl) return;
 
       event.preventDefault();
-      const top = sectionEl.getBoundingClientRect().top + window.scrollY;
-      animateScrollTo(top, { duration: 0.78 });
+      animateScrollTo(sectionEl);
       if (window.location.hash) {
         window.history.replaceState(null, "", url.pathname + url.search);
       }
     };
 
-    const handleUserScroll = () => {
-      cancelSmoothScroll();
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.key === "ArrowUp" ||
-        e.key === "ArrowDown" ||
-        e.key === "PageUp" ||
-        e.key === "PageDown" ||
-        e.key === "Home" ||
-        e.key === "End" ||
-        e.key === " "
-      ) {
-        cancelSmoothScroll();
-      }
-    };
-
-    window.addEventListener("wheel", handleUserScroll, { passive: true });
     document.addEventListener("click", handleAnchorClick, true);
-    window.addEventListener("touchstart", handleUserScroll, {
-      passive: true,
-    });
-    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      cancelSmoothScroll();
-      window.removeEventListener("wheel", handleUserScroll);
       document.removeEventListener("click", handleAnchorClick, true);
-      window.removeEventListener("touchstart", handleUserScroll);
-      window.removeEventListener("keydown", handleKeyDown);
+      destroySmoothScroll();
     };
   }, []);
 
