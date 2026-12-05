@@ -1,26 +1,320 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "../styles/tokens.css";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-brand-50: var(--color-brand-50);
+  --color-brand-100: var(--color-brand-100);
+  --color-brand-600: var(--color-brand-600);
+  --color-brand-700: var(--color-brand-700);
+
+  --color-ink-950: var(--color-ink-950);
+  --color-ink-700: var(--color-ink-700);
+  --color-ink-500: var(--color-ink-500);
+
+  --color-line-200: var(--color-line-200);
+  --color-surface-0: var(--color-surface-0);
+  --color-surface-50: var(--color-surface-50);
+  --color-surface-100: var(--color-surface-100);
+
+  --color-charcoal-950: var(--color-charcoal-950);
+  --color-charcoal-900: var(--color-charcoal-900);
+  --color-charcoal-800: var(--color-charcoal-800);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
+  --font-title: var(--font-vois-rainy);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-dot-wave: dot-wave 1.2s ease-in-out infinite;
+  --animate-marquee-up: marquee-up 28s linear infinite;
+  --animate-marquee-up-slow: marquee-up 34s linear infinite;
+  --animate-marquee-down: marquee-down 32s linear infinite;
+
+  @keyframes dot-wave {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0) scale(1);
+      opacity: 0.35;
+    }
+    30% {
+      transform: translateY(-4px) scale(1.15);
+      opacity: 1;
+    }
+  }
+
+  @keyframes marquee-up {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(0, -50%, 0);
+    }
+  }
+
+  @keyframes marquee-down {
+    0% {
+      transform: translate3d(0, -50%, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface-0);
+  color: var(--color-ink-950);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+.hero-sky-scrim {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.14) 14%,
+      rgba(255, 255, 255, 0) 26%
+    ),
+    radial-gradient(
+      ellipse 72% 42% at 50% 48%,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(255, 255, 255, 0.24) 52%,
+      rgba(255, 255, 255, 0) 100%
+    );
+}
+
+.figma-dot-grid {
+  background-color: var(--color-charcoal-950);
+  background-image: radial-gradient(rgb(255 255 255 / 11%) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.figma-dot-mask {
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black 12%,
+    black 88%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dot-wave {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .animate-marquee-up,
+  .animate-marquee-up-slow,
+  .animate-marquee-down {
+    animation: none;
+  }
+}
+
+sakuga-button::part(button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+sakuga-button:not([variant="secondary"])::part(button) {
+  background: var(--color-brand-600);
+  color: var(--color-surface-0);
+  border-color: var(--color-brand-600);
+}
+
+sakuga-button:not([variant="secondary"]):hover::part(button) {
+  background: var(--color-brand-700);
+  border-color: var(--color-brand-700);
+}
+
+sakuga-button[variant="secondary"]::part(button) {
+  background: var(--color-surface-0);
+  color: var(--color-ink-950);
+  border-color: var(--color-line-200);
+}
+
+sakuga-button[variant="secondary"]:hover::part(button) {
+  border-color: var(--color-brand-600);
+  color: var(--color-brand-600);
+}
+
+.sakuga-nav-btn::part(button) {
+  min-height: 38px;
+  padding: 8px 16px;
+}
+
+.sakuga-on-dark {
+  --sk-card: var(--color-charcoal-900);
+  --sk-ink: var(--color-surface-0);
+  --sk-alt-line: var(--color-charcoal-800);
+  --sk-alt-sh: none;
+}
+
+.sakuga-on-dark sakuga-button[variant="secondary"]::part(button) {
+  background: var(--color-charcoal-900);
+  color: var(--color-surface-0);
+  border-color: var(--color-charcoal-800);
+}
+
+.sakuga-on-dark sakuga-button[variant="secondary"]:hover::part(button) {
+  border-color: rgb(255 255 255 / 35%);
+  color: var(--color-surface-0);
+}
+
+.sakuga-on-dark sakuga-tabs::part(tabs) {
+  border-color: var(--color-charcoal-800);
+  background: var(--color-charcoal-900);
+  box-shadow: none;
+}
+
+.sakuga-on-dark sakuga-tabs::part(indicator) {
+  border-color: var(--color-charcoal-800);
+  background: var(--color-charcoal-800);
+  box-shadow: none;
+}
+
+.sakuga-on-dark sakuga-tabs::part(tab) {
+  color: rgb(255 255 255 / 80%);
+}
+
+sakuga-tabs {
+  margin-top: 0;
+}
+
+sakuga-tabs::part(tabs) {
+  padding: 4px;
+  border: 1px solid var(--color-line-200);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 85%);
+  box-shadow: var(--shadow-soft);
+}
+
+sakuga-tabs::part(indicator) {
+  top: 4px;
+  bottom: 4px;
+  margin-left: 0;
+  border: 1px solid var(--color-line-200);
+  border-radius: 6px;
+  background: var(--color-surface-0);
+  box-shadow: 0 1px 2px rgb(17 19 24 / 6%);
+}
+
+sakuga-tabs::part(tab) {
+  padding: 7px 14px;
+  border-left-color: transparent;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--color-ink-700);
+}
+
+sakuga-tooltip {
+  margin-top: 0;
+}
+
+sakuga-tooltip::part(button) {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-line-200);
+  background: var(--color-surface-50);
+  box-shadow: none;
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink-700);
+}
+
+sakuga-tooltip:hover::part(button) {
+  border-color: var(--color-brand-600);
+  color: var(--color-brand-600);
+}
+
+sakuga-tooltip::part(tip) {
+  padding: 10px 12px;
+  border: 1px solid var(--color-line-200);
+  border-radius: 10px;
+  background: var(--color-surface-0);
+  box-shadow: var(--shadow-popover);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--color-ink-950);
+}
+
+sakuga-toast::part(toast) {
+  border: 1px solid var(--color-line-200);
+  border-radius: 12px;
+  background: var(--color-surface-0);
+  box-shadow: var(--shadow-popover);
+  font-family: var(--font-geist-sans), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-950);
+}
+
+sakuga-button:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  background: var(--color-brand-600);
+  color: var(--color-surface-0);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+sakuga-button[variant="secondary"]:not(:defined) {
+  background: var(--color-surface-0);
+  color: var(--color-ink-950);
+  border: 1px solid var(--color-line-200);
+}
+
+.sakuga-on-dark sakuga-button[variant="secondary"]:not(:defined) {
+  background: var(--color-charcoal-900);
+  color: var(--color-surface-0);
+  border-color: var(--color-charcoal-800);
+}
+
+sakuga-tooltip:not(:defined) {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line-200);
+  font-size: 12px;
+  color: var(--color-ink-700);
+}
+
+sakuga-toast:not(:defined) {
+  display: block;
+  width: 236px;
+  height: 56px;
+  visibility: hidden;
+}
+
+sakuga-tabs:not(:defined) {
+  display: inline-flex;
+  min-height: 44px;
 }

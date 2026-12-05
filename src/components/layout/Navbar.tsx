@@ -1,0 +1,409 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { Container } from "@/components/ui/Container";
+import { SakugaLinkButton } from "@/components/ui/SakugaLinkButton";
+import type { ActionLink, NavItem, SiteBrand } from "@/domain/navigation";
+import { cn } from "@/lib/cn";
+import { animateScrollTo } from "@/lib/smoothScroll";
+
+interface NavbarProps {
+  brand: SiteBrand;
+  navigation: readonly NavItem[];
+  resumeAction?: ActionLink;
+  activeHref?: string;
+  tone?: "light" | "dark";
+}
+
+function ExternalArrowIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ArrowUpIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M8 12.5V3.5M8 3.5L4 7.5M8 3.5L12 7.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function Navbar({
+  brand,
+  navigation,
+  resumeAction,
+  activeHref = "/",
+  tone = "light",
+}: NavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showBottomDock, setShowBottomDock] = useState(false);
+  const [currentHref, setCurrentHref] = useState(activeHref);
+  const isDarkHeader = tone === "dark";
+
+  useEffect(() => {
+    const updateScrollState = () => {
+      const heroEl = document.getElementById("hero");
+      const pastHero = heroEl
+        ? heroEl.getBoundingClientRect().bottom <= 80
+        : window.scrollY > 140;
+
+      setShowBottomDock(pastHero);
+      if (pastHero) {
+        setMenuOpen(false);
+      }
+
+      if (!heroEl) {
+        setCurrentHref(activeHref);
+        return;
+      }
+
+      const markerY = window.innerHeight * 0.42;
+      const sections: Array<{ id: string; href: string }> = [
+        { id: "work", href: "/#work" },
+        { id: "hero", href: "/" },
+      ];
+
+      for (const section of sections) {
+        const el = document.getElementById(section.id);
+        if (el && el.getBoundingClientRect().top <= markerY) {
+          setCurrentHref(section.href);
+          return;
+        }
+      }
+
+      setCurrentHref(activeHref);
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, [activeHref]);
+
+  function handleBackToTop() {
+    animateScrollTo(0);
+  }
+
+  return (
+    <>
+      <header className="absolute inset-x-0 top-0 z-30">
+        <Container className="flex h-20 items-center justify-between gap-4">
+          <BrandLogo brand={brand} tone={tone} />
+
+          <div className="hidden items-center gap-2.5 md:flex">
+            <nav
+              aria-label="Main navigation"
+              className={cn(
+                "rounded-full border p-1 backdrop-blur-md",
+                isDarkHeader
+                  ? "border-white/12 bg-charcoal-900/75"
+                  : "border-white/65 bg-surface-0/72 shadow-[0_8px_24px_rgb(17_19_24/6%)]",
+              )}
+            >
+              <ul className="flex items-center gap-0.5">
+                {navigation.map((item) => {
+                  const isActive = item.href === activeHref;
+
+                  return (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        aria-current={isActive ? "page" : undefined}
+                        className={cn(
+                          "relative inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
+                          isDarkHeader
+                            ? isActive
+                              ? "text-surface-0"
+                              : "text-surface-0/70 hover:bg-charcoal-800/60 hover:text-surface-0"
+                            : isActive
+                              ? "text-brand-600"
+                              : "text-ink-800 hover:bg-surface-0/65 hover:text-ink-950",
+                        )}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="top-nav-active-pill"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                            }}
+                            aria-hidden="true"
+                            className={cn(
+                              "absolute inset-0 rounded-full",
+                              isDarkHeader
+                                ? "bg-charcoal-800"
+                                : "bg-surface-0 shadow-[0_1px_3px_rgb(17_19_24/8%)]",
+                            )}
+                          />
+                        )}
+                        <span className="relative z-10">{item.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            {resumeAction && (
+              <SakugaLinkButton
+                href={resumeAction.href}
+                external={resumeAction.external}
+                className="sakuga-nav-btn"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{resumeAction.label}</span>
+                  <ExternalArrowIcon />
+                </span>
+              </SakugaLinkButton>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className={cn(
+              "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 md:hidden",
+              isDarkHeader
+                ? "border-white/12 bg-charcoal-900/75 text-surface-0 hover:bg-charcoal-800"
+                : "border-white/65 bg-surface-0/75 text-ink-950 shadow-[0_6px_18px_rgb(17_19_24/8%)] hover:bg-surface-0",
+            )}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            aria-label={
+              menuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+            >
+              {menuOpen ? (
+                <path
+                  d="M5 5L15 15M15 5L5 15"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+              ) : (
+                <path
+                  d="M3.5 6H16.5M3.5 10H16.5M3.5 14H16.5"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                />
+              )}
+            </svg>
+          </button>
+        </Container>
+
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden"
+            >
+              <Container>
+                <nav
+                  id="mobile-navigation"
+                  aria-label="Mobile navigation"
+                  className={cn(
+                    "rounded-2xl border p-3 backdrop-blur-xl",
+                    isDarkHeader
+                      ? "border-white/12 bg-charcoal-900/90"
+                      : "border-white/65 bg-surface-0/88 shadow-[0_14px_36px_rgb(17_19_24/10%)]",
+                  )}
+                >
+                  <ul className="flex flex-col gap-1">
+                    {navigation.map((item) => {
+                      const isActive = item.href === activeHref;
+
+                      return (
+                        <li key={item.label}>
+                          <Link
+                            href={item.href}
+                            aria-current={isActive ? "page" : undefined}
+                            onClick={() => setMenuOpen(false)}
+                            className={cn(
+                              "flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
+                              isDarkHeader
+                                ? isActive
+                                  ? "bg-charcoal-800 text-surface-0"
+                                  : "text-surface-0/80 hover:bg-charcoal-800/60"
+                                : isActive
+                                  ? "bg-brand-50 text-brand-600"
+                                  : "text-ink-950 hover:bg-surface-50",
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  {resumeAction && (
+                    <div
+                      className={cn(
+                        "mt-2 border-t pt-2",
+                        isDarkHeader ? "border-white/10" : "border-line-200",
+                      )}
+                    >
+                      <a
+                        href={resumeAction.href}
+                        target={resumeAction.external ? "_blank" : undefined}
+                        rel={
+                          resumeAction.external
+                            ? "noopener noreferrer"
+                            : undefined
+                        }
+                        onClick={() => setMenuOpen(false)}
+                        className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-medium text-surface-0 transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                      >
+                        <span>{resumeAction.label}</span>
+                        <ExternalArrowIcon />
+                      </a>
+                    </div>
+                  )}
+                </nav>
+              </Container>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-2.5 sm:bottom-6">
+        <AnimatePresence>
+          {showBottomDock && (
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 14, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 380, damping: 28 }}
+              className="pointer-events-auto max-w-full rounded-full border border-white/15 bg-charcoal-950/75 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+            >
+              <nav
+                aria-label="Floating bottom navigation"
+                className="flex items-center gap-1 overflow-x-auto sm:gap-1.5"
+              >
+                <ul className="flex items-center gap-0.5 sm:gap-1">
+                  {navigation.map((item) => {
+                    const isActive = item.href === currentHref;
+
+                    return (
+                      <li key={item.label}>
+                        <Link
+                          href={item.href}
+                          aria-current={isActive ? "page" : undefined}
+                          className={cn(
+                            "relative inline-flex min-h-9 items-center rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-9 sm:px-3.5 sm:text-sm",
+                            isActive
+                              ? "text-ink-950"
+                              : "text-surface-0/75 hover:bg-white/10 hover:text-surface-0",
+                          )}
+                        >
+                          {isActive && (
+                            <motion.span
+                              layoutId="bottom-dock-active-pill"
+                              transition={{
+                                type: "spring",
+                                stiffness: 420,
+                                damping: 32,
+                              }}
+                              aria-hidden="true"
+                              className="absolute inset-0 rounded-full bg-surface-0 shadow-[0_1px_4px_rgba(0,0,0,0.22)]"
+                            />
+                          )}
+                          <span className="relative z-10">{item.label}</span>
+                          {isActive && (
+                            <span
+                              aria-hidden="true"
+                              className="relative z-10 ml-1.5 h-1.5 w-1.5 rounded-full bg-brand-600"
+                            />
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <span
+                  aria-hidden="true"
+                  className="mx-0.5 h-4 w-px shrink-0 bg-white/12 sm:mx-1"
+                />
+
+                {resumeAction && (
+                  <a
+                    href={resumeAction.href}
+                    target={resumeAction.external ? "_blank" : undefined}
+                    rel={
+                      resumeAction.external ? "noopener noreferrer" : undefined
+                    }
+                    className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-surface-0 transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-0 sm:px-4 sm:text-sm"
+                  >
+                    <span>{resumeAction.label}</span>
+                    <ExternalArrowIcon />
+                  </a>
+                )}
+
+                <motion.button
+                  type="button"
+                  onClick={handleBackToTop}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                  aria-label="Scroll back to top"
+                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/8 text-surface-0 transition-colors duration-150 hover:border-white/35 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-0"
+                >
+                  <ArrowUpIcon />
+                </motion.button>
+              </nav>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
+  );
+}

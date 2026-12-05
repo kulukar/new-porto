@@ -1,0 +1,167 @@
+export interface HeroArtwork {
+  backgroundSrc: string;
+  characterSrc: string;
+  characterAlt: string;
+  characterHoverSrc: string;
+  characterHoverAlt: string;
+}
+
+export interface CharacterThought {
+  id: string;
+  message: string;
+}
+
+export interface HeroContent {
+  title: string;
+  description: string;
+  artwork: HeroArtwork;
+  thoughts: readonly CharacterThought[];
+}
+
+export interface CaseStudyDecision {
+  title: string;
+  body: string;
+}
+
+export interface CaseStudyMetric {
+  value: string;
+  label: string;
+}
+
+export interface CaseStudyScreen {
+  imageSrc: string;
+  imageAlt: string;
+  title: string;
+  body: string;
+}
+
+export interface CaseStudyVisualSystem {
+  fonts: readonly { name: string; usage: string }[];
+  colors: readonly { name: string; hex: string; usage: string }[];
+}
+
+export interface CaseStudy {
+  role: string;
+  platform: string;
+  context: readonly string[];
+  userGoal?: string;
+  scope?: readonly string[];
+  decisions: readonly CaseStudyDecision[];
+  visualSystem?: CaseStudyVisualSystem;
+  screens?: readonly CaseStudyScreen[];
+  outcome?: {
+    body: readonly string[];
+    metrics?: readonly CaseStudyMetric[];
+  };
+  reflection?: string;
+}
+
+export interface ProjectSlot {
+  slug: string;
+  title: string;
+  shortDescription: string;
+  discipline: string;
+  client?: string;
+  period?: string;
+  imageSrc?: string;
+  imageAlt: string;
+  userFlowSrc?: string;
+  wireframeSrc?: string;
+  gallery?: readonly string[];
+  caseStudy?: CaseStudy;
+}
+
+export interface SelectedWorkContent {
+  heading: string;
+  backgroundSrc?: string;
+  projects: readonly ProjectSlot[];
+}
+
+export type PlaygroundExperimentId = "avera" | "kanso" | "forma";
+
+export interface PlaygroundExperiment {
+  id: PlaygroundExperimentId;
+  frameLabel: string;
+  category: string;
+  title: string;
+  description: string;
+  images: readonly string[];
+  imageAlt: string;
+  aspect: "16/10" | "4/3";
+  dimensions: string;
+  initialX: number;
+  initialY: number;
+  width: number;
+}
+
+export interface PlaygroundContent {
+  heading: string;
+  description: string;
+  experiments: readonly PlaygroundExperiment[];
+}
+
+export type SocialPlatform =
+  | "linkedin"
+  | "resume"
+  | "dribbble"
+  | "behance"
+  | "instagram"
+  | "github";
+
+export interface SocialLinkItem {
+  platform: SocialPlatform;
+  label: string;
+  href: string;
+  iconSrc?: string;
+  external?: boolean;
+}
+
+export interface ContactContent {
+  statusText: string;
+  headingLead: string;
+  headingMuted: string;
+  description: string;
+  ctaLabel: string;
+  ctaHref: string;
+  emailLabel: string;
+  email: string;
+  socialLabel: string;
+  socialLinks: readonly SocialLinkItem[];
+  backToTopLabel: string;
+  copyright: string;
+  backgroundSrc?: string;
+}
+
+export interface ExperienceHighlight {
+  label?: string;
+  period?: string;
+  text: string;
+}
+
+export interface WorkExperienceItem {
+  id: string;
+  step: string;
+  shortLabel: string;
+  period: string;
+  isCurrent?: boolean;
+  role: string;
+  company: string;
+  initial: string;
+  summary: string;
+  layoutKind: "pillars" | "projects";
+  highlights: readonly ExperienceHighlight[];
+}
+
+export interface AboutContent {
+  statusText: string;
+  heading: string;
+  leadStart: string;
+  leadMuted: string;
+  bio: string;
+  portraitSrc: string;
+  portraitAlt: string;
+  thoughts: readonly string[];
+  workHeading: string;
+  workLead: string;
+  experiences: readonly WorkExperienceItem[];
+}

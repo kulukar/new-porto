@@ -1,0 +1,47 @@
+:root {
+  color-scheme: light;
+
+  --color-brand-50: #f5f6ff;
+  --color-brand-100: #e9ecff;
+  --color-brand-600: #1425e7;
+  --color-brand-700: #101ec2;
+
+  --color-ink-950: #111318;
+  --color-ink-700: #454955;
+  --color-ink-500: #737987;
+
+  --color-line-200: #e7e9ef;
+  --color-surface-0: #ffffff;
+  --color-surface-50: #f7f8fa;
+  --color-surface-100: #f0f2f5;
+
+  --color-charcoal-950: #111318;
+  --color-charcoal-900: #191c24;
+  --color-charcoal-800: #292e3a;
+
+  --color-success-600: #16835d;
+  --color-warning-600: #a96712;
+  --color-danger-600: #c43d4b;
+
+  --shadow-soft: 0 4px 16px rgb(17 19 24 / 5%);
+  --shadow-popover: 0 12px 32px rgb(17 19 24 / 10%);
+
+  --sk-card: var(--color-surface-0);
+  --sk-ink: var(--color-ink-950);
+  --sk-dim: var(--color-ink-500);
+  --sk-soft: var(--color-brand-100);
+  --sk-pri: var(--color-brand-600);
+  --sk-pri-ink: var(--color-surface-0);
+  --sk-acc: var(--color-brand-600);
+  --sk-track: var(--color-line-200);
+  --sk-r: 10px;
+  --sk-bw: 1px;
+  --sk-sh: var(--shadow-soft);
+  --sk-btn-sh: var(--shadow-soft);
+  --sk-btn-line: var(--color-brand-600);
+  --sk-alt-sh: var(--shadow-soft);
+  --sk-alt-line: var(--color-line-200);
+  --sk-tick: var(--color-brand-600);
+  --sk-fill: var(--color-brand-600);
+  --sk-on-pri: var(--color-surface-0);
+}

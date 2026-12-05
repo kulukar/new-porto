@@ -1,0 +1,243 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ContactSection } from "@/components/layout/ContactSection";
+import { Navbar } from "@/components/layout/Navbar";
+import { MotionFade } from "@/components/motion/MotionFade";
+import { Container } from "@/components/ui/Container";
+import { SakugaLinkButton } from "@/components/ui/SakugaLinkButton";
+import { contactContent } from "@/data/contact";
+import {
+  getProjectBySlug,
+  getProjectPosition,
+  getProjectSlugParams,
+} from "@/data/projects";
+import { siteConfig } from "@/data/site";
+import {
+  CaseStudyContext,
+  CaseStudyDecisions,
+  CaseStudyOutcome,
+  CaseStudyOverview,
+  CaseStudyReflection,
+  CaseStudyScope,
+  CaseStudyScreens,
+  CaseStudyVisualSystemSection,
+} from "@/features/work/components/CaseStudySections";
+import { pageMetadata } from "@/lib/metadata";
+
+export function generateStaticParams() {
+  return getProjectSlugParams();
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/work/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getProjectBySlug(slug);
+
+  if (!project) {
+    return { title: `Not found — ${siteConfig.brand.name}` };
+  }
+
+  return pageMetadata({
+    title: `${project.title} — ${siteConfig.brand.name}`,
+    description: project.shortDescription,
+    path: `/work/${project.slug}`,
+    useSiteImage: false,
+  });
+}
+
+export default async function CaseStudyPage({
+  params,
+}: PageProps<"/work/[slug]">) {
+  const { slug } = await params;
+  const position = getProjectPosition(slug);
+
+  if (!position) {
+    notFound();
+  }
+
+  const { project, index, total, next: nextProject } = position;
+  const { caseStudy } = project;
+
+  const counterLabel = `${String(index + 1).padStart(2, "0")} / ${String(
+    total,
+  ).padStart(2, "0")}`;
+
+  return (
+    <div className="sakuga-on-dark relative flex min-h-screen flex-col bg-charcoal-950 text-surface-0">
+      <Navbar
+        brand={siteConfig.brand}
+        navigation={siteConfig.navigation}
+        resumeAction={siteConfig.resumeAction}
+        activeHref="/#work"
+        tone="dark"
+      />
+
+      <main className="flex-1 pt-28 pb-20 sm:pt-32 sm:pb-24">
+        <Container className="max-w-5xl">
+          <MotionFade>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <SakugaLinkButton href="/work" variant="secondary">
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true">←</span>
+                  <span>All Work</span>
+                </span>
+              </SakugaLinkButton>
+
+              <span className="font-mono text-sm font-medium text-surface-0/55 tabular-nums">
+                {counterLabel}
+              </span>
+            </div>
+
+            <header className="mt-10">
+              <p className="text-sm font-medium text-brand-100">
+                {project.discipline}
+              </p>
+
+              <h1 className="mt-3 font-title text-[clamp(2.25rem,5vw,4.25rem)] font-normal leading-[1.02] text-surface-0">
+                {project.title}
+              </h1>
+
+              <p className="mt-5 max-w-[62ch] text-base leading-[1.65] text-surface-0/80 sm:text-lg">
+                {project.shortDescription}
+              </p>
+
+              <CaseStudyOverview project={project} />
+            </header>
+          </MotionFade>
+        </Container>
+
+        {project.imageSrc && (
+          <MotionFade
+            delay={0.08}
+            className="mx-auto mt-12 w-full max-w-[1440px] px-4 sm:mt-14 sm:px-6 lg:px-10"
+          >
+            <Image
+              src={project.imageSrc}
+              alt={project.imageAlt}
+              width={3200}
+              height={2000}
+              priority
+              sizes="(max-width: 1440px) 96vw, 1440px"
+              className="block h-auto w-full"
+            />
+          </MotionFade>
+        )}
+
+        {caseStudy && <CaseStudyContext caseStudy={caseStudy} />}
+        {caseStudy?.scope && caseStudy.scope.length > 0 && (
+          <CaseStudyScope scope={caseStudy.scope} />
+        )}
+
+        {(project.userFlowSrc || project.wireframeSrc) && (
+          <section className="mt-16 space-y-16 sm:mt-20 sm:space-y-20">
+            {project.userFlowSrc && (
+              <div>
+                <Container className="max-w-5xl">
+                  <h2 className="border-t border-white/10 pt-8 text-sm font-medium tracking-[0.06em] uppercase text-white/60">
+                    User Flow
+                  </h2>
+                </Container>
+                <div className="mx-auto mt-6 w-full max-w-[1440px] px-4 sm:mt-8 sm:px-6 lg:px-10">
+                  <Image
+                    src={project.userFlowSrc}
+                    alt={`${project.title} user flow diagram`}
+                    width={1536}
+                    height={1024}
+                    sizes="(max-width: 1440px) 96vw, 1440px"
+                    className="block h-auto w-full"
+                  />
+                </div>
+              </div>
+            )}
+
+            {project.wireframeSrc && (
+              <div>
+                <Container className="max-w-5xl">
+                  <h2 className="border-t border-white/10 pt-8 text-sm font-medium tracking-[0.06em] uppercase text-white/60">
+                    Wireframes
+                  </h2>
+                </Container>
+                <div className="mx-auto mt-6 w-full max-w-[1440px] px-4 sm:mt-8 sm:px-6 lg:px-10">
+                  <Image
+                    src={project.wireframeSrc}
+                    alt={`${project.title} wireframe screens`}
+                    width={3200}
+                    height={2000}
+                    sizes="(max-width: 1440px) 96vw, 1440px"
+                    className="block h-auto w-full"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {caseStudy && caseStudy.decisions.length > 0 && (
+          <CaseStudyDecisions decisions={caseStudy.decisions} />
+        )}
+
+        {caseStudy?.visualSystem && (
+          <CaseStudyVisualSystemSection
+            visualSystem={caseStudy.visualSystem}
+          />
+        )}
+
+        {caseStudy?.screens && caseStudy.screens.length > 0 ? (
+          <CaseStudyScreens screens={caseStudy.screens} />
+        ) : (
+          project.gallery &&
+          project.gallery.length > 0 && (
+          <section className="mt-16 sm:mt-20">
+            <Container className="max-w-5xl">
+              <h2 className="border-t border-white/10 pt-8 text-sm font-medium tracking-[0.06em] uppercase text-white/60">
+                Interface Screens
+              </h2>
+            </Container>
+
+            <div className="mx-auto mt-6 flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:mt-8 sm:gap-10 sm:px-6 lg:gap-12 lg:px-10">
+              {project.gallery.map((src, index) => (
+                <Image
+                  key={src}
+                  src={src}
+                  alt={`${project.title} screen ${index + 1}`}
+                  width={3200}
+                  height={2000}
+                  sizes="(max-width: 1440px) 96vw, 1440px"
+                  className="block h-auto w-full"
+                />
+              ))}
+            </div>
+          </section>
+          )
+        )}
+
+        {caseStudy?.outcome && <CaseStudyOutcome outcome={caseStudy.outcome} />}
+        {caseStudy?.reflection && (
+          <CaseStudyReflection reflection={caseStudy.reflection} />
+        )}
+
+        {nextProject && nextProject.slug !== project.slug && (
+          <Container className="max-w-5xl">
+            <div className="mt-20 flex items-center justify-between gap-4 border-t border-white/10 pt-10">
+              <span className="text-xs font-medium tracking-[0.06em] uppercase text-white/50">
+                Next Project
+              </span>
+              <Link
+                href={`/work/${nextProject.slug}`}
+                className="inline-flex items-center gap-2 text-lg font-medium text-surface-0 transition-colors hover:text-brand-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
+              >
+                <span>{nextProject.title}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </Container>
+        )}
+      </main>
+
+      <ContactSection content={contactContent} />
+    </div>
+  );
+}
