@@ -5,14 +5,12 @@ import { animate, type AnimationPlaybackControls } from "motion/react";
 const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 let activeScrollAnimation: AnimationPlaybackControls | null = null;
-let virtualTargetY: number | null = null;
 
 export function cancelSmoothScroll() {
   if (activeScrollAnimation) {
     activeScrollAnimation.stop();
     activeScrollAnimation = null;
   }
-  virtualTargetY = null;
 }
 
 export function getMaxScrollY(): number {
@@ -20,10 +18,6 @@ export function getMaxScrollY(): number {
     0,
     document.documentElement.scrollHeight - window.innerHeight,
   );
-}
-
-export function getCurrentTargetScrollY(): number {
-  return virtualTargetY ?? window.scrollY;
 }
 
 export function animateScrollTo(
@@ -44,12 +38,10 @@ export function animateScrollTo(
     activeScrollAnimation = null;
   }
 
-  virtualTargetY = clamped;
   const startY = window.scrollY;
 
   if (Math.abs(clamped - startY) < 1) {
     window.scrollTo({ top: clamped, behavior: "instant" });
-    virtualTargetY = null;
     return;
   }
 
@@ -61,7 +53,6 @@ export function animateScrollTo(
     },
     onComplete: () => {
       activeScrollAnimation = null;
-      virtualTargetY = null;
     },
   });
 }

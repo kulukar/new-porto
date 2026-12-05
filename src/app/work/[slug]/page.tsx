@@ -8,6 +8,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { MotionFade } from "@/components/motion/MotionFade";
 import { Container } from "@/components/ui/Container";
 import { SakugaLinkButton } from "@/components/ui/SakugaLinkButton";
+import { ZoomableImage } from "@/components/ui/ZoomableImage";
 import { contactContent } from "@/data/contact";
 import {
   getProjectBySlug,
@@ -56,7 +57,7 @@ export default function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
         brand={siteConfig.brand}
         navigation={siteConfig.navigation}
         resumeAction={siteConfig.resumeAction}
-        activeHref="/#work"
+        activeHref="/work"
         tone="dark"
       />
 
@@ -99,6 +100,13 @@ async function CaseStudyContent({
 
   const { project, index, total, next: nextProject } = position;
   const { caseStudy } = project;
+
+  const galleryImages = (project.gallery ?? []).map((src, index) => ({
+    src,
+    alt: `${project.title} screen ${index + 1}`,
+    width: 2880,
+    height: 1800,
+  }));
 
   const counterLabel = `${String(index + 1).padStart(2, "0")} / ${String(
     total,
@@ -147,8 +155,8 @@ async function CaseStudyContent({
           <Image
             src={project.imageSrc}
             alt={project.imageAlt}
-            width={3200}
-            height={2000}
+            width={2880}
+            height={1800}
             preload
             sizes="(max-width: 1440px) 96vw, 1440px"
             className="block h-auto w-full"
@@ -171,11 +179,16 @@ async function CaseStudyContent({
                 </h2>
               </Container>
               <div className="mx-auto mt-6 w-full max-w-[1440px] px-4 sm:mt-8 sm:px-6 lg:px-10">
-                <Image
-                  src={project.userFlowSrc}
-                  alt={`${project.title} user flow diagram`}
-                  width={1536}
-                  height={1024}
+                <ZoomableImage
+                  images={[
+                    {
+                      src: project.userFlowSrc,
+                      alt: `${project.title} user flow diagram`,
+                      title: "User flow",
+                      width: 1536,
+                      height: 1024,
+                    },
+                  ]}
                   sizes="(max-width: 1440px) 96vw, 1440px"
                   className="block h-auto w-full"
                 />
@@ -191,11 +204,16 @@ async function CaseStudyContent({
                 </h2>
               </Container>
               <div className="mx-auto mt-6 w-full max-w-[1440px] px-4 sm:mt-8 sm:px-6 lg:px-10">
-                <Image
-                  src={project.wireframeSrc}
-                  alt={`${project.title} wireframe screens`}
-                  width={3200}
-                  height={2000}
+                <ZoomableImage
+                  images={[
+                    {
+                      src: project.wireframeSrc,
+                      alt: `${project.title} wireframe screens`,
+                      title: "Wireframes",
+                      width: 2880,
+                      height: 1800,
+                    },
+                  ]}
                   sizes="(max-width: 1440px) 96vw, 1440px"
                   className="block h-auto w-full"
                 />
@@ -227,12 +245,10 @@ async function CaseStudyContent({
 
             <div className="mx-auto mt-6 flex w-full max-w-[1440px] flex-col gap-6 px-4 sm:mt-8 sm:gap-10 sm:px-6 lg:gap-12 lg:px-10">
               {project.gallery.map((src, index) => (
-                <Image
+                <ZoomableImage
                   key={src}
-                  src={src}
-                  alt={`${project.title} screen ${index + 1}`}
-                  width={3200}
-                  height={2000}
+                  images={galleryImages}
+                  index={index}
                   sizes="(max-width: 1440px) 96vw, 1440px"
                   className="block h-auto w-full"
                 />

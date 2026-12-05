@@ -1,53 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import {
-  animateScrollTo,
-  cancelSmoothScroll,
-  getCurrentTargetScrollY,
-} from "@/lib/smoothScroll";
-
-function isNestedScrollable(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.closest("[role='dialog']")) return true;
-
-  let current: HTMLElement | null = target;
-  while (current && current !== document.body) {
-    const style = window.getComputedStyle(current);
-    const overflowY = style.overflowY;
-    const canScrollY =
-      (overflowY === "auto" || overflowY === "scroll") &&
-      current.scrollHeight > current.clientHeight + 2;
-    if (canScrollY) return true;
-    current = current.parentElement;
-  }
-  return false;
-}
+import { animateScrollTo, cancelSmoothScroll } from "@/lib/smoothScroll";
 
 export function SmoothScroll() {
   useEffect(() => {
-    const reducedMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const handleWheel = (event: WheelEvent) => {
-      if (reducedMedia.matches) return;
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      if (isNestedScrollable(event.target)) return;
-
-      const delta =
-        event.deltaMode === 1
-          ? event.deltaY * 32
-          : event.deltaMode === 2
-            ? event.deltaY * window.innerHeight
-            : event.deltaY;
-
-      if (Math.abs(delta) < 0.5) return;
-
-      event.preventDefault();
-      const base = getCurrentTargetScrollY();
-      animateScrollTo(base + delta * 1.05, { duration: 0.52 });
-    };
-
     const handleAnchorClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -66,15 +23,14 @@ export function SmoothScroll() {
       if (!sectionEl) return;
 
       event.preventDefault();
-      const top =
-        sectionEl.getBoundingClientRect().top + window.scrollY;
+      const top = sectionEl.getBoundingClientRect().top + window.scrollY;
       animateScrollTo(top, { duration: 0.78 });
       if (window.location.hash) {
         window.history.replaceState(null, "", url.pathname + url.search);
       }
     };
 
-    const handleTouchOrKeyInterrupt = () => {
+    const handleUserScroll = () => {
       cancelSmoothScroll();
     };
 
@@ -92,18 +48,18 @@ export function SmoothScroll() {
       }
     };
 
-    window.addEventListener("wheel", handleWheel, { passive: false });
+    window.addEventListener("wheel", handleUserScroll, { passive: true });
     document.addEventListener("click", handleAnchorClick, true);
-    window.addEventListener("touchstart", handleTouchOrKeyInterrupt, {
+    window.addEventListener("touchstart", handleUserScroll, {
       passive: true,
     });
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       cancelSmoothScroll();
-      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("wheel", handleUserScroll);
       document.removeEventListener("click", handleAnchorClick, true);
-      window.removeEventListener("touchstart", handleTouchOrKeyInterrupt);
+      window.removeEventListener("touchstart", handleUserScroll);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);

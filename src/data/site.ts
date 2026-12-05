@@ -21,8 +21,9 @@ export const siteConfig: SiteConfig = {
     "Product designer based in Indonesia. I design in Figma and build the frontend myself, with AI helping, so less gets lost between design and code.",
   navigation: [
     { label: "Home", href: "/" },
-    { label: "Work", href: "/#work" },
+    { label: "Work", href: "/work" },
     { label: "About", href: "/about" },
+    { label: "Contact", href: "#contact" },
   ],
   resumeAction: {
     label: "Resume",

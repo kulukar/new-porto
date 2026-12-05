@@ -92,7 +92,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                   "relative shrink-0 cursor-pointer py-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
                   isActive
                     ? "text-surface-0"
-                    : "text-white/45 hover:text-white/80",
+                    : "text-white/55 hover:text-white/80",
                 )}
               >
                 {filter}
@@ -125,7 +125,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
               "cursor-pointer py-3.5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
               viewMode === "grid"
                 ? "text-surface-0"
-                : "text-white/40 hover:text-white/75",
+                : "text-white/55 hover:text-white/75",
             )}
           >
             Grid
@@ -145,7 +145,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
               "cursor-pointer py-3.5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
               viewMode === "list"
                 ? "text-surface-0"
-                : "text-white/40 hover:text-white/75",
+                : "text-white/55 hover:text-white/75",
             )}
           >
             List
@@ -205,7 +205,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                         {project.title}
                       </h2>
                       {project.period && (
-                        <span className="shrink-0 font-mono text-xs text-white/40 tabular-nums">
+                        <span className="shrink-0 font-mono text-xs text-white/55 tabular-nums">
                           {project.period}
                         </span>
                       )}
@@ -266,11 +266,11 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                         {project.client ?? "Independent"}
                       </span>
 
-                      <span className="text-sm text-white/40 md:col-span-2">
+                      <span className="text-sm text-white/55 md:col-span-2">
                         {project.discipline}
                       </span>
 
-                      <span className="font-mono text-xs text-white/40 tabular-nums md:col-span-2 md:text-right">
+                      <span className="font-mono text-xs text-white/55 tabular-nums md:col-span-2 md:text-right">
                         {project.period ?? "—"}
                       </span>
                     </Link>

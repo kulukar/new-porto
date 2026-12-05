@@ -14,6 +14,8 @@ export interface CharacterThought {
 export interface HeroContent {
   title: string;
   description: string;
+  ctaLabel: string;
+  ctaHref: string;
   artwork: HeroArtwork;
   thoughts: readonly CharacterThought[];
 }
@@ -101,12 +103,7 @@ export interface PlaygroundContent {
 }
 
 export type SocialPlatform =
-  | "linkedin"
-  | "resume"
-  | "dribbble"
-  | "behance"
-  | "instagram"
-  | "github";
+  "linkedin" | "resume" | "dribbble" | "behance" | "instagram" | "github";
 
 export interface SocialLinkItem {
   platform: SocialPlatform;

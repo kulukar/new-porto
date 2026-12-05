@@ -23,7 +23,7 @@ export default function WorkPage() {
         brand={siteConfig.brand}
         navigation={siteConfig.navigation}
         resumeAction={siteConfig.resumeAction}
-        activeHref="/#work"
+        activeHref="/work"
         tone="dark"
       />
 
@@ -51,7 +51,7 @@ export default function WorkPage() {
               ALL WORK
             </h1>
 
-            <span className="font-mono text-xs text-white/45 tabular-nums sm:text-sm">
+            <span className="font-mono text-xs text-white/55 tabular-nums sm:text-sm">
               {String(selectedWorkContent.projects.length).padStart(2, "0")}
             </span>
           </MotionFade>

@@ -84,15 +84,10 @@ export function Navbar({
         setMenuOpen(false);
       }
 
-      if (!heroEl) {
-        setCurrentHref(activeHref);
-        return;
-      }
-
       const markerY = window.innerHeight * 0.42;
       const sections: Array<{ id: string; href: string }> = [
-        { id: "work", href: "/#work" },
-        { id: "hero", href: "/" },
+        { id: "contact", href: "#contact" },
+        ...(heroEl ? [{ id: "work", href: "/work" }] : []),
       ];
 
       for (const section of sections) {
@@ -338,7 +333,7 @@ export function Navbar({
                           href={item.href}
                           aria-current={isActive ? "page" : undefined}
                           className={cn(
-                            "relative inline-flex min-h-9 items-center rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-9 sm:px-3.5 sm:text-sm",
+                            "relative inline-flex min-h-9 items-center rounded-full px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-9 sm:px-3.5 sm:text-sm",
                             isActive
                               ? "text-ink-950"
                               : "text-surface-0/75 hover:bg-white/10 hover:text-surface-0",
@@ -395,7 +390,7 @@ export function Navbar({
                   whileTap={{ scale: 0.94 }}
                   transition={{ type: "spring", stiffness: 420, damping: 28 }}
                   aria-label="Scroll back to top"
-                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/8 text-surface-0 transition-colors duration-150 hover:border-white/35 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-0"
+                  className="hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 sm:inline-flex bg-white/8 text-surface-0 transition-colors duration-150 hover:border-white/35 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-0"
                 >
                   <ArrowUpIcon />
                 </motion.button>

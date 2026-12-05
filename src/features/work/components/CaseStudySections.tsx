@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { MotionFade } from "@/components/motion/MotionFade";
 import { Container } from "@/components/ui/Container";
-import Image from "next/image";
+import { ZoomableImage } from "@/components/ui/ZoomableImage";
 import type {
   CaseStudy,
   CaseStudyScreen,
@@ -121,7 +121,7 @@ export function CaseStudyDecisions({
       <ol className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
         {decisions.map((decision, index) => (
           <li key={decision.title}>
-            <span className="font-mono text-xs text-white/45 tabular-nums">
+            <span className="font-mono text-xs text-white/55 tabular-nums">
               {String(index + 1).padStart(2, "0")}
             </span>
             <h3 className="mt-2 text-lg font-semibold leading-snug text-surface-0 sm:text-xl">
@@ -231,6 +231,14 @@ export function CaseStudyScreens({
 }: {
   screens: readonly CaseStudyScreen[];
 }) {
+  const images = screens.map((screen) => ({
+    src: screen.imageSrc,
+    alt: screen.imageAlt,
+    title: screen.title,
+    width: 2880,
+    height: 1800,
+  }));
+
   return (
     <section className="mt-16 sm:mt-20">
       <Container className="max-w-5xl">
@@ -243,18 +251,16 @@ export function CaseStudyScreens({
         {screens.map((screen, index) => (
           <figure key={screen.imageSrc}>
             <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
-              <Image
-                src={screen.imageSrc}
-                alt={screen.imageAlt}
-                width={3200}
-                height={2000}
+              <ZoomableImage
+                images={images}
+                index={index}
                 sizes="(max-width: 1440px) 96vw, 1440px"
                 className="block h-auto w-full"
               />
             </div>
             <Container className="max-w-5xl">
               <figcaption className="mt-6 grid gap-3 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
-                <span className="font-mono text-xs text-white/45 tabular-nums">
+                <span className="font-mono text-xs text-white/55 tabular-nums">
                   {String(index + 1).padStart(2, "0")} /{" "}
                   {String(screens.length).padStart(2, "0")}
                 </span>
