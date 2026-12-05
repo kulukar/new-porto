@@ -283,13 +283,18 @@ export function Navbar({
                   id="mobile-navigation"
                   aria-label="Mobile navigation"
                   className={cn(
-                    "rounded-2xl border p-3 backdrop-blur-xl",
+                    "rounded-2xl border backdrop-blur-xl",
                     isDarkHeader
-                      ? "border-white/12 bg-charcoal-900/90"
-                      : "border-ink-950/10 bg-cream-50/92 shadow-[0_14px_36px_rgb(17_19_24/10%)]",
+                      ? "border-white/12 bg-charcoal-900/90 p-3"
+                      : "border-ink-950/8 bg-cream-50/95 px-5 pt-2 pb-5 shadow-[0_18px_40px_rgb(60_48_20/14%)]",
                   )}
                 >
-                  <ul className="flex flex-col gap-1">
+                  <ul
+                    className={cn(
+                      "flex flex-col",
+                      isDarkHeader ? "gap-1" : "divide-y divide-ink-950/8",
+                    )}
+                  >
                     {navigation.map((item) => {
                       const isActive = item.href === activeHref;
 
@@ -300,17 +305,37 @@ export function Navbar({
                             aria-current={isActive ? "page" : undefined}
                             onClick={() => setMenuOpen(false)}
                             className={cn(
-                              "flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
+                              "flex items-center font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
                               isDarkHeader
-                                ? isActive
-                                  ? "bg-charcoal-800 text-surface-0"
-                                  : "text-surface-0/80 hover:bg-charcoal-800/60"
-                                : isActive
-                                  ? "bg-ink-950/6 text-ink-950"
-                                  : "text-ink-950/75 hover:bg-ink-950/5",
+                                ? cn(
+                                    "min-h-11 rounded-xl px-3.5 text-sm focus-visible:outline-brand-600",
+                                    isActive
+                                      ? "bg-charcoal-800 text-surface-0"
+                                      : "text-surface-0/80 hover:bg-charcoal-800/60",
+                                  )
+                                : cn(
+                                    "min-h-14 text-lg focus-visible:outline-ink-950",
+                                    isActive
+                                      ? "text-ink-950"
+                                      : "text-ink-950/60 hover:text-ink-950",
+                                  ),
                             )}
                           >
-                            {item.label}
+                            {isDarkHeader ? (
+                              item.label
+                            ) : (
+                              <span className="relative">
+                                {item.label}
+                                {isActive && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute inset-x-0 -bottom-1.5 h-[7px] text-ink-950/90"
+                                  >
+                                    <BrushUnderline />
+                                  </span>
+                                )}
+                              </span>
+                            )}
                           </Link>
                         </li>
                       );
@@ -320,8 +345,9 @@ export function Navbar({
                   {resumeAction && (
                     <div
                       className={cn(
-                        "mt-2 border-t pt-2",
-                        isDarkHeader ? "border-white/10" : "border-ink-950/10",
+                        isDarkHeader
+                          ? "mt-2 border-t border-white/10 pt-2"
+                          : "mt-3",
                       )}
                     >
                       <a
@@ -334,10 +360,10 @@ export function Navbar({
                         }
                         onClick={() => setMenuOpen(false)}
                         className={cn(
-                          "flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
+                          "flex items-center justify-center gap-1.5 px-4 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
                           isDarkHeader
-                            ? "bg-brand-600 text-surface-0 hover:bg-brand-700 focus-visible:outline-brand-600"
-                            : "bg-ink-950 text-cream-50 hover:bg-charcoal-800 focus-visible:outline-ink-950",
+                            ? "min-h-11 rounded-xl bg-brand-600 text-sm text-surface-0 hover:bg-brand-700 focus-visible:outline-brand-600"
+                            : "min-h-12 rounded-full bg-ink-950 text-base text-cream-50 hover:bg-charcoal-800 focus-visible:outline-ink-950",
                         )}
                       >
                         <span>{resumeAction.label}</span>
