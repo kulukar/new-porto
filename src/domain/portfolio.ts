@@ -14,8 +14,6 @@ export interface CharacterThought {
 export interface HeroContent {
   title: string;
   description: string;
-  ctaLabel: string;
-  ctaHref: string;
   artwork: HeroArtwork;
   thoughts: readonly CharacterThought[];
 }
@@ -77,6 +75,30 @@ export interface SelectedWorkContent {
   heading: string;
   backgroundSrc?: string;
   projects: readonly ProjectSlot[];
+}
+
+export interface ProcessStep {
+  number: string;
+  title: string;
+  body: string;
+  imageSrc: string;
+  imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
+}
+
+export interface ProcessContent {
+  heading: string;
+  description: string;
+  steps: readonly ProcessStep[];
+  source: { label: string; href: string };
+  code: {
+    title: string;
+    body: string;
+    filePath: string;
+    exportName: string;
+    caseStudy: CaseStudy;
+  };
 }
 
 export type PlaygroundExperimentId = "avera" | "kanso" | "forma";

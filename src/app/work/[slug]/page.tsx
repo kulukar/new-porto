@@ -108,9 +108,7 @@ async function CaseStudyContent({
     height: 1800,
   }));
 
-  const counterLabel = `${String(index + 1).padStart(2, "0")} / ${String(
-    total,
-  ).padStart(2, "0")}`;
+  const counterLabel = `${index + 1} / ${total}`;
 
   return (
     <>
@@ -124,7 +122,7 @@ async function CaseStudyContent({
               </span>
             </SakugaLinkButton>
 
-            <span className="font-mono text-sm font-medium text-surface-0/55 tabular-nums">
+            <span className="text-sm font-medium text-surface-0/55 tabular-nums">
               {counterLabel}
             </span>
           </div>
@@ -134,7 +132,7 @@ async function CaseStudyContent({
               {project.discipline}
             </p>
 
-            <h1 className="mt-3 font-title text-[clamp(2.25rem,5vw,4.25rem)] font-normal leading-[1.02] text-surface-0">
+            <h1 className="mt-3 text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1.05] tracking-[-0.025em] text-surface-0">
               {project.title}
             </h1>
 

@@ -66,7 +66,7 @@ export default async function Image({
           }}
         >
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontFamily: "Vois Rainy", fontSize: 54, lineHeight: 1 }}>
+            <div style={{ fontSize: 44, lineHeight: 1.05, letterSpacing: -1 }}>
               {project?.title ?? "Case study"}
             </div>
             <div style={{ marginTop: 16, fontSize: 22, opacity: 0.6 }}>

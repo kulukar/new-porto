@@ -205,7 +205,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                         {project.title}
                       </h2>
                       {project.period && (
-                        <span className="shrink-0 font-mono text-xs text-white/55 tabular-nums">
+                        <span className="shrink-0 text-xs text-white/55 tabular-nums">
                           {project.period}
                         </span>
                       )}
@@ -270,7 +270,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                         {project.discipline}
                       </span>
 
-                      <span className="font-mono text-xs text-white/55 tabular-nums md:col-span-2 md:text-right">
+                      <span className="text-xs text-white/55 tabular-nums md:col-span-2 md:text-right">
                         {project.period ?? "—"}
                       </span>
                     </Link>

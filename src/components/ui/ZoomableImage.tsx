@@ -438,9 +438,9 @@ function LightboxDialog({
           >
             <span aria-hidden="true">←</span>
           </button>
-          <span className="min-w-16 text-center font-mono text-sm text-white/70 tabular-nums">
-            {String(index + 1).padStart(2, "0")} /{" "}
-            {String(images.length).padStart(2, "0")}
+          <span className="min-w-16 text-center text-sm text-white/70 tabular-nums">
+            {index + 1} /{" "}
+            {images.length}
           </span>
           <button
             type="button"

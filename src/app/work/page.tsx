@@ -51,8 +51,8 @@ export default function WorkPage() {
               ALL WORK
             </h1>
 
-            <span className="font-mono text-xs text-white/55 tabular-nums sm:text-sm">
-              {String(selectedWorkContent.projects.length).padStart(2, "0")}
+            <span className="text-xs text-white/55 tabular-nums sm:text-sm">
+              {selectedWorkContent.projects.length}
             </span>
           </MotionFade>
 

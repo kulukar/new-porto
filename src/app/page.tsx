@@ -4,10 +4,12 @@ import { ContactSection } from "@/components/layout/ContactSection";
 import { contactContent } from "@/data/contact";
 import { heroContent } from "@/data/hero";
 import { playgroundContent } from "@/data/playground";
+import { processContent } from "@/data/process";
 import { siteConfig } from "@/data/site";
 import { selectedWorkContent } from "@/data/work";
 import { HeroSection } from "@/features/home/components/HeroSection";
 import { PlaygroundSection } from "@/features/home/components/PlaygroundSection";
+import { ProcessSection } from "@/features/home/components/ProcessSection";
 import { SelectedWorkSection } from "@/features/home/components/SelectedWorkSection";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -29,6 +31,7 @@ export default function Home() {
       <main className="flex-1">
         <HeroSection content={heroContent} />
         <SelectedWorkSection content={selectedWorkContent} />
+        <ProcessSection content={processContent} />
         <PlaygroundSection content={playgroundContent} />
       </main>
       <ContactSection content={contactContent} />

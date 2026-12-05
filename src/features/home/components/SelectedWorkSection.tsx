@@ -218,9 +218,9 @@ export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
           <span>All work</span>
           <span
             aria-hidden="true"
-            className="font-mono text-[11px] opacity-60 tabular-nums"
+            className="text-[11px] opacity-60 tabular-nums"
           >
-            {String(projects.length).padStart(2, "0")}
+            {projects.length}
           </span>
           <svg
             width="12"

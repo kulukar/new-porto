@@ -4,8 +4,6 @@ export const heroContent: HeroContent = {
   title: "SAREH AZIS PANEGAR",
   description:
     "Product designer based in Indonesia. I design in Figma and build the frontend myself, with AI helping, so less gets lost between design and code.",
-  ctaLabel: "See my work",
-  ctaHref: "#work",
   artwork: {
     backgroundSrc: "/images/hero/hero-background.webp",
     characterSrc: "/images/hero/hero-karakter.webp",

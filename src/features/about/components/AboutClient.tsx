@@ -269,7 +269,7 @@ export function AboutClient({ content, resumeHref }: AboutClientProps) {
                     <div className="lg:sticky lg:top-24 lg:self-start">
                       <p
                         className={cn(
-                          "font-mono text-xs tracking-wide tabular-nums",
+                          "text-xs tracking-wide tabular-nums",
                           item.isCurrent ? "text-emerald-400" : "text-white/50",
                         )}
                       >
@@ -297,7 +297,7 @@ export function AboutClient({ content, resumeHref }: AboutClientProps) {
                               key={project.label ?? project.text}
                               className="grid gap-2 py-4 sm:grid-cols-[164px_minmax(0,1fr)] sm:gap-6"
                             >
-                              <dt className="font-mono text-xs leading-6 text-brand-100 tabular-nums">
+                              <dt className="text-xs leading-6 text-brand-100 tabular-nums">
                                 {project.period}
                               </dt>
                               <dd>

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { MotionFade } from "@/components/motion/MotionFade";
 import { Container } from "@/components/ui/Container";
 import { ZoomableImage } from "@/components/ui/ZoomableImage";
 import type {
@@ -22,14 +21,12 @@ interface CaseStudySectionProps {
 
 export function CaseStudySection({ label, children }: CaseStudySectionProps) {
   return (
-    <MotionFade inView className="mt-16 sm:mt-20">
-      <Container className="max-w-5xl">
-        <section className="grid gap-6 border-t border-white/10 pt-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
-          <h2 className={sectionLabelClass}>{label}</h2>
-          <div>{children}</div>
-        </section>
-      </Container>
-    </MotionFade>
+    <Container className="mt-16 max-w-5xl sm:mt-20">
+      <section className="grid gap-6 border-t border-white/10 pt-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
+        <h2 className={sectionLabelClass}>{label}</h2>
+        <div>{children}</div>
+      </section>
+    </Container>
   );
 }
 
@@ -121,8 +118,8 @@ export function CaseStudyDecisions({
       <ol className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
         {decisions.map((decision, index) => (
           <li key={decision.title}>
-            <span className="font-mono text-xs text-white/55 tabular-nums">
-              {String(index + 1).padStart(2, "0")}
+            <span className="text-xs text-white/55 tabular-nums">
+              {index + 1}
             </span>
             <h3 className="mt-2 text-lg font-semibold leading-snug text-surface-0 sm:text-xl">
               {decision.title}
@@ -260,9 +257,9 @@ export function CaseStudyScreens({
             </div>
             <Container className="max-w-5xl">
               <figcaption className="mt-6 grid gap-3 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
-                <span className="font-mono text-xs text-white/55 tabular-nums">
-                  {String(index + 1).padStart(2, "0")} /{" "}
-                  {String(screens.length).padStart(2, "0")}
+                <span className="text-xs text-white/55 tabular-nums">
+                  {index + 1} /{" "}
+                  {screens.length}
                 </span>
                 <span>
                   <span className="block text-lg font-semibold text-surface-0 sm:text-xl">

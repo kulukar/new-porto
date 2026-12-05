@@ -28,7 +28,7 @@ export default function NotFound() {
         <Container className="max-w-5xl">
           <div className="flex flex-col-reverse items-center gap-10 sm:flex-row sm:justify-between">
             <div className="max-w-md text-center sm:text-left">
-              <span className="font-mono text-sm text-white/50 tabular-nums">
+              <span className="text-sm text-white/50 tabular-nums">
                 404
               </span>
               <h1 className="mt-3 font-title text-[clamp(2.5rem,6vw,4.5rem)] font-normal leading-[0.95] text-surface-0">

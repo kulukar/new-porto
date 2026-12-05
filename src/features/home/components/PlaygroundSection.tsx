@@ -378,7 +378,7 @@ export function PlaygroundSection({ content }: PlaygroundSectionProps) {
                                   : "border-charcoal-800 bg-charcoal-950 text-surface-0/70 hover:text-surface-0",
                               )}
                             >
-                              {String(idx + 1).padStart(2, "0")}
+                              {idx + 1}
                             </button>
                           ))}
                         </div>
