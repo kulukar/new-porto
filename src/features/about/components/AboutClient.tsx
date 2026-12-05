@@ -57,10 +57,10 @@ export function AboutClient({ content, resumeHref }: AboutClientProps) {
           className="pointer-events-none absolute inset-0 -z-10"
         >
           <Image
-            src="/images/work/selected-work-bg.jpg"
+            src="/images/work/selected-work-bg.webp"
             alt=""
             fill
-            priority
+            loading="eager"
             sizes="100vw"
             className="object-cover object-[50%_20%] opacity-40 brightness-[0.82] saturate-[0.88]"
           />

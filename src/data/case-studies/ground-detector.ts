@@ -57,28 +57,28 @@ export const groundDetectorCaseStudy: CaseStudy = {
   },
   screens: [
     {
-      imageSrc: "/projects/ground-detector/Galeri1.png",
+      imageSrc: "/projects/ground-detector/Galeri1.webp",
       imageAlt:
         "Ground Detector dashboard for Balai Yasa, live monitoring map with locomotive status cards, and a TM3 ground details table",
       title: "Dashboard, live monitoring, and motor details",
       body: "The dashboard opens with the total number of ground events and how they split across statuses, a monthly chart you can switch between the last 1, 3, or 6 months, and the five locomotives with the most events. Live monitoring puts every locomotive on a map of Java, with a card per unit showing status, location, and last update. View Detail leads to a breakdown per traction motor, like TM3, listing the locomotives and depots where that fault shows up most.",
     },
     {
-      imageSrc: "/projects/ground-detector/Galeri2.png",
+      imageSrc: "/projects/ground-detector/Galeri2.webp",
       imageAlt:
         "Ground Detector analytics table of locomotives and the detail view for locomotive CC201 7804 with event, traction motor, and leakage current charts",
       title: "Analytics, from the list to one locomotive",
       body: "Analytics starts as a table of every locomotive with its sensor, depot, status, and total ground events, filterable by depot, installation place, and status. Data logs can also be uploaded by hand. Opening a locomotive shows its own event count, monthly chart, trend, distribution across traction motors TM1 to TM5, and ground leakage current over the year.",
     },
     {
-      imageSrc: "/projects/ground-detector/Galeri3.png",
+      imageSrc: "/projects/ground-detector/Galeri3.webp",
       imageAlt:
         "Ground Detector depot and locomotive management tables with add and edit modals",
       title: "Managing depots and locomotives",
       body: "Depots and locomotives are managed from plain tables. Each locomotive is linked to a depot, an analyzer ID, and a sensor ID, which is what ties sensor data back to a physical unit. Add and edit forms open as modals with dropdowns, so IDs are picked from a list instead of typed by hand.",
     },
     {
-      imageSrc: "/projects/ground-detector/Galeri4.png",
+      imageSrc: "/projects/ground-detector/Galeri4.webp",
       imageAlt:
         "Ground Detector style guide with Inter typography and color palette next to an overview of all main screens",
       title: "Style guide and the full set",

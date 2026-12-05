@@ -23,9 +23,9 @@ export default async function Image({
   const { slug } = await params;
   const project = getProjectBySlug(slug);
 
-  const cover = project?.imageSrc
-    ? `data:image/png;base64,${await readFile(
-        join(process.cwd(), "public", project.imageSrc),
+  const cover = project
+    ? `data:image/jpeg;base64,${await readFile(
+        join(process.cwd(), "src/assets/og/covers", `${project.slug}.jpg`),
         "base64",
       )}`
     : null;

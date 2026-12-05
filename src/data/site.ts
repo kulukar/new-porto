@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
   brand: {
     name: "Sareh Azis Panegar",
     subtitle: "Product Designer ( doing frontend with AI )",
-    logoSrc: "/logo/logo.png",
+    logoSrc: "/logo/logo.webp",
     logoAlt: "Sareh Azis Panegar logo",
   },
   title: "Sareh Azis Panegar — Product Designer & Frontend Developer",

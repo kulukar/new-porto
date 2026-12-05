@@ -36,7 +36,7 @@ export default function WorkPage() {
             src={selectedWorkContent.backgroundSrc}
             alt=""
             fill
-            priority
+            loading="eager"
             sizes="100vw"
             className="object-cover object-[50%_18%] opacity-40 brightness-[0.82] saturate-[0.88]"
           />

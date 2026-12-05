@@ -52,25 +52,25 @@ export const kaigoFukushishiCaseStudy: CaseStudy = {
   },
   screens: [
     {
-      imageSrc: "/projects/kaigo-fukushishi/Galeri1.png",
+      imageSrc: "/projects/kaigo-fukushishi/Galeri1.webp",
       imageAlt: "Kaigo app screens: exam notifications, glossary, term detail with translation, lesson list, video lesson, quiz feedback, and a flashcard",
       title: "Learning, from glossary to quiz",
       body: "Notifications remind learners of upcoming mock exams. The glossary lists terms with furigana, and each term opens with audio, example usage, and an English translation. Lessons are grouped by exam part with a progress bar each. Inside a lesson there's a video with a language picker, the reading, a quiz that marks answers green or red on the spot, and flashcards that flip.",
     },
     {
-      imageSrc: "/projects/kaigo-fukushishi/Galeri2.png",
+      imageSrc: "/projects/kaigo-fukushishi/Galeri2.webp",
       imageAlt: "Vocabulary list with got it and not yet buttons, Part A, B, and C practice, practice menu, and a lesson hub",
       title: "Vocabulary and practice",
       body: "The word list shows the meaning, an audio button, and an example you can open, with 覚えた and まだ under each word and a running count at the top. Practice is split by exam part: Part A covers chapters 1 to 6 with 60 questions, Part B chapters 7 to 11 with 45, and Part C chapters 12 and 13 with 20. Short drills cover 13 categories with 10 questions each.",
     },
     {
-      imageSrc: "/projects/kaigo-fukushishi/Galeri3.png",
+      imageSrc: "/projects/kaigo-fukushishi/Galeri3.webp",
       imageAlt: "Mock exam card, timed practice question, selected answer state, and the study calendar",
       title: "Mock exams and the study calendar",
       body: "The mock exam card says exactly what to expect: 125 questions, 120 minutes. During practice a timer and a question counter stay at the top, and you can open the full question list to jump around. The study calendar marks each day you studied and lists what you did, colored by activity and tagged as finished or not.",
     },
     {
-      imageSrc: "/projects/kaigo-fukushishi/Galeri4.png",
+      imageSrc: "/projects/kaigo-fukushishi/Galeri4.webp",
       imageAlt: "Kaigo style guide with Inter and the blue color scale next to the full set of app screens",
       title: "Style guide and the full set",
       body: "One blue with a full tint and shade scale carries the brand, and red, orange, and green are kept for answer and progress states. The full set adds login with Apple and Google, sign up, the home screen with the next exam, the account page, and a learning report that shows progress per activity and a pass or fail result.",

@@ -54,25 +54,25 @@ export const smartClassroomCaseStudy: CaseStudy = {
   },
   screens: [
     {
-      imageSrc: "/projects/smart-classroom/Galeri1.png",
+      imageSrc: "/projects/smart-classroom/Galeri1.webp",
       imageAlt: "Performance playback with a multi-parameter chart next to the users management table",
       title: "Performance playback and users",
       body: "Playback lets a lecturer or student pick a saved recording and load it back into the generator view, with every parameter plotted over time. Users are managed from a simple searchable table with name, role, and email.",
     },
     {
-      imageSrc: "/projects/smart-classroom/Galeri2.png",
+      imageSrc: "/projects/smart-classroom/Galeri2.webp",
       imageAlt: "Recording history and playback history tables with filters and an Export All button",
       title: "Recording and playback history",
       body: "Two tabs keep the two kinds of records apart. Recording history lists raw sessions with who recorded them and how long they ran. Playback history lists experiments, like fuel consumption against load, with who performed them and a short remark on the result. Both can be filtered by date and person and exported in one go.",
     },
     {
-      imageSrc: "/projects/smart-classroom/Galeri3.png",
+      imageSrc: "/projects/smart-classroom/Galeri3.webp",
       imageAlt: "Class management table and class detail page with student count, experiments done, lecturer, and activity log",
       title: "Classes",
       body: "Class management lists each class with its lecturer, semester, schedule, and number of students. A class page opens with four numbers (students, experiments done, active lecturers, recent activity), then the lecturer, then an activity log of every experiment run in that class.",
     },
     {
-      imageSrc: "/projects/smart-classroom/Galeri4.png",
+      imageSrc: "/projects/smart-classroom/Galeri4.webp",
       imageAlt: "Smart Classroom style guide with DM Sans, IBM Plex Mono, and color palette next to the dashboard and other screens",
       title: "Style guide and the full set",
       body: "The style guide pairs DM Sans with IBM Plex Mono and keeps green as the main color. The full dashboard shows how far the readings go: power and performance, electrical output, gas analyzer, and thermal performance, each in its own block.",

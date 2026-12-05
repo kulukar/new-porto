@@ -161,6 +161,7 @@ export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
                           >
                             <Link
                               href={`/work/${project.slug}`}
+                              prefetch
                               tabIndex={loopCopy === 1 ? -1 : undefined}
                               aria-label={`${project.title} — View case study`}
                               onMouseEnter={() => setHoveredSlug(project.slug)}

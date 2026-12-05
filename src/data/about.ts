@@ -7,7 +7,7 @@ export const aboutContent: AboutContent = {
   leadMuted:
     "a product designer from Indonesia who also writes the frontend, with AI helping out.",
   bio: "I like being involved from the first wireframe until the code is live. That covers research, user flows, the design system, and the React components. When the same person designs and builds, less gets lost in the handoff.",
-  portraitSrc: "/images/about/karakter-3.png",
+  portraitSrc: "/images/about/karakter-3.webp",
   portraitAlt:
     "Full-body illustration of Sareh Azis Panegar wearing a charcoal suit and smiling",
   thoughts: [

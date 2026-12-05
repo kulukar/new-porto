@@ -44,25 +44,25 @@ export const takumiCaseStudy: CaseStudy = {
   },
   screens: [
     {
-      imageSrc: "/projects/takumi/Galeri1.png",
+      imageSrc: "/projects/takumi/Galeri1.webp",
       imageAlt: "Politeknik Takumi homepage sections: vision and mission, latest news, projects and research, upcoming events, and campus life",
       title: "Homepage sections",
       body: "Below the hero, the homepage moves from who Takumi is (vision and mission in tabs) to what's happening there: a news carousel, student projects and research, upcoming events with date and location, campus life, and non-academic activities. Every item has a date, so the page shows the campus is active.",
     },
     {
-      imageSrc: "/projects/takumi/Galeri2.png",
+      imageSrc: "/projects/takumi/Galeri2.webp",
       imageAlt: "Program profile pages for D4 Bisnis Digital in orange and D3 Teknologi Informasi in black",
       title: "Program pages: Bisnis Digital and Teknologi Informasi",
       body: "Every program page has the same header: the program's own logo, the call center number and email, a Daftar Disini button, and a menu for the program's info, student association, and contact. The hero names the program and level, with a sign-up button right under it.",
     },
     {
-      imageSrc: "/projects/takumi/Galeri3.png",
+      imageSrc: "/projects/takumi/Galeri3.webp",
       imageAlt: "Program profile pages for D3 Mekatronika in red and D3 Bahasa Jepang in green",
       title: "Program pages: Mekatronika and Bahasa Jepang",
       body: "The same template in red and green. Only the accent color and logo change, which is enough for each program to feel like its own place while still clearly belonging to Takumi.",
     },
     {
-      imageSrc: "/projects/takumi/Galeri4.png",
+      imageSrc: "/projects/takumi/Galeri4.webp",
       imageAlt: "Takumi style guide with Open Sans and program colors next to all program pages and homepage sections",
       title: "Style guide and the full set",
       body: "Open Sans for everything, a dark base, and one accent color per program, each with its hex code documented so the pages stay consistent when someone else updates them.",

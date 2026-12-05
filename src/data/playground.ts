@@ -12,7 +12,7 @@ export const playgroundContent: PlaygroundContent = {
       title: "Avera",
       description:
         "A finance dashboard concept with a cash position overview and an upcoming schedule. I built a small design system for it first, so every screen uses the same components.",
-      images: ["/images/experiments/avera.png"],
+      images: ["/images/experiments/avera.webp"],
       imageAlt:
         "Avera web application UI showing financial dashboard overview, cash position chart, and upcoming schedule",
       aspect: "16/10",
@@ -28,7 +28,7 @@ export const playgroundContent: PlaygroundContent = {
       title: "Kanso",
       description:
         "A productivity app and its landing page. Kanso is Japanese for simplicity, so each screen only shows what it needs: your tasks and your progress.",
-      images: ["/images/experiments/kanso.png"],
+      images: ["/images/experiments/kanso.webp"],
       imageAlt:
         "Kanso productivity web app and landing page UI showing clean task management cards and progress bars",
       aspect: "16/10",
@@ -45,12 +45,12 @@ export const playgroundContent: PlaygroundContent = {
       description:
         "A website where furniture designers and makers can show their work and get found by clients. Six screens, including a sofa customizer.",
       images: [
-        "/images/experiments/forma-1.png",
-        "/images/experiments/forma-2.png",
-        "/images/experiments/forma-3.png",
-        "/images/experiments/forma-4.png",
-        "/images/experiments/forma-5.png",
-        "/images/experiments/forma-6.png",
+        "/images/experiments/forma-1.webp",
+        "/images/experiments/forma-2.webp",
+        "/images/experiments/forma-3.webp",
+        "/images/experiments/forma-4.webp",
+        "/images/experiments/forma-5.webp",
+        "/images/experiments/forma-6.webp",
       ],
       imageAlt:
         "Forma website showcase for furniture designers and makers featuring interior landing views and tactile sofa customization",

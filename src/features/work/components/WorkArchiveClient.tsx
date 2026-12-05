@@ -183,6 +183,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                 >
                   <Link
                     href={`/work/${project.slug}`}
+                    prefetch
                     aria-label={`${project.title} — View case study`}
                     className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
                   >
@@ -192,7 +193,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                           src={project.imageSrc}
                           alt={project.imageAlt}
                           fill
-                          priority={index < 2}
+                          loading={index < 2 ? "eager" : "lazy"}
                           sizes="(max-width: 768px) 96vw, 48vw"
                           className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         />
@@ -248,6 +249,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                   >
                     <Link
                       href={`/work/${project.slug}`}
+                      prefetch
                       onMouseEnter={() => setHoveredSlug(project.slug)}
                       onFocus={() => {
                         setHasPointer(false);
