@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
 import type { CharacterThought, HeroArtwork } from "@/domain/portfolio";
+import { GrassTuft } from "@/features/home/components/GrassTuft";
 import { cn } from "@/lib/cn";
 
 interface CharacterBubbleProps {
@@ -106,6 +107,15 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
         )}
       </AnimatePresence>
 
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-x-[2%] top-[90.5%] h-[10%]"
+        style={{
+          background:
+            "radial-gradient(closest-side, rgb(30 52 16 / 50%), transparent)",
+        }}
+      />
+
       <motion.button
         type="button"
         onClick={handleClick}
@@ -120,7 +130,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
         aria-expanded={isOpen}
         aria-controls="character-speech-bubble"
         aria-label="Talk to Sareh character illustration"
-        className="group relative block aspect-[353/496] w-[135px] origin-bottom cursor-pointer overflow-hidden rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:w-[175px] lg:w-[220px]"
+        className="hero-character-grade group relative block aspect-[353/496] w-[135px] origin-bottom cursor-pointer overflow-hidden rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:w-[175px] lg:w-[220px]"
       >
         <Image
           src={artwork.characterSrc}
@@ -156,6 +166,8 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
           )}
         />
       </motion.button>
+
+      <GrassTuft className="pointer-events-none absolute inset-0 h-full w-full" />
     </div>
   );
 }

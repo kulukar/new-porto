@@ -13,6 +13,7 @@ export interface SiteBrand {
   name: string;
   subtitle?: string;
   logoSrc: string;
+  inkLogoSrc: string;
   logoAlt: string;
 }
 

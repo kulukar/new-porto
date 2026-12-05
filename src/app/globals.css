@@ -20,6 +20,8 @@
   --color-charcoal-900: var(--color-charcoal-900);
   --color-charcoal-800: var(--color-charcoal-800);
 
+  --color-cream-50: var(--color-cream-50);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-title: var(--font-vois-rainy);
@@ -81,6 +83,93 @@ body {
       rgba(255, 255, 255, 0.24) 52%,
       rgba(255, 255, 255, 0) 100%
     );
+}
+
+.hero-trees {
+  animation: hero-tree-sway 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes hero-tree-sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  18% {
+    transform: skewX(-1.1deg);
+  }
+  30% {
+    transform: skewX(-0.5deg);
+  }
+  48% {
+    transform: skewX(-1.4deg);
+  }
+  65% {
+    transform: skewX(-0.3deg);
+  }
+  82% {
+    transform: skewX(-0.9deg);
+  }
+}
+
+.hero-character-grade {
+  filter: contrast(0.86) brightness(1.05) saturate(0.88) sepia(0.12)
+    drop-shadow(-2px -2px 2.5px rgb(255 246 220 / 60%));
+}
+
+.hero-character-grade:focus-visible {
+  filter: none;
+}
+
+.hero-grass-blade {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hero-grass-sway 4.5s ease-in-out infinite;
+}
+
+@keyframes hero-grass-sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  40% {
+    transform: skewX(-7deg);
+  }
+  70% {
+    transform: skewX(-2deg);
+  }
+}
+
+.hero-clouds {
+  transform: scale(1.1);
+  animation: hero-cloud-drift 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes hero-cloud-drift {
+  from {
+    transform: scale(1.1) translate3d(-4%, 0, 0);
+  }
+  to {
+    transform: scale(1.1) translate3d(4%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-clouds,
+  .hero-trees,
+  .hero-grass-blade {
+    animation: none;
+  }
+}
+
+.hero-night {
+  background: linear-gradient(
+    180deg,
+    rgb(14 20 44 / 92%) 0%,
+    rgb(17 19 24 / 94%) 60%,
+    var(--color-charcoal-950) 100%
+  );
 }
 
 .figma-dot-grid {
@@ -157,6 +246,28 @@ sakuga-button[variant="secondary"]:hover::part(button) {
 .sakuga-nav-btn::part(button) {
   min-height: 38px;
   padding: 8px 16px;
+}
+
+.sakuga-nav-btn.sakuga-ink-btn {
+  --sk-btn-line: var(--color-ink-950);
+  --sk-fill: var(--color-ink-950);
+  --sk-tick: var(--color-ink-950);
+  --sk-acc: var(--color-ink-950);
+  --sk-pri: var(--color-ink-950);
+  --sk-pri-ink: var(--color-cream-50);
+  --sk-on-pri: var(--color-cream-50);
+}
+
+.sakuga-nav-btn.sakuga-ink-btn::part(button) {
+  background: var(--color-ink-950);
+  color: var(--color-cream-50);
+  border-color: var(--color-ink-950);
+  border-radius: 9999px;
+}
+
+.sakuga-nav-btn.sakuga-ink-btn:hover::part(button) {
+  background: var(--color-charcoal-800);
+  border-color: var(--color-charcoal-800);
 }
 
 .sakuga-on-dark {

@@ -1,5 +1,17 @@
+export interface HeroArtworkLayerBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 export interface HeroArtwork {
-  backgroundSrc: string;
+  width: number;
+  height: number;
+  skySrc: string;
+  groundSrc: string;
+  treesSrc: string;
+  treesBox: HeroArtworkLayerBox;
   characterSrc: string;
   characterAlt: string;
   characterHoverSrc: string;

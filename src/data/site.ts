@@ -14,6 +14,7 @@ export const siteConfig: SiteConfig = {
     name: "Sareh Azis Panegar",
     subtitle: "Product Designer ( doing frontend with AI )",
     logoSrc: "/logo/logo.webp",
+    inkLogoSrc: "/logo/logo-ink.webp",
     logoAlt: "Sareh Azis Panegar logo",
   },
   title: "Sareh Azis Panegar — Product Designer & Frontend Developer",

@@ -1,61 +1,181 @@
 "use client";
 
-import { motion } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
+import {
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  useRef,
+  useState,
+} from "react";
 import { Container } from "@/components/ui/Container";
-import type { HeroContent } from "@/domain/portfolio";
+import type { HeroArtwork, HeroContent } from "@/domain/portfolio";
 import { CharacterBubble } from "@/features/home/components/CharacterBubble";
+import { HeroPetals } from "@/features/home/components/HeroPetals";
+import {
+  MeadowFlower,
+  type MeadowFlowerData,
+} from "@/features/home/components/MeadowFlower";
 
 interface HeroSectionProps {
   content: HeroContent;
 }
 
+const MAX_FLOWERS = 14;
+const GRASS_START = 0.62;
+const FLOWER_COLORS = ["#ffffff", "#ffe3ec", "#fff4c7"];
+
+function artBoxStyle({ width, height }: HeroArtwork): CSSProperties {
+  const boxWidth = `max(100cqw, calc(100cqh * ${width} / ${height}))`;
+  const boxHeight = `max(100cqh, calc(100cqw * ${height} / ${width}))`;
+  return {
+    width: boxWidth,
+    height: boxHeight,
+    left: `calc((100cqw - ${boxWidth}) / 2)`,
+    top: `calc((100cqh - ${boxHeight}) * var(--art-y, 0.58))`,
+  };
+}
+
 export function HeroSection({ content }: HeroSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const groundRef = useRef<HTMLDivElement>(null);
+  const nextFlowerId = useRef(0);
+  const [flowers, setFlowers] = useState<MeadowFlowerData[]>([]);
+  const { artwork } = content;
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const nightOpacity = useTransform(scrollYProgress, [0.05, 0.8], [0, 1]);
+  const edgeOpacity = useTransform(scrollYProgress, [0, 0.35], [0, 1]);
+  const copyOpacity = useTransform(scrollYProgress, [0.15, 0.5], [1, 0]);
+
+  function handleClick(event: ReactMouseEvent<HTMLElement>) {
+    const target = event.target as HTMLElement;
+    if (target.closest("a, button, [data-hero-copy]")) return;
+
+    const section = event.currentTarget.getBoundingClientRect();
+    if ((event.clientY - section.top) / section.height < GRASS_START) return;
+
+    const ground = groundRef.current?.getBoundingClientRect();
+    if (!ground) return;
+
+    const flower: MeadowFlowerData = {
+      id: nextFlowerId.current++,
+      x: ((event.clientX - ground.left) / ground.width) * 100,
+      y: ((event.clientY - ground.top) / ground.height) * 100,
+      size: 22 + Math.random() * 14,
+      rotate: Math.random() * 72,
+      color: FLOWER_COLORS[Math.floor(Math.random() * FLOWER_COLORS.length)],
+    };
+    setFlowers((current) => [...current.slice(-(MAX_FLOWERS - 1)), flower]);
+  }
+
   return (
     <section
+      ref={sectionRef}
       id="hero"
       aria-labelledby="hero-heading"
+      onClick={handleClick}
       className="relative isolate flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-surface-0"
     >
-      <div className="pointer-events-none absolute inset-0">
-        <Image
-          src={content.artwork.backgroundSrc}
-          alt=""
-          aria-hidden="true"
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="100vw"
-          className="object-cover object-[50%_52%] sm:object-[50%_56%] lg:object-[50%_58%]"
-        />
+      <div
+        aria-hidden="true"
+        style={{ containerType: "size" }}
+        className="pointer-events-none absolute inset-0 [--art-y:0.52] sm:[--art-y:0.56] lg:[--art-y:0.58]"
+      >
+        <div className="absolute" style={artBoxStyle(artwork)}>
+          <div className="hero-clouds absolute inset-0">
+            <Image
+              src={artwork.skySrc}
+              alt=""
+              fill
+              loading="eager"
+              fetchPriority="high"
+              sizes="100vw"
+              className="object-cover"
+            />
+          </div>
+          <div ref={groundRef} className="absolute inset-0">
+            <Image
+              src={artwork.groundSrc}
+              alt=""
+              fill
+              loading="eager"
+              fetchPriority="high"
+              sizes="100vw"
+              className="object-cover"
+            />
+            <div
+              className="hero-trees absolute"
+              style={{
+                transformOrigin: "50% 100%",
+                left: `${artwork.treesBox.left}%`,
+                top: `${artwork.treesBox.top}%`,
+                width: `${artwork.treesBox.width}%`,
+                height: `${artwork.treesBox.height}%`,
+              }}
+            >
+              <Image
+                src={artwork.treesSrc}
+                alt=""
+                fill
+                loading="eager"
+                sizes="(max-width: 640px) 65vw, 55vw"
+                className="object-cover"
+              />
+            </div>
+            <AnimatePresence>
+              {flowers.map((flower) => (
+                <MeadowFlower key={flower.id} flower={flower} />
+              ))}
+            </AnimatePresence>
+          </div>
+        </div>
 
-        <div
-          aria-hidden="true"
-          className="hero-sky-scrim absolute inset-0"
-        />
+        <div className="hero-sky-scrim absolute inset-0" />
       </div>
 
-      <Container className="relative z-20 pt-20 pb-36 sm:py-24 lg:py-20">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto flex max-w-5xl flex-col items-center text-center [text-shadow:0_2px_20px_rgba(255,255,255,0.65)]"
-        >
-          <h1
-            id="hero-heading"
-            className="font-title text-[clamp(2.75rem,6.67vw,6rem)] font-normal leading-[1.02] tracking-[0.01em] text-ink-950"
-          >
-            {content.title}
-          </h1>
+      <HeroPetals className="pointer-events-none absolute inset-0 z-[5] h-full w-full" />
 
-          <p className="mt-4 max-w-[54ch] text-base leading-[1.55] font-normal text-ink-950/90 sm:text-lg lg:mt-5 lg:text-xl lg:leading-[1.5]">
-            {content.description}
-          </p>
+      <div className="pointer-events-none absolute inset-0 z-20">
+        <CharacterBubble artwork={artwork} thoughts={content.thoughts} />
+      </div>
+
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: nightOpacity }}
+        className="hero-night pointer-events-none absolute inset-0 z-[25]"
+      />
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: edgeOpacity }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] h-1/4 bg-gradient-to-b from-transparent to-charcoal-950"
+      />
+
+      <Container className="relative z-30 pt-20 pb-36 sm:py-24 lg:py-20">
+        <motion.div style={{ opacity: copyOpacity }}>
+          <motion.div
+            data-hero-copy
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto flex max-w-5xl flex-col items-center text-center [text-shadow:0_2px_20px_rgba(255,255,255,0.65)]"
+          >
+            <h1
+              id="hero-heading"
+              className="font-title text-[clamp(2.75rem,6.67vw,6rem)] font-normal leading-[1.02] tracking-[0.01em] text-ink-950"
+            >
+              {content.title}
+            </h1>
+
+            <p className="mt-4 max-w-[54ch] text-base leading-[1.55] font-normal text-ink-950/90 sm:text-lg lg:mt-5 lg:text-xl lg:leading-[1.5]">
+              {content.description}
+            </p>
+          </motion.div>
         </motion.div>
       </Container>
-
-      <CharacterBubble artwork={content.artwork} thoughts={content.thoughts} />
     </section>
   );
 }

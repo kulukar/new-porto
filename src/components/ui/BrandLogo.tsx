@@ -14,17 +14,21 @@ export function BrandLogo({ brand, tone = "light" }: BrandLogoProps) {
   const splitIndex = subtitle.indexOf(" (");
   const primarySubtitle =
     splitIndex > -1 ? subtitle.slice(0, splitIndex) : subtitle;
-  const secondarySubtitle =
-    splitIndex > -1 ? subtitle.slice(splitIndex) : "";
+  const secondarySubtitle = splitIndex > -1 ? subtitle.slice(splitIndex) : "";
 
   return (
     <Link
       href="/"
-      className="inline-flex min-w-0 items-center gap-3 rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
+      className={cn(
+        "inline-flex min-w-0 items-center gap-3 rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-4",
+        isDark
+          ? "focus-visible:outline-brand-600"
+          : "focus-visible:outline-ink-950 [text-shadow:0_1px_12px_rgb(255_255_255/70%)]",
+      )}
       aria-label={`${brand.name} Home`}
     >
       <Image
-        src={brand.logoSrc}
+        src={isDark ? brand.logoSrc : brand.inkLogoSrc}
         alt={brand.logoAlt}
         width={36}
         height={36}

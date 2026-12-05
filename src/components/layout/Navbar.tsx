@@ -39,6 +39,23 @@ function ExternalArrowIcon() {
   );
 }
 
+function BrushUnderline() {
+  return (
+    <svg
+      viewBox="0 0 100 8"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden="true"
+      className="h-full w-full"
+    >
+      <path
+        d="M1.5 5.2C18 3.1 34 3.6 50 3.9S83 3.2 98.6 3.4c.6 0 .9.5.6 1-.3.4-.8.6-1.3.6C82 5.6 66 6.3 50 6.4S17 6.9 2.2 7.1c-.9 0-1.5-.6-1.4-1.2.1-.4.4-.6.7-.7Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 function ArrowUpIcon() {
   return (
     <svg
@@ -125,13 +142,16 @@ export function Navbar({
             <nav
               aria-label="Main navigation"
               className={cn(
-                "rounded-full border p-1 backdrop-blur-md",
-                isDarkHeader
-                  ? "border-white/12 bg-charcoal-900/75"
-                  : "border-white/65 bg-surface-0/72 shadow-[0_8px_24px_rgb(17_19_24/6%)]",
+                isDarkHeader &&
+                  "rounded-full border border-white/12 bg-charcoal-900/75 p-1 backdrop-blur-md",
               )}
             >
-              <ul className="flex items-center gap-0.5">
+              <ul
+                className={cn(
+                  "flex items-center",
+                  isDarkHeader ? "gap-0.5" : "gap-1",
+                )}
+              >
                 {navigation.map((item) => {
                   const isActive = item.href === activeHref;
 
@@ -141,33 +161,48 @@ export function Navbar({
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "relative inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
+                          "relative inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
                           isDarkHeader
-                            ? isActive
-                              ? "text-surface-0"
-                              : "text-surface-0/70 hover:bg-charcoal-800/60 hover:text-surface-0"
-                            : isActive
-                              ? "text-brand-600"
-                              : "text-ink-800 hover:bg-surface-0/65 hover:text-ink-950",
+                            ? cn(
+                                "focus-visible:outline-brand-600",
+                                isActive
+                                  ? "text-surface-0"
+                                  : "text-surface-0/70 hover:bg-charcoal-800/60 hover:text-surface-0",
+                              )
+                            : cn(
+                                "focus-visible:outline-ink-950 [text-shadow:0_1px_12px_rgb(255_255_255/70%)]",
+                                isActive
+                                  ? "text-ink-950"
+                                  : "text-ink-950/65 hover:text-ink-950",
+                              ),
                         )}
                       >
-                        {isActive && (
-                          <motion.span
-                            layoutId="top-nav-active-pill"
-                            transition={{
-                              type: "spring",
-                              stiffness: 420,
-                              damping: 32,
-                            }}
-                            aria-hidden="true"
-                            className={cn(
-                              "absolute inset-0 rounded-full",
-                              isDarkHeader
-                                ? "bg-charcoal-800"
-                                : "bg-surface-0 shadow-[0_1px_3px_rgb(17_19_24/8%)]",
-                            )}
-                          />
-                        )}
+                        {isActive &&
+                          (isDarkHeader ? (
+                            <motion.span
+                              layoutId="top-nav-active-pill"
+                              transition={{
+                                type: "spring",
+                                stiffness: 420,
+                                damping: 32,
+                              }}
+                              aria-hidden="true"
+                              className="absolute inset-0 rounded-full bg-charcoal-800"
+                            />
+                          ) : (
+                            <motion.span
+                              layoutId="top-nav-active-brush"
+                              transition={{
+                                type: "spring",
+                                stiffness: 420,
+                                damping: 32,
+                              }}
+                              aria-hidden="true"
+                              className="absolute inset-x-3 -bottom-0.5 h-[7px] text-ink-950/90"
+                            >
+                              <BrushUnderline />
+                            </motion.span>
+                          ))}
                         <span className="relative z-10">{item.label}</span>
                       </Link>
                     </li>
@@ -180,7 +215,10 @@ export function Navbar({
               <SakugaLinkButton
                 href={resumeAction.href}
                 external={resumeAction.external}
-                className="sakuga-nav-btn"
+                className={cn(
+                  "sakuga-nav-btn",
+                  !isDarkHeader && "sakuga-ink-btn",
+                )}
               >
                 <span className="inline-flex items-center gap-1.5">
                   <span>{resumeAction.label}</span>
@@ -196,7 +234,7 @@ export function Navbar({
               "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 md:hidden",
               isDarkHeader
                 ? "border-white/12 bg-charcoal-900/75 text-surface-0 hover:bg-charcoal-800"
-                : "border-white/65 bg-surface-0/75 text-ink-950 shadow-[0_6px_18px_rgb(17_19_24/8%)] hover:bg-surface-0",
+                : "border-ink-950/10 bg-cream-50/70 text-ink-950 hover:bg-cream-50",
             )}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
@@ -248,7 +286,7 @@ export function Navbar({
                     "rounded-2xl border p-3 backdrop-blur-xl",
                     isDarkHeader
                       ? "border-white/12 bg-charcoal-900/90"
-                      : "border-white/65 bg-surface-0/88 shadow-[0_14px_36px_rgb(17_19_24/10%)]",
+                      : "border-ink-950/10 bg-cream-50/92 shadow-[0_14px_36px_rgb(17_19_24/10%)]",
                   )}
                 >
                   <ul className="flex flex-col gap-1">
@@ -268,8 +306,8 @@ export function Navbar({
                                   ? "bg-charcoal-800 text-surface-0"
                                   : "text-surface-0/80 hover:bg-charcoal-800/60"
                                 : isActive
-                                  ? "bg-brand-50 text-brand-600"
-                                  : "text-ink-950 hover:bg-surface-50",
+                                  ? "bg-ink-950/6 text-ink-950"
+                                  : "text-ink-950/75 hover:bg-ink-950/5",
                             )}
                           >
                             {item.label}
@@ -283,7 +321,7 @@ export function Navbar({
                     <div
                       className={cn(
                         "mt-2 border-t pt-2",
-                        isDarkHeader ? "border-white/10" : "border-line-200",
+                        isDarkHeader ? "border-white/10" : "border-ink-950/10",
                       )}
                     >
                       <a
@@ -295,7 +333,12 @@ export function Navbar({
                             : undefined
                         }
                         onClick={() => setMenuOpen(false)}
-                        className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-medium text-surface-0 transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                        className={cn(
+                          "flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
+                          isDarkHeader
+                            ? "bg-brand-600 text-surface-0 hover:bg-brand-700 focus-visible:outline-brand-600"
+                            : "bg-ink-950 text-cream-50 hover:bg-charcoal-800 focus-visible:outline-ink-950",
+                        )}
                       >
                         <span>{resumeAction.label}</span>
                         <ExternalArrowIcon />
