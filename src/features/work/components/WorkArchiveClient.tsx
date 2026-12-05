@@ -6,9 +6,9 @@ import {
   useMotionValue,
   useSpring,
 } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { VariantImage } from "@/components/ui/VariantImage";
 import type { ProjectSlot } from "@/domain/portfolio";
 import { cn } from "@/lib/cn";
 
@@ -188,9 +188,9 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                     className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
                   >
                     <div className="relative aspect-[16/10] w-full overflow-hidden">
-                      {project.imageSrc && (
-                        <Image
-                          src={project.imageSrc}
+                      {project.cover && (
+                        <VariantImage
+                          set={project.cover}
                           alt={project.imageAlt}
                           fill
                           loading={index < 2 ? "eager" : "lazy"}
@@ -280,7 +280,7 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
             </ul>
 
             <AnimatePresence>
-              {hoveredProject && hoveredProject.imageSrc && hasPointer && (
+              {hoveredProject && hoveredProject.cover && hasPointer && (
                 <motion.div
                   key={hoveredProject.slug}
                   aria-hidden="true"
@@ -292,8 +292,8 @@ export function WorkArchiveClient({ projects }: WorkArchiveClientProps) {
                   className="pointer-events-none fixed z-40 hidden w-[320px] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65)] md:block"
                 >
                   <div className="relative aspect-[16/10] w-full">
-                    <Image
-                      src={hoveredProject.imageSrc}
+                    <VariantImage
+                      set={hoveredProject.cover}
                       alt=""
                       fill
                       sizes="320px"

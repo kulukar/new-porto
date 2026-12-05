@@ -4,6 +4,7 @@ import { kaigoFukushishiCaseStudy } from "@/data/case-studies/kaigo-fukushishi";
 import { rideIndexCaseStudy } from "@/data/case-studies/ride-index";
 import { smartClassroomCaseStudy } from "@/data/case-studies/smart-classroom";
 import { takumiCaseStudy } from "@/data/case-studies/takumi";
+import { projectCover } from "@/data/covers";
 import type { SelectedWorkContent } from "@/domain/portfolio";
 
 export const selectedWorkContent: SelectedWorkContent = {
@@ -18,7 +19,7 @@ export const selectedWorkContent: SelectedWorkContent = {
       discipline: "UI/UX · Frontend",
       client: "PT Machvory Digital Engineering",
       period: "Aug 2025 – Oct 2025",
-      imageSrc: "/projects/ground-detector/Thumbnail.webp",
+      cover: projectCover("ground-detector"),
       imageAlt:
         "Ground Detector railway monitoring interface displaying ground events and system status",
       userFlowSrc: "/projects/ground-detector/user-flow.webp",
@@ -38,7 +39,7 @@ export const selectedWorkContent: SelectedWorkContent = {
       discipline: "UI/UX · Frontend",
       client: "PT Machvory Digital Engineering",
       period: "Nov 2025 – Jan 2026",
-      imageSrc: "/projects/smart-classroom/Thumbnail.webp",
+      cover: projectCover("smart-classroom"),
       imageAlt:
         "Smart Classroom real-time monitoring and interactive learning web interface",
       userFlowSrc: "/projects/smart-classroom/user-flow.webp",
@@ -58,7 +59,7 @@ export const selectedWorkContent: SelectedWorkContent = {
       discipline: "UI/UX · Frontend",
       client: "PT Machvory Digital Engineering",
       period: "Oct 2025 – Nov 2025",
-      imageSrc: "/projects/ride-index/Thumbnail.webp",
+      cover: projectCover("ride-index"),
       imageAlt:
         "Ride Index KAI railway monitoring dashboard with locomotive telemetry and heatmap views",
       userFlowSrc: "/projects/ride-index/user-flow.webp",
@@ -81,7 +82,7 @@ export const selectedWorkContent: SelectedWorkContent = {
       discipline: "UI/UX · Mobile Design",
       client: "PT Minori Indonesia",
       period: "2025",
-      imageSrc: "/projects/kaigo-fukushishi/Thumbnail.webp",
+      cover: projectCover("kaigo-fukushishi"),
       imageAlt:
         "Kaigo Fukushishi mobile learning application screens for training modules and exam prep",
       userFlowSrc: "/projects/kaigo-fukushishi/user-flow.webp",
@@ -102,7 +103,7 @@ export const selectedWorkContent: SelectedWorkContent = {
       discipline: "UI/UX · Web Design",
       client: "International Language Professional",
       period: "2025",
-      imageSrc: "/projects/ilp/Thumbnail.webp",
+      cover: projectCover("ilp"),
       imageAlt:
         "International Language Professional responsive language course landing page design",
       caseStudy: ilpCaseStudy,
@@ -115,7 +116,7 @@ export const selectedWorkContent: SelectedWorkContent = {
       discipline: "UI/UX · Web Design",
       client: "Politeknik Takumi",
       period: "2024",
-      imageSrc: "/projects/takumi/Thumbnail.webp",
+      cover: projectCover("takumi"),
       imageAlt:
         "Politeknik Takumi redesigned university website and study program pages",
       gallery: [

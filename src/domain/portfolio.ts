@@ -5,12 +5,21 @@ export interface HeroArtworkLayerBox {
   height: number;
 }
 
+export interface ResponsiveImageSet {
+  path: string;
+  widths: readonly number[];
+}
+
+export interface PlaceholderImageSet extends ResponsiveImageSet {
+  placeholder: string;
+}
+
 export interface HeroArtwork {
   width: number;
   height: number;
-  skySrc: string;
-  groundSrc: string;
-  treesSrc: string;
+  sky: PlaceholderImageSet;
+  meadow: ResponsiveImageSet;
+  trees: ResponsiveImageSet;
   treesBox: HeroArtworkLayerBox;
   characterSrc: string;
   characterAlt: string;
@@ -75,7 +84,7 @@ export interface ProjectSlot {
   discipline: string;
   client?: string;
   period?: string;
-  imageSrc?: string;
+  cover?: PlaceholderImageSet;
   imageAlt: string;
   userFlowSrc?: string;
   wireframeSrc?: string;

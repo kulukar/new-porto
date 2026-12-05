@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -8,6 +7,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { MotionFade } from "@/components/motion/MotionFade";
 import { Container } from "@/components/ui/Container";
 import { SakugaLinkButton } from "@/components/ui/SakugaLinkButton";
+import { VariantImage } from "@/components/ui/VariantImage";
 import { ZoomableImage } from "@/components/ui/ZoomableImage";
 import { contactContent } from "@/data/contact";
 import {
@@ -127,7 +127,7 @@ async function CaseStudyContent({
             </span>
           </div>
 
-          <header className="mt-10">
+          <header className="mt-8 sm:mt-10">
             <p className="text-sm font-medium text-brand-100">
               {project.discipline}
             </p>
@@ -145,13 +145,13 @@ async function CaseStudyContent({
         </MotionFade>
       </Container>
 
-      {project.imageSrc && (
+      {project.cover && (
         <MotionFade
           delay={0.08}
-          className="mx-auto mt-12 w-full max-w-[1440px] px-4 sm:mt-14 sm:px-6 lg:px-10"
+          className="mx-auto mt-10 w-full max-w-[1440px] px-4 sm:mt-14 sm:px-6 lg:px-10"
         >
-          <Image
-            src={project.imageSrc}
+          <VariantImage
+            set={project.cover}
             alt={project.imageAlt}
             width={2880}
             height={1800}
@@ -263,14 +263,14 @@ async function CaseStudyContent({
 
       {nextProject && nextProject.slug !== project.slug && (
         <Container className="max-w-5xl">
-          <div className="mt-20 flex items-center justify-between gap-4 border-t border-white/10 pt-10">
+          <div className="mt-16 flex flex-col items-start gap-2 border-t border-white/10 pt-8 sm:mt-20 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pt-10">
             <span className="text-xs font-medium tracking-[0.06em] uppercase text-white/50">
               Next Project
             </span>
             <Link
               href={`/work/${nextProject.slug}`}
               prefetch
-              className="inline-flex items-center gap-2 text-lg font-medium text-surface-0 transition-colors hover:text-brand-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600"
+              className="inline-flex min-h-11 items-center gap-2 text-lg font-medium text-surface-0 transition-colors hover:text-brand-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:min-h-0"
             >
               <span>{nextProject.title}</span>
               <span aria-hidden="true">→</span>

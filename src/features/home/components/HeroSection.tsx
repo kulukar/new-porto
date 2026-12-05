@@ -1,7 +1,6 @@
 "use client";
 
 import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
-import Image from "next/image";
 import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
@@ -9,6 +8,7 @@ import {
   useState,
 } from "react";
 import { Container } from "@/components/ui/Container";
+import { VariantImage } from "@/components/ui/VariantImage";
 import type { HeroArtwork, HeroContent } from "@/domain/portfolio";
 import { CharacterBubble } from "@/features/home/components/CharacterBubble";
 import { HeroPetals } from "@/features/home/components/HeroPetals";
@@ -24,6 +24,8 @@ interface HeroSectionProps {
 const MAX_FLOWERS = 14;
 const GRASS_START = 0.62;
 const FLOWER_COLORS = ["#ffffff", "#ffe3ec", "#fff4c7"];
+const ART_SIZES = "(max-aspect-ratio: 9/16) 57vh, 100vw";
+const TREES_SIZES = "(max-aspect-ratio: 9/16) 30vh, 52vw";
 
 function artBoxStyle({ width, height }: HeroArtwork): CSSProperties {
   const boxWidth = `max(100cqw, calc(100cqh * ${width} / ${height}))`;
@@ -87,24 +89,24 @@ export function HeroSection({ content }: HeroSectionProps) {
       >
         <div className="absolute" style={artBoxStyle(artwork)}>
           <div className="hero-clouds absolute inset-0">
-            <Image
-              src={artwork.skySrc}
+            <VariantImage
+              set={artwork.sky}
               alt=""
               fill
               loading="eager"
               fetchPriority="high"
-              sizes="100vw"
+              sizes={ART_SIZES}
               className="object-cover"
             />
           </div>
           <div ref={groundRef} className="absolute inset-0">
-            <Image
-              src={artwork.groundSrc}
+            <VariantImage
+              set={artwork.meadow}
               alt=""
               fill
               loading="eager"
               fetchPriority="high"
-              sizes="100vw"
+              sizes={ART_SIZES}
               className="object-cover"
             />
             <div
@@ -117,12 +119,12 @@ export function HeroSection({ content }: HeroSectionProps) {
                 height: `${artwork.treesBox.height}%`,
               }}
             >
-              <Image
-                src={artwork.treesSrc}
+              <VariantImage
+                set={artwork.trees}
                 alt=""
                 fill
                 loading="eager"
-                sizes="(max-width: 640px) 65vw, 55vw"
+                sizes={TREES_SIZES}
                 className="object-cover"
               />
             </div>

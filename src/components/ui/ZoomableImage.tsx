@@ -33,6 +33,8 @@ interface ZoomableImageProps {
 
 const UI_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DRAG_THRESHOLD = 5;
+const SWIPE_THRESHOLD = 50;
+const ZOOMED_SIZES = "(max-width: 900px) 1800px, 200vw";
 
 const iconButtonClass =
   "inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/8 text-surface-0 transition-colors duration-150 hover:border-white/35 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-0 disabled:cursor-default disabled:opacity-40";
@@ -177,6 +179,7 @@ export function ZoomableImage({
         open={open}
         images={images}
         startIndex={index}
+        previewSizes={sizes}
         onClose={handleClose}
       />
     </>
@@ -187,10 +190,38 @@ interface LightboxProps {
   open: boolean;
   images: readonly LightboxImage[];
   startIndex: number;
+  previewSizes: string;
   onClose: () => void;
 }
 
-function Lightbox({ open, images, startIndex, onClose }: LightboxProps) {
+function SharpLayer({ image }: { image: LightboxImage }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <Image
+      src={image.src}
+      alt=""
+      aria-hidden="true"
+      width={image.width}
+      height={image.height}
+      sizes={ZOOMED_SIZES}
+      draggable={false}
+      onLoad={() => setLoaded(true)}
+      className={cn(
+        "pointer-events-none absolute inset-0 block h-full w-full max-w-none select-none transition-opacity duration-300 ease-out",
+        loaded ? "opacity-100" : "opacity-0",
+      )}
+    />
+  );
+}
+
+function Lightbox({
+  open,
+  images,
+  startIndex,
+  previewSizes,
+  onClose,
+}: LightboxProps) {
   const isClient = useIsClient();
   if (!isClient) return null;
 
@@ -201,6 +232,7 @@ function Lightbox({ open, images, startIndex, onClose }: LightboxProps) {
           key="lightbox"
           images={images}
           startIndex={startIndex}
+          previewSizes={previewSizes}
           onClose={onClose}
         />
       )}
@@ -212,6 +244,7 @@ function Lightbox({ open, images, startIndex, onClose }: LightboxProps) {
 function LightboxDialog({
   images,
   startIndex,
+  previewSizes,
   onClose,
 }: Omit<LightboxProps, "open">) {
   const [index, setIndex] = useState(startIndex);
@@ -227,6 +260,8 @@ function LightboxDialog({
     top: number;
     moved: boolean;
   } | null>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
 
   const image = images[index];
   const hasMany = images.length > 1;
@@ -288,6 +323,10 @@ function LightboxDialog({
   }, [zoomed, index]);
 
   function handleImageClick(event: ReactMouseEvent<HTMLImageElement>) {
+    if (swiped.current) {
+      swiped.current = false;
+      return;
+    }
     if (drag.current?.moved) return;
     if (!zoomed) {
       const rect = event.currentTarget.getBoundingClientRect();
@@ -300,6 +339,9 @@ function LightboxDialog({
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" && !zoomed && hasMany) {
+      swipe.current = { x: event.clientX, y: event.clientY };
+    }
     const container = scrollRef.current;
     if (!zoomed || !container || event.pointerType !== "mouse") return;
     drag.current = {
@@ -323,7 +365,27 @@ function LightboxDialog({
     container.scrollTop = state.top - dy;
   }
 
-  function handlePointerUp() {
+  function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const start = swipe.current;
+    swipe.current = null;
+    if (start) {
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swiped.current = true;
+        window.setTimeout(() => {
+          swiped.current = false;
+        }, 350);
+        go(dx < 0 ? 1 : -1);
+      }
+    }
+    window.setTimeout(() => {
+      drag.current = null;
+    }, 0);
+  }
+
+  function handlePointerLeave() {
+    swipe.current = null;
     window.setTimeout(() => {
       drag.current = null;
     }, 0);
@@ -348,10 +410,16 @@ function LightboxDialog({
           </p>
           <p className="mt-0.5 text-xs text-white/55">
             <span className="[@media(hover:none)]:hidden">
-              Click the image to zoom, Esc to close
+              {zoomed
+                ? "Drag to look around, click to zoom out"
+                : "Click the image to zoom, Esc to close"}
             </span>
             <span className="hidden [@media(hover:none)]:inline">
-              Tap the image to zoom
+              {zoomed
+                ? "Drag to look around, tap to zoom out"
+                : hasMany
+                  ? "Tap to zoom, swipe for the next screen"
+                  : "Tap the image to zoom"}
             </span>
           </p>
         </div>
@@ -387,10 +455,11 @@ function LightboxDialog({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
+        onPointerLeave={handlePointerLeave}
+        onPointerCancel={handlePointerLeave}
         className={cn(
           "min-h-0 flex-1 overscroll-contain focus-visible:outline-none",
-          zoomed ? "overflow-auto" : "overflow-hidden",
+          zoomed ? "overflow-auto" : "touch-pan-y overflow-hidden",
         )}
       >
         <div
@@ -407,27 +476,29 @@ function LightboxDialog({
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.2, ease: UI_EASE }}
+            className="relative"
+            style={{
+              width: zoomed
+                ? "max(1800px, 200vw)"
+                : `min(calc(100vw - 3rem), calc((100svh - ${hasMany ? 11.5 : 7.5}rem) * ${ratio}))`,
+            }}
           >
             <Image
               src={image.src}
               alt={image.alt}
               width={image.width}
               height={image.height}
-              sizes={zoomed ? "(max-width: 900px) 1800px, 200vw" : "100vw"}
+              sizes={previewSizes}
               draggable={false}
               onClick={handleImageClick}
-              style={{
-                width: zoomed
-                  ? "max(1800px, 200vw)"
-                  : `min(calc(100vw - 3rem), calc((100svh - ${hasMany ? 11.5 : 7.5}rem) * ${ratio}))`,
-              }}
               className={cn(
-                "block h-auto max-w-none select-none",
+                "block h-auto w-full max-w-none select-none",
                 zoomed
                   ? "cursor-grab active:cursor-grabbing"
                   : "cursor-zoom-in",
               )}
             />
+            {zoomed && <SharpLayer image={image} />}
           </motion.div>
         </div>
       </div>

@@ -9,6 +9,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { VariantImage } from "@/components/ui/VariantImage";
 import type { ProjectSlot, SelectedWorkContent } from "@/domain/portfolio";
 import { cn } from "@/lib/cn";
 
@@ -174,9 +175,9 @@ export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
                                 "group relative block aspect-[16/10] w-full overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
                               )}
                             >
-                              {project.imageSrc && (
-                                <Image
-                                  src={project.imageSrc}
+                              {project.cover && (
+                                <VariantImage
+                                  set={project.cover}
                                   alt={loopCopy === 1 ? "" : project.imageAlt}
                                   fill
                                   sizes="(max-width: 768px) 48vw, 33vw"
@@ -254,9 +255,9 @@ export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
             className="pointer-events-none fixed z-40 hidden w-[340px] items-center gap-3.5 rounded-2xl border border-white/15 bg-charcoal-950/90 p-2.5 text-surface-0 shadow-[0_18px_48px_rgba(0,0,0,0.55)] backdrop-blur-xl md:flex"
           >
             <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[8px] border border-white/10 bg-charcoal-900">
-              {hoveredProject.imageSrc && (
-                <Image
-                  src={hoveredProject.imageSrc}
+              {hoveredProject.cover && (
+                <VariantImage
+                  set={hoveredProject.cover}
                   alt=""
                   fill
                   sizes="96px"
@@ -295,9 +296,9 @@ export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
           >
             <div className="flex w-full max-w-md items-center gap-3.5 rounded-2xl border border-white/15 bg-charcoal-950/90 p-2.5 text-surface-0 shadow-[0_18px_48px_rgba(0,0,0,0.55)] backdrop-blur-xl">
               <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[8px] border border-white/10 bg-charcoal-900">
-                {hoveredProject.imageSrc && (
-                  <Image
-                    src={hoveredProject.imageSrc}
+                {hoveredProject.cover && (
+                  <VariantImage
+                    set={hoveredProject.cover}
                     alt=""
                     fill
                     sizes="96px"

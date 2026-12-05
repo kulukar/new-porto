@@ -12,8 +12,8 @@ interface CharacterBubbleProps {
   thoughts: readonly CharacterThought[];
 }
 
-const SPRITE_BASE_CLASS =
-  "absolute top-[-290.93%] left-[-177.05%] h-[550.40%] w-[435.13%] max-w-none select-none will-change-[opacity]";
+const CHARACTER_IMAGE_CLASS =
+  "select-none object-contain will-change-[opacity]";
 
 export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
   const [isHovered, setIsHovered] = useState(false);
@@ -135,14 +135,13 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
         <Image
           src={artwork.characterSrc}
           alt={artwork.characterAlt}
-          width={1536}
-          height={2730}
+          fill
+          unoptimized
           loading="eager"
           decoding="sync"
           fetchPriority="high"
-          sizes="(max-width: 640px) 600px, (max-width: 1024px) 780px, 980px"
           className={cn(
-            SPRITE_BASE_CLASS,
+            CHARACTER_IMAGE_CLASS,
             "z-0 transition-opacity ease-out motion-reduce:transition-none",
             isOpen
               ? "opacity-0 duration-200 delay-75"
@@ -154,13 +153,12 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
           src={artwork.characterHoverSrc}
           alt={artwork.characterHoverAlt}
           aria-hidden={!isOpen}
-          width={1536}
-          height={2730}
+          fill
+          unoptimized
           loading="eager"
           decoding="sync"
-          sizes="(max-width: 640px) 600px, (max-width: 1024px) 780px, 980px"
           className={cn(
-            SPRITE_BASE_CLASS,
+            CHARACTER_IMAGE_CLASS,
             "z-10 transition-opacity duration-280 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             isOpen ? "opacity-100" : "opacity-0",
           )}

@@ -197,7 +197,7 @@ export function CaseStudyVisualSystemSection({
         </ul>
       )}
 
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-x-6 gap-y-5 min-[440px]:grid-cols-2 sm:grid-cols-3 sm:gap-y-6">
         {visualSystem.colors.map((color) => (
           <li key={`${color.name}-${color.hex}`} className="flex gap-3">
             <span
@@ -258,8 +258,7 @@ export function CaseStudyScreens({
             <Container className="max-w-5xl">
               <figcaption className="mt-6 grid gap-3 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-10">
                 <span className="text-xs text-white/55 tabular-nums">
-                  {index + 1} /{" "}
-                  {screens.length}
+                  {index + 1} / {screens.length}
                 </span>
                 <span>
                   <span className="block text-lg font-semibold text-surface-0 sm:text-xl">
