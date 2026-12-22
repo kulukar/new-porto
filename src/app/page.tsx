@@ -33,8 +33,9 @@ export default function Home() {
       />
       <main className="flex-1">
         <HeroSection content={heroContent} />
-        <SelectedWorkSection content={selectedWorkContent} />
-        <ProcessSection content={processContent} />
+        <SelectedWorkSection content={selectedWorkContent}>
+          <ProcessSection content={processContent} />
+        </SelectedWorkSection>
         <PlaygroundSection content={playgroundContent} />
       </main>
       <ContactSection content={contactContent} />

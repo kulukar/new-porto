@@ -7,7 +7,7 @@ import {
   useTransform,
 } from "motion/react";
 import Link from "next/link";
-import { type RefObject, useRef } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 import { Container } from "@/components/ui/Container";
 import { VariantImage } from "@/components/ui/VariantImage";
 import type {
@@ -19,11 +19,14 @@ import { cn } from "@/lib/cn";
 
 interface SelectedWorkSectionProps {
   content: SelectedWorkContent;
+  /** What follows on the same night meadow. */
+  children?: ReactNode;
 }
 
 /** Where the view sits on the painting, as a share of its height. */
 const PAN_START = 0.05;
 const PAN_END = 0.5;
+const PAN_AFTER = 0.15;
 /** The next sky fades in while one project hands over to the next. */
 const SKY_FADE = [0.32, 0.64];
 /** Phones never need more than the 1080px painting. */
@@ -55,13 +58,18 @@ function useSkyFade(target: RefObject<HTMLElement | null>) {
 interface SkyProps {
   skies: SelectedWorkContent["skies"];
   progress: MotionValue<number>;
+  after: MotionValue<number>;
   dusk: MotionValue<number>;
   night: MotionValue<number>;
 }
 
-function Sky({ skies, progress, dusk, night }: SkyProps) {
-  const transform = useTransform(progress, (value) => {
-    const share = (PAN_START + (PAN_END - PAN_START) * value) * 100;
+function Sky({ skies, progress, after, dusk, night }: SkyProps) {
+  const transform = useTransform(() => {
+    const share =
+      (PAN_START +
+        (PAN_END - PAN_START) * progress.get() +
+        PAN_AFTER * after.get()) *
+      100;
     return `translateY(max(-${share}%, 100svh - 100%))`;
   });
   const layers = [
@@ -227,13 +235,21 @@ function Scene({ featured, project, index, sceneRef }: SceneProps) {
   );
 }
 
-export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
+export function SelectedWorkSection({
+  content,
+  children,
+}: SelectedWorkSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const afterRef = useRef<HTMLDivElement>(null);
   const duskSceneRef = useRef<HTMLLIElement>(null);
   const nightSceneRef = useRef<HTMLLIElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
+  });
+  const { scrollYProgress: after } = useScroll({
+    target: afterRef,
+    offset: ["start end", "end end"],
   });
   const dusk = useSkyFade(duskSceneRef);
   const night = useSkyFade(nightSceneRef);
@@ -245,53 +261,58 @@ export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
   });
 
   return (
-    <section
-      ref={sectionRef}
-      id="work"
-      aria-labelledby="work-heading"
-      className="relative isolate overflow-clip bg-(--work-top)"
-    >
+    <div className="relative isolate overflow-clip bg-(--work-top)">
       <Sky
         skies={content.skies}
         progress={scrollYProgress}
+        after={after}
         dusk={dusk}
         night={night}
       />
 
-      <div className="work-scene absolute inset-x-0 top-0 z-10">
-        <Container className="flex flex-wrap items-end justify-between gap-x-8 pt-8 md:pt-14">
-          <h2
-            id="work-heading"
-            className="font-hand text-[clamp(2.25rem,4vw,3.25rem)] leading-none text-(--work-text)"
-          >
-            {content.heading}
-          </h2>
-          <Link
-            href="/work"
-            className="group inline-flex min-h-11 items-center gap-2 text-base font-medium text-(--work-text) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--work-text)"
-          >
-            All {content.projects.length} projects
-            <span
-              aria-hidden="true"
-              className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+      <section
+        ref={sectionRef}
+        id="work"
+        aria-labelledby="work-heading"
+        className="relative"
+      >
+        <div className="work-scene absolute inset-x-0 top-0 z-10">
+          <Container className="flex flex-wrap items-end justify-between gap-x-8 pt-8 md:pt-14">
+            <h2
+              id="work-heading"
+              className="font-hand text-[clamp(2.25rem,4vw,3.25rem)] leading-none text-(--work-text)"
             >
-              →
-            </span>
-          </Link>
-        </Container>
-      </div>
+              {content.heading}
+            </h2>
+            <Link
+              href="/work"
+              className="group inline-flex min-h-11 items-center gap-2 text-base font-medium text-(--work-text) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--work-text)"
+            >
+              All {content.projects.length} projects
+              <span
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+              >
+                →
+              </span>
+            </Link>
+          </Container>
+        </div>
 
-      <ol>
-        {scenes.map(({ featured, project }, index) => (
-          <Scene
-            key={project.slug}
-            featured={featured}
-            project={project}
-            index={index}
-            sceneRef={sceneRefs[index]}
-          />
-        ))}
-      </ol>
+        <ol>
+          {scenes.map(({ featured, project }, index) => (
+            <Scene
+              key={project.slug}
+              featured={featured}
+              project={project}
+              index={index}
+              sceneRef={sceneRefs[index]}
+            />
+          ))}
+        </ol>
+      </section>
+
+      <div ref={afterRef}>{children}</div>
 
       <svg
         aria-hidden="true"
@@ -304,6 +325,6 @@ export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
           d="M0 96C150 62 300 58 470 82S800 128 980 92 1290 20 1440 34V140H0Z"
         />
       </svg>
-    </section>
+    </div>
   );
 }

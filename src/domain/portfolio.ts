@@ -120,27 +120,23 @@ export interface SelectedWorkContent {
 }
 
 export interface ProcessStep {
-  number: string;
   title: string;
   body: string;
-  imageSrc: string;
-  imageAlt: string;
-  imageWidth: number;
-  imageHeight: number;
 }
 
 export interface ProcessContent {
   heading: string;
   description: string;
-  steps: readonly ProcessStep[];
-  source: { label: string; href: string };
-  code: {
-    title: string;
-    body: string;
-    filePath: string;
-    exportName: string;
-    caseStudy: CaseStudy;
+  /** Three stages of one screen: user flow, wireframe, final UI. */
+  steps: readonly [ProcessStep, ProcessStep, ProcessStep];
+  phone: {
+    alt: string;
+    wireframe: ResponsiveImageSet;
+    /** Cut out with its phone frame, which the other stages sit inside. */
+    final: ResponsiveImageSet;
   };
+  closing: string;
+  source: { label: string; href: string };
 }
 
 export type PlaygroundExperimentId = "avera" | "kanso" | "forma";
