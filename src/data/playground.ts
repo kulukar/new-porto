@@ -9,7 +9,6 @@ export const playgroundContent: PlaygroundContent = {
   description:
     "Personal concepts, shown on a screen in the field. Pick one to watch.",
   meadow: { path: "/images/work/meadow-night", widths: [640, 1080, 1536] },
-  characterSrc: "/images/hero/hero-character.webp",
   experiments: [
     {
       id: "forma",

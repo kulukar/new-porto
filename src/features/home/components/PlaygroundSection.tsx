@@ -5,6 +5,7 @@ import { type KeyboardEvent, useRef, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { VariantImage } from "@/components/ui/VariantImage";
 import type { PlaygroundContent } from "@/domain/portfolio";
+import { useCinema } from "@/features/home/cinema/useCinema";
 import { cn } from "@/lib/cn";
 
 interface PlaygroundSectionProps {
@@ -17,36 +18,16 @@ const FOCUS_RING =
 const PANEL_ID = "playground-screen";
 const tabId = (id: string) => `playground-tab-${id}`;
 
-function Projector() {
-  return (
-    <svg
-      viewBox="0 0 72 94"
-      aria-hidden="true"
-      className="cinema-projector z-10"
-    >
-      <path
-        d="M14 40 4 92M54 40l10 52"
-        stroke="#3b2d1f"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      <rect y="2" width="64" height="42" rx="5" fill="#5b4630" />
-      <rect y="2" width="64" height="6" rx="3" fill="#8b6d49" />
-      <circle cx="20" cy="26" r="9" fill="#33261a" />
-      <circle cx="62" cy="17" r="9" fill="#fff3c9" className="max-xl:hidden" />
-      <circle cx="35" cy="9" r="9" fill="#fff3c9" className="xl:hidden" />
-    </svg>
-  );
-}
-
 /** The last stop of the walk: an outdoor cinema on the night meadow. */
 export function PlaygroundSection({ content }: PlaygroundSectionProps) {
   const { experiments } = content;
   const [active, setActive] = useState(0);
   const [screen, setScreen] = useState(0);
+  const stageRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const current = experiments[active];
   const count = current.screens.length;
+  const callMoth = useCinema(stageRef, current.id, screen);
 
   function pick(index: number) {
     if (index === active) return;
@@ -104,14 +85,23 @@ export function PlaygroundSection({ content }: PlaygroundSectionProps) {
           </p>
         </div>
 
-        <div className="cinema z-10 mt-10 max-xl:max-w-3xl xl:col-span-8 xl:col-start-5 xl:row-span-2 xl:row-start-1 xl:mt-4">
-          <div className="cinema-stage">
-            <span aria-hidden="true" className="cinema-pole right-full" />
-            <span aria-hidden="true" className="cinema-pole left-full" />
-            <div
-              key={`${current.id}-${screen}`}
-              aria-hidden="true"
-              className="cinema-beam cinema-flicker"
+        <div className="cinema z-10 mt-3 max-xl:max-w-3xl xl:col-span-8 xl:col-start-5 xl:row-span-2 xl:row-start-1 xl:mt-4">
+          <div ref={stageRef} className="cinema-stage">
+            <Image
+              src="/images/playground/frame-tall.webp"
+              alt=""
+              width={1323}
+              height={1442}
+              unoptimized
+              className="cinema-frame xl:hidden"
+            />
+            <Image
+              src="/images/playground/frame-wide.webp"
+              alt=""
+              width={2098}
+              height={1672}
+              unoptimized
+              className="cinema-frame max-xl:hidden"
             />
             <div
               id={PANEL_ID}
@@ -140,7 +130,7 @@ export function PlaygroundSection({ content }: PlaygroundSectionProps) {
             </div>
 
             {count > 1 && (
-              <div className="absolute top-full left-0 z-10 mt-1.5 flex items-center text-(--work-text) xl:mt-3">
+              <div className="absolute top-full right-0 z-10 mt-1 flex items-center text-(--work-text) xl:right-auto xl:left-0 xl:mt-3">
                 <button
                   type="button"
                   onClick={() => step(-1)}
@@ -166,20 +156,40 @@ export function PlaygroundSection({ content }: PlaygroundSectionProps) {
               </div>
             )}
 
-            <span aria-hidden="true" className="cinema-character-shade" />
-            <Image
-              src={content.characterSrc}
-              alt=""
-              width={692}
-              height={1093}
-              sizes="(max-width: 768px) 25vw, 190px"
-              className="cinema-character"
+            <canvas aria-hidden="true" data-cloth className="cinema-canvas" />
+            <div
+              aria-hidden="true"
+              data-beam
+              className="pointer-events-none absolute inset-0"
+            >
+              <Image
+                src="/images/playground/beam-tall.webp"
+                alt=""
+                width={655}
+                height={239}
+                unoptimized
+                className="cinema-beam xl:hidden"
+              />
+              <Image
+                src="/images/playground/beam-wide.webp"
+                alt=""
+                width={338}
+                height={683}
+                unoptimized
+                className="cinema-beam max-xl:hidden"
+              />
+            </div>
+            <canvas aria-hidden="true" data-crew className="cinema-canvas" />
+            <button
+              type="button"
+              onClick={callMoth}
+              aria-label="Let a moth into the light"
+              className={cn("cinema-character", FOCUS_RING)}
             />
-            <Projector />
           </div>
         </div>
 
-        <div className="relative z-10 mt-6 xl:col-span-4 xl:row-start-2 xl:mt-8">
+        <div className="relative z-10 mt-6 xl:col-span-4 xl:row-start-2 xl:mt-8 xl:self-start">
           <div
             ref={tabsRef}
             role="tablist"
