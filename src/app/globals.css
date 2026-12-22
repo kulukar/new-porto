@@ -172,32 +172,93 @@ body {
 }
 
 [data-daypart="night"] .hero-character {
-  filter: brightness(0.86) saturate(0.86)
-    drop-shadow(-1px -1px 1px rgb(196 212 255 / 28%));
+  filter: brightness(0.92) saturate(0.88);
 }
 
 [data-daypart="night"] .hero-grass {
-  filter: brightness(0.46) saturate(0.7) hue-rotate(14deg);
+  filter: brightness(0.6) saturate(0.7) hue-rotate(14deg);
+}
+
+/* Light on the character comes from the sun or moon at the upper left. */
+[data-daypart="morning"] {
+  --beam-color: rgb(92 78 40);
+  --beam-opacity: 1;
+  --pool: rgb(255 246 196 / 34%);
+  --lit: rgb(255 226 160 / 34%);
+  --rim: rgb(255 246 214 / 85%);
+  --shade: rgb(150 132 150 / 42%);
+  --cast: rgb(38 62 16 / 58%);
+}
+
+[data-daypart="night"] {
+  --beam-color: rgb(146 152 160);
+  --beam-opacity: 1;
+  --pool: rgb(206 224 214 / 22%);
+  --lit: rgb(196 214 255 / 34%);
+  --rim: rgb(232 240 255 / 95%);
+  --shade: rgb(60 72 130 / 60%);
+  --cast: rgb(6 14 22 / 70%);
+}
+
+.hero-beam {
+  opacity: var(--beam-opacity, 0);
+  filter: blur(clamp(12px, 1.7vw, 28px));
+  mix-blend-mode: color-dodge;
 }
 
 .hero-character-glow {
-  display: none;
+  background: radial-gradient(
+    ellipse 50% 17% at 50% 82%,
+    var(--pool, transparent),
+    transparent
+  );
 }
 
-[data-daypart="night"] .hero-character-glow {
-  display: block;
-  background:
-    radial-gradient(
-      ellipse 50% 16% at 50% 82%,
-      rgb(255 220 130 / 26%),
-      transparent
-    ),
-    radial-gradient(
-      closest-side,
-      rgb(255 224 150 / 24%),
-      rgb(255 224 150 / 9%) 55%,
-      transparent
-    );
+.hero-character-shade,
+.hero-character-lit,
+.hero-character-shadow {
+  mask: var(--silhouette) center / contain no-repeat;
+}
+
+.hero-character-shade {
+  background: linear-gradient(
+    112deg,
+    transparent 40%,
+    var(--shade, transparent) 78%
+  );
+  mix-blend-mode: multiply;
+}
+
+.hero-character-lit {
+  background: linear-gradient(
+    118deg,
+    var(--lit, transparent) 18%,
+    transparent 56%
+  );
+  mix-blend-mode: screen;
+}
+
+/* The silhouette minus a shifted copy of itself leaves only the lit edge. */
+.hero-character-rim {
+  background: linear-gradient(
+    118deg,
+    var(--rim, transparent) 30%,
+    transparent 74%
+  );
+  mask-image: var(--silhouette), var(--silhouette);
+  mask-position:
+    0 0,
+    2px 2px;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: subtract;
+}
+
+.hero-character-shadow {
+  background: linear-gradient(to top, var(--cast, transparent), transparent 92%);
+  transform: matrix(1, 0, -0.66, -0.24, 0, 0);
+  transform-origin: 50% 97%;
+  filter: blur(3px);
 }
 
 [data-daypart="morning"] .daypart-ink {

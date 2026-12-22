@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import type { CharacterThought, HeroArtwork } from "@/domain/portfolio";
 import { GrassTuft } from "@/features/home/components/GrassTuft";
 import { cn } from "@/lib/cn";
@@ -12,8 +12,23 @@ interface CharacterBubbleProps {
   thoughts: readonly CharacterThought[];
 }
 
-const CHARACTER_IMAGE_CLASS =
-  "select-none object-contain will-change-[opacity]";
+const CHARACTER_LAYER_CLASS =
+  "absolute inset-0 transition-opacity will-change-[opacity] motion-reduce:transition-none";
+
+function silhouette(src: string) {
+  return { "--silhouette": `url("${src}")` } as CSSProperties;
+}
+
+/** Shade on the far side and a lit edge on the side that faces the sun or moon. */
+function CharacterLight({ src }: { src: string }) {
+  return (
+    <span aria-hidden="true" style={silhouette(src)}>
+      <span className="hero-character-shade absolute inset-0" />
+      <span className="hero-character-lit absolute inset-0" />
+      <span className="hero-character-rim absolute inset-0" />
+    </span>
+  );
+}
 
 export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
   const [isHovered, setIsHovered] = useState(false);
@@ -121,6 +136,12 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
         }}
       />
 
+      <span
+        aria-hidden="true"
+        className="hero-character-shadow pointer-events-none absolute inset-0"
+        style={silhouette(artwork.characterSrc)}
+      />
+
       <motion.button
         type="button"
         onClick={handleClick}
@@ -137,37 +158,47 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
         aria-label="Talk to Sareh character illustration"
         className="hero-character group relative block aspect-[692/1093] w-[112px] origin-bottom cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:w-[140px] lg:w-[164px]"
       >
-        <Image
-          src={artwork.characterSrc}
-          alt={artwork.characterAlt}
-          fill
-          unoptimized
-          loading="eager"
-          decoding="sync"
-          fetchPriority="high"
+        <span
           className={cn(
-            CHARACTER_IMAGE_CLASS,
-            "z-0 transition-opacity ease-out motion-reduce:transition-none",
+            CHARACTER_LAYER_CLASS,
+            "z-0 ease-out",
             isOpen
               ? "opacity-0 duration-200 delay-75"
               : "opacity-100 duration-200 delay-0",
           )}
-        />
+        >
+          <Image
+            src={artwork.characterSrc}
+            alt={artwork.characterAlt}
+            fill
+            unoptimized
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
+            className="object-contain select-none"
+          />
+          <CharacterLight src={artwork.characterSrc} />
+        </span>
 
-        <Image
-          src={artwork.characterHoverSrc}
-          alt={artwork.characterHoverAlt}
+        <span
           aria-hidden={!isOpen}
-          fill
-          unoptimized
-          loading="eager"
-          decoding="sync"
           className={cn(
-            CHARACTER_IMAGE_CLASS,
-            "z-10 transition-opacity duration-280 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            CHARACTER_LAYER_CLASS,
+            "z-10 duration-280 ease-[cubic-bezier(0.22,1,0.36,1)]",
             isOpen ? "opacity-100" : "opacity-0",
           )}
-        />
+        >
+          <Image
+            src={artwork.characterHoverSrc}
+            alt={artwork.characterHoverAlt}
+            fill
+            unoptimized
+            loading="eager"
+            decoding="sync"
+            className="object-contain select-none"
+          />
+          <CharacterLight src={artwork.characterHoverSrc} />
+        </span>
       </motion.button>
 
       <GrassTuft className="hero-grass pointer-events-none absolute bottom-[-1.5%] left-[8%] h-[13%] w-[86%]" />
