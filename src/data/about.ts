@@ -6,7 +6,7 @@ export const aboutContent: AboutContent = {
     "Product designer from Indonesia. I design in Figma, then build the frontend with AI helping.",
   characterSrc: "/images/about/kite-flyer.webp",
   characterAlt:
-    "Illustration of Sareh Azis Panegar in a blue jacket on a meadow hill, leaning back with gritted teeth and both hands on the strings, holding on to five kites that pull toward the sky",
+    "Illustration of Sareh Azis Panegar in a blue jacket on a meadow hill, leaning back with eyes shut and teeth clenched, pulling the strings hand over hand, holding on to five kites that pull toward the sky",
   workHeading: "Each kite is a place I've worked.",
   workplaces: [
     {

@@ -1379,11 +1379,11 @@ sakuga-tabs:not(:defined) {
   transform-origin: 71% 99%;
 }
 
-/* Between both fists, where the strings are tied. */
+/* The front fist, where the strings leave the hand. */
 .kite-hand {
   position: absolute;
-  top: 38.5%;
-  left: 87.8%;
+  top: 41%;
+  left: 98.5%;
 }
 
 .kite-sweat {

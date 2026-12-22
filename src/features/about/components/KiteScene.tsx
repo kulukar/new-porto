@@ -181,8 +181,8 @@ export function KiteScene({ content }: KiteSceneProps) {
               <Image
                 src={content.characterSrc}
                 alt=""
-                width={633}
-                height={1046}
+                width={623}
+                height={1038}
                 unoptimized
                 loading="eager"
                 draggable={false}
