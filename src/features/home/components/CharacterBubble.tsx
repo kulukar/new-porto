@@ -255,7 +255,7 @@ export function CharacterBubble({
         aria-expanded={isOpen}
         aria-controls="character-speech-bubble"
         aria-label="Talk to Sareh character illustration"
-        className="hero-character group relative block aspect-[692/1093] w-[112px] origin-bottom cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 max-sm:[@media(max-height:650px)]:w-[88px] sm:w-[140px] lg:w-[164px]"
+        className="hero-character group relative block aspect-[692/1093] w-[112px] origin-bottom cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 max-sm:[@media(max-height:700px)]:w-[94px] sm:w-[140px] lg:w-[164px]"
       >
         <span
           className={cn(
@@ -318,7 +318,7 @@ export function CharacterBubble({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 420, damping: 28 }}
-              className="absolute right-0 bottom-full mb-1.5 w-max max-w-[300px] origin-bottom-right rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:mb-3"
+              className="absolute right-0 bottom-full mb-1.5 w-max max-w-[300px] origin-bottom-right rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:mb-3 lg:-right-4"
             >
               <motion.p
                 key={activeThought.id}
@@ -341,7 +341,7 @@ export function CharacterBubble({
 
               <span
                 aria-hidden="true"
-                className="absolute right-10 -bottom-1.5 h-2.5 w-2.5 rotate-45 border-r border-b border-line-200 bg-surface-0 lg:right-16"
+                className="absolute right-10 -bottom-1.5 h-2.5 w-2.5 rotate-45 border-r border-b border-line-200 bg-surface-0 lg:right-20"
               />
             </motion.div>
           )}

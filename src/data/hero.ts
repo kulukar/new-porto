@@ -3,7 +3,7 @@ import type { HeroContent } from "@/domain/portfolio";
 export const heroContent: HeroContent = {
   title: "Nothing lost between design and code.",
   description:
-    "I'm Sareh, a product designer in Indonesia. I design in Figma, then build it myself.",
+    "Product designer from Indonesia who also builds the frontend with AI.\nFewer handoffs, so what I design is what ships.",
   artwork: {
     width: 1536,
     height: 2730,
@@ -26,7 +26,7 @@ export const heroContent: HeroContent = {
   },
   greeting: {
     id: "greeting",
-    message: "Hi there. Click me!",
+    message: "Hi, I'm Sareh. Click me!",
   },
   moodReactions: {
     day: { id: "mood-day", message: "Good day for a walk." },

@@ -260,7 +260,7 @@ export function HeroSection({ content }: HeroSectionProps) {
           >
             <HeroTitle title={content.title} />
 
-            <p className="hero-description mt-4 max-w-[46ch] text-base leading-[1.45] font-medium text-balance text-ink-950 sm:text-lg lg:mt-5 lg:text-xl">
+            <p className="hero-description mt-4 max-w-[46ch] text-base leading-[1.45] font-medium text-balance text-ink-950 sm:text-lg md:max-w-none md:whitespace-pre-line lg:mt-5 lg:text-[19px]">
               {content.description}
             </p>
           </div>
