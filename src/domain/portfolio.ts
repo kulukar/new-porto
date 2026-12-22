@@ -96,9 +96,23 @@ export interface ProjectSlot {
   caseStudy?: CaseStudy;
 }
 
+/** A project shown on the home page, with its problem told in the card. */
+export interface FeaturedProject {
+  slug: string;
+  problem: string;
+  response: string;
+  cover: ResponsiveImageSet;
+  coverWidth: number;
+  coverHeight: number;
+  coverAlt: string;
+}
+
 export interface SelectedWorkContent {
   heading: string;
   backgroundSrc?: string;
+  /** The hero's meadow in one flat image. Night is tinted in CSS. */
+  painting: ResponsiveImageSet;
+  featured: readonly FeaturedProject[];
   projects: readonly ProjectSlot[];
 }
 

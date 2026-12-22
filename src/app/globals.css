@@ -28,9 +28,6 @@
   --font-hand: var(--font-hand-hero);
 
   --animate-dot-wave: dot-wave 1.2s ease-in-out infinite;
-  --animate-marquee-up: marquee-up 28s linear infinite;
-  --animate-marquee-up-slow: marquee-up 34s linear infinite;
-  --animate-marquee-down: marquee-down 32s linear infinite;
 
   @keyframes dot-wave {
     0%,
@@ -45,23 +42,6 @@
     }
   }
 
-  @keyframes marquee-up {
-    0% {
-      transform: translate3d(0, 0, 0);
-    }
-    100% {
-      transform: translate3d(0, -50%, 0);
-    }
-  }
-
-  @keyframes marquee-down {
-    0% {
-      transform: translate3d(0, -50%, 0);
-    }
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-  }
 }
 
 body {
@@ -689,6 +669,56 @@ body {
   );
 }
 
+/* By day the meadow fades into the light sky of Selected Work, not into dark. */
+:root:not([data-daypart="night"]) .hero-night {
+  display: none;
+}
+
+.hero-edge {
+  background: linear-gradient(to bottom, transparent, var(--work-top));
+}
+
+:root {
+  --work-top: #f3f6ee;
+  --work-wash: linear-gradient(
+    to bottom,
+    var(--work-top) 0%,
+    rgb(243 246 238 / 58%) 22%,
+    rgb(243 246 238 / 30%) 100%
+  );
+  --work-heading: var(--color-ink-950);
+  --work-card: var(--color-surface-0);
+  --work-text: var(--color-ink-950);
+  --work-muted: var(--color-ink-700);
+  --work-line: rgb(17 19 24 / 10%);
+  --work-link: var(--color-brand-600);
+}
+
+:root[data-daypart="night"] {
+  --work-top: var(--color-charcoal-950);
+  --work-wash: linear-gradient(
+    to bottom,
+    var(--work-top) 0%,
+    rgb(17 21 42 / 30%) 24%,
+    rgb(17 19 30 / 35%) 100%
+  );
+  --work-heading: var(--color-cream-50);
+  --work-card: #1a2036;
+  --work-text: var(--color-cream-50);
+  --work-muted: #c3cae0;
+  --work-line: rgb(255 255 255 / 12%);
+  --work-link: var(--color-brand-100);
+}
+
+[data-daypart="night"] .work-tint {
+  background: rgb(66 84 142);
+  mix-blend-mode: multiply;
+}
+
+.work-wash {
+  background: var(--work-wash);
+}
+
 .figma-dot-grid {
   background-color: var(--color-charcoal-950);
   background-image: radial-gradient(rgb(255 255 255 / 11%) 1px, transparent 1px);
@@ -709,12 +739,6 @@ body {
   .animate-dot-wave {
     animation: none;
     opacity: 0.85;
-  }
-
-  .animate-marquee-up,
-  .animate-marquee-up-slow,
-  .animate-marquee-down {
-    animation: none;
   }
 }
 

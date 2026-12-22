@@ -8,8 +8,59 @@ import { projectCover } from "@/data/covers";
 import type { SelectedWorkContent } from "@/domain/portfolio";
 
 export const selectedWorkContent: SelectedWorkContent = {
-  heading: "SELECTED WORK",
+  heading: "Selected work",
   backgroundSrc: "/images/work/selected-work-bg.webp",
+  painting: {
+    path: "/images/work/meadow-day",
+    widths: [640, 1080, 1536],
+  },
+  featured: [
+    {
+      slug: "ground-detector",
+      problem:
+        "KAI's depots had raw sensor logs, but no quick way to see which locomotive had a ground fault.",
+      response:
+        "I turned them into three clear statuses you can follow from the whole fleet down to a single motor.",
+      cover: {
+        path: "/projects/ground-detector/card",
+        widths: [640, 1080, 1464],
+      },
+      coverWidth: 1464,
+      coverHeight: 824,
+      coverAlt:
+        "Ground Detector dashboard with total ground events, their status split, and a monthly chart",
+    },
+    {
+      slug: "kaigo-fukushishi",
+      problem:
+        "Japan's care worker exam is in Japanese, and many of the people taking it aren't native speakers.",
+      response:
+        "I designed a study app with reading support on the vocabulary and practice that mirrors the real exam.",
+      cover: {
+        path: "/projects/kaigo-fukushishi/card",
+        widths: [640, 1080, 1600],
+      },
+      coverWidth: 1600,
+      coverHeight: 1000,
+      coverAlt:
+        "Kaigo Fukushishi app with the lesson list, home screen, and a quiz question marked right away",
+    },
+    {
+      slug: "smart-classroom",
+      problem:
+        "A diesel generator lab needed one screen to run a real engine in class and to study from afterwards.",
+      response:
+        "I designed and built gauges for a quick glance, exact values for reports, and a replay of every recording.",
+      cover: {
+        path: "/projects/smart-classroom/card",
+        widths: [640, 1080, 1738],
+      },
+      coverWidth: 1738,
+      coverHeight: 1086,
+      coverAlt:
+        "Smart Classroom dashboard with engine controls, gauges, and power readings",
+    },
+  ],
   projects: [
     {
       slug: "ground-detector",

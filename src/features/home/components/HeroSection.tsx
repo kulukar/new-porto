@@ -249,7 +249,7 @@ export function HeroSection({ content }: HeroSectionProps) {
       <motion.div
         aria-hidden="true"
         style={{ opacity: edgeOpacity }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] h-1/4 bg-gradient-to-b from-transparent to-charcoal-950"
+        className="pointer-events-none hero-edge absolute inset-x-0 bottom-0 z-[25] h-1/4"
       />
 
       <Container className="daypart-ink pointer-events-none relative z-30 pt-20 pb-36 sm:py-24 lg:py-20">
