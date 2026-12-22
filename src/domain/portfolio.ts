@@ -184,36 +184,36 @@ export interface ContactContent {
   sky: ResponsiveImageSet;
 }
 
-export interface ExperienceHighlight {
-  label?: string;
-  period?: string;
-  text: string;
+export interface Workplace {
+  id: string;
+  company: string;
+  role: string;
+  period: string;
+  /** What Sareh worked on there, in one line. */
+  note: string;
+  caseStudies: readonly { slug: string; label: string }[];
+  kite: {
+    src: string;
+    /** For the tail: its ribbon and first bows, then the bows between them. */
+    colors: readonly [string, string];
+  };
 }
 
-export interface WorkExperienceItem {
-  id: string;
-  step: string;
-  shortLabel: string;
-  period: string;
-  isCurrent?: boolean;
-  role: string;
-  company: string;
-  initial: string;
-  summary: string;
-  layoutKind: "pillars" | "projects";
-  highlights: readonly ExperienceHighlight[];
+export interface DesignPrinciple {
+  title: string;
+  body: string;
+  caseStudy: { slug: string; label: string };
 }
 
 export interface AboutContent {
-  statusText: string;
   heading: string;
-  leadStart: string;
-  leadMuted: string;
-  bio: string;
-  portraitSrc: string;
-  portraitAlt: string;
-  thoughts: readonly string[];
+  intro: string;
+  characterSrc: string;
+  characterAlt: string;
   workHeading: string;
-  workLead: string;
-  experiences: readonly WorkExperienceItem[];
+  /** Newest first. */
+  workplaces: readonly Workplace[];
+  thinkingHeading: string;
+  principles: readonly DesignPrinciple[];
+  meadow: Record<"day" | "night", ResponsiveImageSet>;
 }

@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
 import { Container } from "@/components/ui/Container";
-import { aboutContent } from "@/data/about";
 import { siteConfig } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -55,7 +54,7 @@ export default function NotFound() {
             </div>
 
             <Image
-              src={aboutContent.portraitSrc}
+              src="/images/about/karakter-casual.webp"
               alt=""
               width={1792}
               height={2388}
