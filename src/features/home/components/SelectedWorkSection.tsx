@@ -21,73 +21,97 @@ interface WorkCardProps {
 }
 
 function WorkCard({ featured, project, lead = false }: WorkCardProps) {
+  const { panel, shot } = featured;
+
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-2xl bg-(--work-card) shadow-[0_18px_48px_rgb(17_24_52/14%)]",
-        lead && "lg:grid lg:grid-cols-[1.62fr_1fr] lg:items-center",
+        "work-card group relative flex h-full flex-col rounded-2xl p-3 sm:p-4",
+        lead && "lg:grid lg:grid-cols-[1.7fr_1fr]",
       )}
     >
-      <div className="overflow-hidden">
+      <div
+        className={cn(
+          "relative flex items-center justify-center overflow-hidden rounded-lg",
+          lead ? "aspect-[4/3] sm:aspect-[3/2]" : "aspect-[4/3]",
+        )}
+      >
         <VariantImage
-          set={featured.cover}
-          alt={featured.coverAlt}
-          width={featured.coverWidth}
-          height={featured.coverHeight}
+          set={panel}
+          alt=""
+          fill
           sizes={
             lead
               ? "(max-width: 1024px) 92vw, 780px"
-              : "(max-width: 768px) 92vw, 620px"
+              : "(max-width: 768px) 92vw, 600px"
           }
-          className="block h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          className="work-panel object-cover"
+        />
+        <VariantImage
+          set={shot.image}
+          alt={shot.alt}
+          width={shot.width}
+          height={shot.height}
+          sizes={
+            lead
+              ? "(max-width: 1024px) 76vw, 600px"
+              : "(max-width: 768px) 80vw, 530px"
+          }
+          className={cn(
+            "work-shot relative h-auto",
+            shot.kind === "window"
+              ? "work-shot-window rounded-md sm:rounded-lg"
+              : "work-shot-phones",
+            lead ? "w-[82%] sm:w-[76%]" : "w-[86%]",
+          )}
         />
       </div>
 
       <div
         className={cn(
-          "flex flex-1 flex-col p-5 sm:p-7",
-          lead && "lg:p-9 xl:p-10",
+          "flex flex-1 flex-col px-2 pt-5 pb-2 sm:px-3 sm:pt-6",
+          lead && "lg:justify-center lg:py-6 lg:pr-6 lg:pl-9",
         )}
       >
         <h3
           className={cn(
-            "text-2xl leading-tight font-semibold tracking-[-0.015em] text-(--work-text)",
-            lead && "lg:text-[2rem]",
+            "font-hand text-[2rem] leading-none text-(--work-text) sm:text-4xl",
+            lead && "lg:text-[3.25rem]",
           )}
         >
-          {project.title}
+          <Link
+            href={`/work/${project.slug}`}
+            prefetch
+            className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-(--work-text)"
+          >
+            {project.title}
+          </Link>
         </h3>
-        <p className="mt-1.5 flex flex-wrap gap-x-5 text-sm leading-normal text-(--work-muted)">
-          <span>{project.caseStudy?.role}</span>
-          <span>{project.period}</span>
-        </p>
-
-        <p className="mt-5 text-base leading-[1.6] text-(--work-text)">
-          {featured.problem}
-        </p>
-        <p className="mt-3 text-base leading-[1.6] text-(--work-muted)">
-          {featured.response}
-        </p>
-
-        <Link
-          href={`/work/${project.slug}`}
-          prefetch
-          aria-label={`View case study: ${project.title}`}
+        <p
           className={cn(
-            "mt-auto inline-flex min-h-11 items-end gap-2 self-start pt-5 text-base font-medium text-(--work-link) after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-(--work-link)",
-            lead && "lg:mt-0",
+            "mt-3 max-w-[46ch] text-[1.0625rem] leading-[1.5] text-pretty text-(--work-text)",
+            lead && "lg:mt-5 lg:text-xl",
           )}
         >
-          <span className="underline-offset-4 group-hover:underline">
-            View case study
-          </span>
+          {featured.summary}
+        </p>
+        <div
+          className={cn(
+            "mt-auto flex items-end justify-between gap-4 pt-5 text-sm leading-normal text-(--work-muted)",
+            lead && "lg:mt-0 lg:pt-7",
+          )}
+        >
+          <p className="flex flex-wrap gap-x-5">
+            <span>{project.caseStudy?.role}</span>
+            <span>{project.period}</span>
+          </p>
           <span
             aria-hidden="true"
-            className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+            className="text-xl leading-none text-(--work-text) transition-transform duration-300 group-hover:translate-x-1.5 motion-reduce:transition-none"
           >
             →
           </span>
-        </Link>
+        </div>
       </div>
     </article>
   );
@@ -130,7 +154,7 @@ export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
           </h2>
           <Link
             href="/work"
-            className="group inline-flex min-h-11 items-center gap-2 text-base font-medium text-(--work-heading) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--work-link)"
+            className="group inline-flex min-h-11 items-center gap-2 text-base font-medium text-(--work-heading) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--work-heading)"
           >
             <span>All {content.projects.length} projects</span>
             <span

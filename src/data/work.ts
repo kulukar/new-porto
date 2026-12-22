@@ -17,48 +17,42 @@ export const selectedWorkContent: SelectedWorkContent = {
   featured: [
     {
       slug: "ground-detector",
-      problem:
-        "KAI's depots had raw sensor logs, but no quick way to see which locomotive had a ground fault.",
-      response:
-        "I turned them into three clear statuses you can follow from the whole fleet down to a single motor.",
-      cover: {
-        path: "/projects/ground-detector/card",
-        widths: [640, 1080, 1464],
+      summary:
+        "Raw sensor logs became three clear statuses, so KAI's depots can see which locomotive has a ground fault.",
+      panel: { path: "/images/work/panel-dusk", widths: [640, 1200] },
+      shot: {
+        image: { path: "/projects/ground-detector/card", widths: [640, 1094] },
+        width: 1094,
+        height: 816,
+        alt: "Ground Detector dashboard with ground event totals, trends, and the locomotives with the most events",
+        kind: "window",
       },
-      coverWidth: 1464,
-      coverHeight: 824,
-      coverAlt:
-        "Ground Detector dashboard with total ground events, their status split, and a monthly chart",
     },
     {
       slug: "kaigo-fukushishi",
-      problem:
-        "Japan's care worker exam is in Japanese, and many of the people taking it aren't native speakers.",
-      response:
-        "I designed a study app with reading support on the vocabulary and practice that mirrors the real exam.",
-      cover: {
-        path: "/projects/kaigo-fukushishi/card",
-        widths: [640, 1080, 1600],
+      summary:
+        "A study app for Japan's care worker exam, with reading support for people who aren't native speakers.",
+      panel: { path: "/images/work/panel-sky", widths: [640, 1200] },
+      shot: {
+        image: { path: "/projects/kaigo-fukushishi/card", widths: [640, 1080, 1404] },
+        width: 1404,
+        height: 1070,
+        alt: "Kaigo Fukushishi app with the lesson list, home screen, and a quiz question marked right away",
+        kind: "phones",
       },
-      coverWidth: 1600,
-      coverHeight: 1000,
-      coverAlt:
-        "Kaigo Fukushishi app with the lesson list, home screen, and a quiz question marked right away",
     },
     {
       slug: "smart-classroom",
-      problem:
-        "A diesel generator lab needed one screen to run a real engine in class and to study from afterwards.",
-      response:
-        "I designed and built gauges for a quick glance, exact values for reports, and a replay of every recording.",
-      cover: {
-        path: "/projects/smart-classroom/card",
-        widths: [640, 1080, 1738],
+      summary:
+        "One dashboard to run a real diesel generator in class, then replay the session to study it later.",
+      panel: { path: "/images/work/panel-meadow", widths: [640, 1200] },
+      shot: {
+        image: { path: "/projects/smart-classroom/card", widths: [640, 1080, 1738] },
+        width: 1738,
+        height: 1013,
+        alt: "Smart Classroom dashboard with engine controls, gauges, and power readings",
+        kind: "window",
       },
-      coverWidth: 1738,
-      coverHeight: 1086,
-      coverAlt:
-        "Smart Classroom dashboard with engine controls, gauges, and power readings",
     },
   ],
   projects: [

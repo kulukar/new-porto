@@ -153,7 +153,7 @@ Use **Geist** as the primary UI typeface.
     font and must never be used for paragraphs, navigation, buttons, or
     long-form case study content.
 
--   Caveat Brush: hero headline and the Selected Work heading on the home
+-   Caveat Brush: hero headline, the Selected Work heading and its card titles on the home
     page only. Its softer brush stroke suits the painted meadow.
 
 Do not introduce additional font families without a clear reason.
