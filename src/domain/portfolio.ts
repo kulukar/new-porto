@@ -50,14 +50,39 @@ export interface HeroContent {
   thoughts: readonly CharacterThought[];
 }
 
-export interface CaseStudyDecision {
-  title: string;
-  body: string;
+/** A picture beside the text, cut from the project's own screens. */
+export interface CaseStudyPicture {
+  image: ResponsiveImageSet;
+  width: number;
+  height: number;
+  alt: string;
+  /** A cutout is already transparent around the edges, so it gets no frame. */
+  kind: "window" | "cutout";
+  caption?: string;
 }
 
-export interface CaseStudyMetric {
-  value: string;
-  label: string;
+/** Which roles share a flow, and what that flow covers. */
+export interface CaseStudyFlow {
+  roles: readonly string[];
+  covers: string;
+}
+
+export interface CaseStudyDecision {
+  /** Hand-lettered on the plank, at most 15 characters. */
+  plank: string;
+  title: string;
+  body: string;
+  pictures?: readonly CaseStudyPicture[];
+  flows?: readonly CaseStudyFlow[];
+}
+
+/** Work done on the same product after the project ended. */
+export interface CaseStudyRedesign {
+  heading: string;
+  intro: string;
+  before: CaseStudyPicture;
+  after: CaseStudyPicture;
+  points: readonly { title: string; body: string; picture: CaseStudyPicture }[];
 }
 
 export interface CaseStudyScreen {
@@ -75,17 +100,21 @@ export interface CaseStudyVisualSystem {
 export interface CaseStudy {
   role: string;
   platform: string;
+  /** The first screen of the page. */
+  shot: ProjectShot;
+  /** What a visitor should know about the data in the screens. */
+  screenNote?: string;
+  /** The problem in one line, on the near side of the bridge. */
+  problem: string;
   context: readonly string[];
   userGoal?: string;
   scope?: readonly string[];
   decisions: readonly CaseStudyDecision[];
   visualSystem?: CaseStudyVisualSystem;
   screens?: readonly CaseStudyScreen[];
-  outcome?: {
-    body: readonly string[];
-    metrics?: readonly CaseStudyMetric[];
-  };
-  reflection?: string;
+  /** Only what is known for sure. Leave it out otherwise. */
+  outcome?: { short: string; body: string };
+  redesign?: CaseStudyRedesign;
 }
 
 export interface ProjectSlot {
@@ -99,8 +128,6 @@ export interface ProjectSlot {
   contribution: string;
   client?: string;
   period?: string;
-  cover?: PlaceholderImageSet;
-  imageAlt: string;
   userFlowSrc?: string;
   wireframeSrc?: string;
   gallery?: readonly string[];

@@ -1927,3 +1927,343 @@ sakuga-tabs:not(:defined) {
     transition: none;
   }
 }
+
+/* The case study is a rope bridge: the problem on the near bank, one plank per
+   decision, and what came out of it on the far bank. The sky stays behind the
+   text and the bridge stays at the bottom of the screen. useBridgeWalk moves
+   the bridge and walker.ts the character on it. */
+.case-page {
+  --bridge-height: 200px;
+  /* Water below the bridge, where the navigation dock floats. */
+  --bridge-water: 62px;
+  --bridge-band: calc(var(--bridge-height) + var(--bridge-water));
+  --water-top: #9fd0da;
+  --water-bottom: #2f7396;
+  /* The part of the meadow painting that is only sky. */
+  --art-width: max(100vw, 80lvh, 1000px);
+}
+
+@media (min-width: 768px) {
+  .case-page {
+    --bridge-height: 225px;
+    --bridge-water: 70px;
+  }
+}
+
+@media (min-width: 768px) and (min-height: 860px) {
+  .case-page {
+    --bridge-height: 262px;
+  }
+}
+
+:root[data-daypart="night"] .case-page {
+  --water-top: #2a4a80;
+  --water-bottom: #10265c;
+}
+
+.case-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.case-sky-view {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+  overflow: hidden;
+}
+
+.bridge-painting {
+  position: absolute;
+  top: calc(var(--art-width) * -0.46);
+  left: calc((100% - var(--art-width)) / 2);
+  width: var(--art-width);
+  aspect-ratio: 1536 / 2730;
+  background: url("/images/work/meadow-day-1536.webp") 0 0 / 100% 100%;
+}
+
+:root[data-daypart="night"] .bridge-painting {
+  background-image: url("/images/work/meadow-night-1536.webp");
+}
+
+.case-stop {
+  padding-block: 4.5rem;
+}
+
+@media (min-width: 1024px) {
+  .case-stop {
+    display: grid;
+    min-height: calc(100svh - var(--bridge-band) + 7rem);
+    align-content: center;
+    padding-block: 5rem;
+  }
+}
+
+/* A picture is never wider than its own pixels or taller than the room above
+   the bridge. */
+.case-picture {
+  --room: max(260px, 100svh - var(--bridge-band) - 60px);
+  width: min(100%, var(--w) * 1px, var(--room) * var(--w) / var(--h));
+}
+
+.case-picture-free {
+  width: 100%;
+}
+
+.case-shot {
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .case-shot {
+    max-width: max(400px, (100svh - var(--bridge-band) - 130px) * 1.34);
+  }
+}
+
+.case-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.75rem 1.5rem;
+}
+
+.case-pictures[data-count="2"] .case-picture {
+  --room: max(250px, (100svh - var(--bridge-band)) * 0.62);
+}
+
+.case-pictures[data-count="3"] .case-picture {
+  flex: 0 1 auto;
+  width: min(47%, var(--w) * 1px, 15rem * var(--w) / var(--h));
+}
+
+.case-pictures[data-count="3"] .case-picture:first-child {
+  width: min(100%, 31rem);
+}
+
+.case-caption {
+  position: relative;
+  width: fit-content;
+  margin-top: 0.75rem;
+}
+
+.case-caption::before {
+  content: "";
+  position: absolute;
+  inset: -2px -14px -6px;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--work-halo);
+  filter: blur(12px);
+}
+
+.case-peg {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.case-peg::before {
+  content: "";
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 14px;
+  height: 7px;
+  border-radius: 2px;
+  background: #a8733f;
+  box-shadow: 0 0 0 1px #4a2b14;
+}
+
+.bridge-band {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  height: var(--bridge-band);
+  margin-top: 2rem;
+  overflow-x: clip;
+  pointer-events: none;
+}
+
+/* The same sky again, in front of the text, so the page fades out before it
+   reaches the bridge. */
+.bridge-mist {
+  position: absolute;
+  inset: -20px 0 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 110px);
+}
+
+.bridge-mist .bridge-painting {
+  top: calc(var(--art-width) * -0.46 - 100dvh + var(--bridge-band) + 20px);
+}
+
+.bridge-water {
+  position: absolute;
+  inset: 48% 0 0;
+  background: linear-gradient(
+    transparent,
+    var(--water-top) 34%,
+    var(--water-bottom)
+  );
+}
+
+.bridge-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  opacity: 0;
+}
+
+[data-ready] .bridge-world {
+  opacity: 1;
+  transition: opacity 300ms;
+}
+
+:root[data-daypart="night"] .bridge-world {
+  filter: brightness(0.72) saturate(0.85);
+}
+
+/* The painted cliff ends in the ravine, 34px before the edge of the picture. */
+.bridge-cliff {
+  position: absolute;
+  top: 134px;
+  width: 1700px;
+  height: 260px;
+  margin-right: -20px;
+  background: url("/images/case-study/cliff.webp") 100% 0 / 900px 420px;
+  mask-image: linear-gradient(#000 45%, transparent 92%);
+  /* The picture has a faint line on its last column. */
+  clip-path: inset(0 8px 0 0);
+}
+
+.bridge-cliff-far {
+  margin-right: 0;
+  margin-left: -20px;
+  transform: scaleX(-1);
+}
+
+.bridge-wood {
+  position: absolute;
+  background: url("/images/case-study/wood.webp") 0 0 / 420px auto;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 2px 0 rgb(255 226 170 / 45%),
+    inset 0 -7px 0 rgb(63 36 17 / 42%),
+    0 3px 5px rgb(20 24 40 / 28%);
+}
+
+.bridge-post {
+  box-shadow:
+    inset 3px 0 0 rgb(255 226 170 / 35%),
+    inset -7px 0 0 rgb(63 36 17 / 42%);
+}
+
+.bridge-plank {
+  position: absolute;
+  border: 2.5px dashed rgb(255 255 255 / 90%);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 24%);
+  pointer-events: auto;
+}
+
+/* A larger area to tap than the plank itself. */
+.bridge-plank::after {
+  content: "";
+  position: absolute;
+  inset: -14px -10px;
+}
+
+.bridge-plank:focus-visible {
+  outline: 3px solid var(--work-text);
+  outline-offset: 5px;
+}
+
+.bridge-plank[data-laid] {
+  border-color: transparent;
+  background: none;
+}
+
+.bridge-plank-wood {
+  inset: -2.5px;
+  display: grid;
+  place-items: center;
+  padding-bottom: 6px;
+  color: #fff6e0;
+  font-family: var(--font-hand);
+  font-size: 21px;
+  line-height: 1;
+  text-shadow:
+    0 1px 2px #2a1408,
+    0 0 5px rgb(42 20 8 / 90%);
+  white-space: nowrap;
+}
+
+.bridge-plank:not([data-laid], [data-carried]) .bridge-plank-wood {
+  visibility: hidden;
+}
+
+.bridge-plank:hover .bridge-plank-wood {
+  filter: brightness(1.12);
+}
+
+.bridge-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* An area to tap over the drawn character, with the feet on its origin. */
+.bridge-body {
+  position: absolute;
+  top: -176px;
+  left: -42px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.bridge-body:focus-visible {
+  outline: 3px solid var(--work-text);
+  outline-offset: 4px;
+  border-radius: 24px;
+}
+
+.bridge-leaf {
+  position: absolute;
+  top: 0;
+  left: -24px;
+  width: 17px;
+  height: 9px;
+  will-change: transform;
+}
+
+:root[data-daypart="night"] .bridge-leaf {
+  filter: brightness(0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-leaf {
+    display: none;
+  }
+}
+
+/* The water closes over the page and turns into the footer's night sky. */
+.case-deep {
+  background: linear-gradient(
+    var(--water-bottom),
+    #17487a min(22rem, 40%),
+    #10306a 65%,
+    var(--night-top)
+  );
+  padding-block: 6rem 7rem;
+}
+
+:root[data-daypart="night"] .case-deep {
+  background: linear-gradient(
+    var(--water-bottom),
+    var(--night-top) min(30rem, 100%)
+  );
+}

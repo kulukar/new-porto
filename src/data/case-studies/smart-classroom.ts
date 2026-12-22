@@ -3,6 +3,14 @@ import type { CaseStudy } from "@/domain/portfolio";
 export const smartClassroomCaseStudy: CaseStudy = {
   role: "UI/UX Designer & Frontend Developer",
   platform: "Web app",
+  shot: {
+    image: { path: "/projects/smart-classroom/shot", widths: [640, 1080, 1738] },
+    width: 1738,
+    height: 1013,
+    alt: "Smart Classroom dashboard with engine controls, gauges, and power readings",
+    kind: "window",
+  },
+  problem: "A control panel in class, study material after it",
   context: [
     "PLTD Smart Classroom runs in a diesel generator lab. Lecturers operate the generator during class, students follow the readings in real time, and each session can be recorded and replayed later.",
     "So the same screens have to work as a control panel during the experiment and as study material afterwards. Those are two different jobs, and the layout needed to handle both.",
@@ -18,24 +26,74 @@ export const smartClassroomCaseStudy: CaseStudy = {
   ],
   decisions: [
     {
+      plank: "Glance or study",
       title: "Gauges for a glance, numbers for study",
       body: "RPM, torque, power, voltage, current, and temperature each get a gauge with green-to-red zones, so you can tell right away if something is off. Next to them, exact values are shown with their expected range, which is what students need when they write up the experiment.",
+      pictures: [
+        {
+          image: { path: "/projects/smart-classroom/proof-gauges", widths: [640, 1363] },
+          width: 1363,
+          height: 337,
+          alt: "Gauges for RPM and torque next to exact readings with their expected range",
+          kind: "window",
+        },
+      ],
     },
     {
+      plank: "Always recording",
       title: "Recording is always visible",
       body: "While a session is being recorded, a red Recording badge and a timer stay in the header on every page. Nobody has to wonder whether the experiment is being saved.",
+      pictures: [
+        {
+          image: { path: "/projects/smart-classroom/proof-recording", widths: [585] },
+          width: 585,
+          height: 110,
+          alt: "Page header with a red Recording badge and a timer",
+          kind: "window",
+        },
+      ],
     },
     {
+      plank: "Emergency stop",
       title: "The emergency stop is hard to miss",
       body: "Start Engine and Emergency sit side by side in the control panel, in green and red, right under the RPM and brake controls. With a real engine running, the stop button can't be tucked away in a menu.",
+      pictures: [
+        {
+          image: { path: "/projects/smart-classroom/proof-emergency", widths: [640, 697] },
+          width: 697,
+          height: 476,
+          alt: "Engine control panel with a green Start Engine and a red Emergency button",
+          kind: "window",
+        },
+      ],
     },
     {
+      plank: "Replay filter",
       title: "Replay with a filter",
       body: "Playback loads a saved recording and plots every parameter over time. With that many lines the chart gets noisy fast, so a parameter filter lets you keep only the ones you're looking at.",
+      pictures: [
+        {
+          image: { path: "/projects/smart-classroom/proof-replay", widths: [640, 1224] },
+          width: 1224,
+          height: 1060,
+          alt: "Playback of a recording with every parameter plotted over time and a parameter filter",
+          kind: "window",
+        },
+      ],
     },
     {
+      plank: "Steady numbers",
       title: "Monospace for live numbers",
       body: "Readings are set in IBM Plex Mono so the digits don't shift around as values update. The rest of the interface uses DM Sans, with green as the main color.",
+      pictures: [
+        {
+          image: { path: "/projects/smart-classroom/proof-numbers", widths: [640, 697] },
+          width: 697,
+          height: 613,
+          alt: "Power and electrical readings set in a monospace font",
+          kind: "window",
+        },
+      ],
     },
   ],
   visualSystem: {

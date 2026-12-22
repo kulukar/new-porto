@@ -3,6 +3,14 @@ import type { CaseStudy } from "@/domain/portfolio";
 export const takumiCaseStudy: CaseStudy = {
   role: "UI/UX Designer",
   platform: "Responsive website",
+  shot: {
+    image: { path: "/projects/takumi/shot", widths: [640, 1080, 1600] },
+    width: 1600,
+    height: 1067,
+    alt: "Politeknik Takumi homepage with students in front of the campus",
+    kind: "window",
+  },
+  problem: "One website for visitors, students, and four programs",
   context: [
     "Politeknik Takumi's website serves two groups at once: prospective students looking at the campus and its programs, and current students and partners following news and events.",
     "Each study program also needed its own page that still felt like part of the same site.",
@@ -15,20 +23,67 @@ export const takumiCaseStudy: CaseStudy = {
   ],
   decisions: [
     {
+      plank: "Four colors",
       title: "One template, four colors",
       body: "All four study program pages share one layout. Each takes its accent color from its own logo: red for Mekatronika, green for Bahasa Jepang, near-black for Teknologi Informasi, and orange for Bisnis Digital. Visitors can tell which program they're looking at, and there's still only one template to maintain.",
+      pictures: [
+        {
+          image: { path: "/projects/takumi/proof-programs-1", widths: [640, 1400] },
+          width: 2593,
+          height: 1597,
+          alt: "Program pages of Bisnis Digital in orange and Teknologi Informasi in black",
+          kind: "cutout",
+        },
+        {
+          image: { path: "/projects/takumi/proof-programs-2", widths: [640, 1400] },
+          width: 2588,
+          height: 1597,
+          alt: "Program pages of Mekatronika in red and Bahasa Jepang in green",
+          kind: "cutout",
+        },
+      ],
     },
     {
+      plank: "Easy to join",
       title: "Registration is always close",
       body: "The homepage hero has two buttons: Pendaftaran (register) and Proses Pendaftaran (how registration works). Program pages keep a Daftar Disini button in the header, next to the call center number and email.",
+      pictures: [
+        {
+          image: { path: "/projects/takumi/proof-register", widths: [640, 1400] },
+          width: 1792,
+          height: 936,
+          alt: "Homepage hero with the buttons Pendaftaran and Proses Pendaftaran",
+          kind: "window",
+        },
+      ],
     },
     {
+      plank: "Language bar",
       title: "Language choice up front",
       body: "The language switcher sits in a bar right under the main navigation, where visitors see it on arrival.",
+      pictures: [
+        {
+          image: { path: "/projects/takumi/proof-language", widths: [640, 1400] },
+          width: 1472,
+          height: 311,
+          alt: "Language switcher in a blue bar right under the main navigation",
+          kind: "window",
+        },
+      ],
     },
     {
+      plank: "Campus life",
       title: "Campus life gets real space",
       body: "News, upcoming events, student projects, and campus life each have their own homepage section with dates and photos. Prospective students get a sense of what studying there is actually like.",
+      pictures: [
+        {
+          image: { path: "/projects/takumi/proof-campus", widths: [640, 1400] },
+          width: 2880,
+          height: 1800,
+          alt: "Homepage sections for news, projects, events, and campus life",
+          kind: "window",
+        },
+      ],
     },
   ],
   visualSystem: {
