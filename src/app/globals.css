@@ -813,20 +813,198 @@ body {
   }
 }
 
-.figma-dot-grid {
-  background-color: var(--color-charcoal-950);
-  background-image: radial-gradient(rgb(255 255 255 / 11%) 1px, transparent 1px);
-  background-size: 20px 20px;
+/* Playground is an outdoor cinema. The poles, projector, beam and character are
+   sized in cqw, so they keep their place around the screen at any width. */
+.cinema-meadow {
+  display: none;
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(transparent, #000 22%);
 }
 
-.figma-dot-mask {
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    black 12%,
-    black 88%,
-    transparent 100%
+.cinema {
+  --row: 50cqw;
+  position: relative;
+  container-type: inline-size;
+}
+
+.cinema-stage {
+  position: relative;
+  margin-bottom: var(--row);
+}
+
+.cinema-stage::before {
+  content: "";
+  position: absolute;
+  inset: -12% -9% -22%;
+  background: radial-gradient(closest-side, rgb(255 233 184 / 30%), transparent);
+}
+
+.cinema-pole {
+  position: absolute;
+  top: -3.5cqw;
+  width: max(6px, 1.3cqw);
+  height: calc(100% + 28cqw);
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, #8a7350 30%, #4a3a28 30%);
+  mask-image: linear-gradient(#000 88%, transparent);
+}
+
+.cinema-cloth {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: max(3px, 0.7cqw) solid #e9e2cf;
+  border-radius: 3px;
+  background: #f4e8c9;
+  box-shadow: 0 0 60px rgb(255 231 176 / 34%);
+}
+
+.cinema-cloth::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    rgb(255 223 154 / 13%),
+    transparent 40%,
+    rgb(10 16 48 / 20%)
   );
+  pointer-events: none;
+}
+
+/* The old picture goes first, so the bare cloth shows for a moment between. */
+.cinema-picture {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms ease-out,
+    visibility 0s 160ms;
+}
+
+.cinema-picture[data-on="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 420ms ease-out 200ms;
+}
+
+.cinema-beam,
+.cinema-projector,
+.cinema-character {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Below xl the projector stands in front of the screen and shines up at it. */
+.cinema-beam {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 22cqw;
+  clip-path: polygon(0 0, 100% 0, 80% 100%);
+  background: linear-gradient(
+    to top,
+    rgb(255 240 192 / 50%),
+    rgb(255 240 192 / 8%)
+  );
+}
+
+.cinema-projector {
+  top: calc(100% + 20.6cqw);
+  left: 74.5cqw;
+  width: 11cqw;
+}
+
+.cinema-character {
+  top: calc(100% + 8cqw);
+  left: 45cqw;
+  width: 25cqw;
+  height: auto;
+  filter: brightness(0.76) saturate(0.85)
+    drop-shadow(0 0 5px rgb(255 226 150 / 35%));
+}
+
+.cinema-character-shade {
+  position: absolute;
+  top: calc(100% + 45cqw);
+  left: 49cqw;
+  width: 16cqw;
+  height: 3.4cqw;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 45%);
+  filter: blur(6px);
+}
+
+.cinema-flicker {
+  animation: cinema-flicker 620ms ease-out;
+}
+
+@keyframes cinema-flicker {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.25;
+  }
+  60% {
+    opacity: 0.55;
+  }
+}
+
+/* From xl it stands to the left, under the names. */
+@media (min-width: 1280px) {
+  .cinema {
+    --row: 27cqw;
+  }
+
+  .cinema-beam {
+    top: 0;
+    right: 100%;
+    left: auto;
+    width: 30cqw;
+    height: calc(100% + 16cqw);
+    clip-path: polygon(100% 0, 100% calc(100% - 16cqw), 0 100%);
+    background: linear-gradient(
+      to top right,
+      rgb(255 240 192 / 50%),
+      rgb(255 240 192 / 7%) 75%
+    );
+  }
+
+  .cinema-projector {
+    top: calc(100% + 14cqw);
+    left: -37.5cqw;
+    width: 8.2cqw;
+  }
+
+  .cinema-character {
+    top: calc(100% + 1cqw);
+    left: -55cqw;
+    width: 16.5cqw;
+  }
+
+  .cinema-character-shade {
+    top: calc(100% + 25.5cqw);
+    left: -52.5cqw;
+    width: 11cqw;
+    height: 2.4cqw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinema-meadow {
+    display: block;
+  }
+
+  .cinema-flicker {
+    animation: none;
+  }
+
+  .cinema-picture,
+  .cinema-picture[data-on="true"] {
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
