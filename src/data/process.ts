@@ -1,51 +1,38 @@
-import { kaigoFukushishiCaseStudy } from "@/data/case-studies/kaigo-fukushishi";
 import type { ProcessContent } from "@/domain/portfolio";
 
 export const processContent: ProcessContent = {
-  heading: "HOW I WORK",
+  heading: "How I work",
   description:
-    "Figma first, then Next.js. Here is one project, Kaigo Fukushishi, from the first flow to the file that puts its case study on this site.",
+    "One screen from Kaigo Fukushishi, from the first flow to the final UI.",
   steps: [
     {
-      number: "01",
       title: "User flow",
       body: "Sign-in to certificate, mapped as one path before any screen.",
-      imageSrc: "/projects/kaigo-fukushishi/user-flow.webp",
-      imageAlt:
-        "Kaigo Fukushishi user flow from sign-in through lessons, practice, and assessment to a certificate",
-      imageWidth: 1535,
-      imageHeight: 1024,
     },
     {
-      number: "02",
-      title: "Wireframes",
-      body: "Grey boxes for layout and hierarchy, while changes are cheap.",
-      imageSrc: "/projects/kaigo-fukushishi/Wireframe.webp",
-      imageAlt:
-        "Grey-box wireframes of the Kaigo home screen, sign-in, and a video lesson",
-      imageWidth: 2880,
-      imageHeight: 1800,
+      title: "Wireframe",
+      body: "The home screen in grey boxes, to settle layout and hierarchy.",
     },
     {
-      number: "03",
       title: "Final UI",
-      body: "The same home and sign-in screens, finished in Inter and one blue.",
-      imageSrc: "/projects/kaigo-fukushishi/Thumbnail.webp",
-      imageAlt:
-        "Final Kaigo screens: home with the exam schedule and learning progress, sign-in, and sign-up",
-      imageWidth: 2880,
-      imageHeight: 1800,
+      body: "The same layout, finished in Inter and one blue.",
     },
   ],
+  phone: {
+    alt: "The Kaigo Fukushishi home screen turning from a step in the user flow into a grey-box wireframe, then into the final UI with the same layout",
+    wireframe: {
+      path: "/projects/kaigo-fukushishi/home-wireframe",
+      widths: [400, 614],
+    },
+    final: {
+      path: "/projects/kaigo-fukushishi/home-final",
+      widths: [400, 646],
+    },
+  },
+  closing:
+    "I build the frontend too, with AI helping. This site is one example.",
   source: {
     label: "Open the Kaigo case study",
     href: "/work/kaigo-fukushishi",
-  },
-  code: {
-    title: "Code",
-    body: "I build the frontend too, with AI helping. This file renders the Kaigo page on this site.",
-    filePath: "src/data/case-studies/kaigo-fukushishi.ts",
-    exportName: "kaigoFukushishiCaseStudy",
-    caseStudy: kaigoFukushishiCaseStudy,
   },
 };
