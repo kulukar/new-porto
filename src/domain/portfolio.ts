@@ -134,6 +134,8 @@ export interface ProcessContent {
     wireframe: ResponsiveImageSet;
     /** Cut out with its phone frame, which the other stages sit inside. */
     final: ResponsiveImageSet;
+    /** The same phone frame with an empty screen, laid over every stage. */
+    frame: ResponsiveImageSet;
   };
   closing: string;
   source: { label: string; href: string };

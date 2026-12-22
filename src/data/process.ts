@@ -22,10 +22,14 @@ export const processContent: ProcessContent = {
     alt: "The Kaigo Fukushishi home screen turning from a step in the user flow into a grey-box wireframe, then into the final UI with the same layout",
     wireframe: {
       path: "/projects/kaigo-fukushishi/home-wireframe",
-      widths: [400, 614],
+      widths: [400, 604],
     },
     final: {
       path: "/projects/kaigo-fukushishi/home-final",
+      widths: [400, 646],
+    },
+    frame: {
+      path: "/projects/kaigo-fukushishi/home-frame",
       widths: [400, 646],
     },
   },
