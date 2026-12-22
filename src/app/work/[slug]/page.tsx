@@ -95,7 +95,7 @@ async function CaseStudyContent({
           </div>
         </div>
 
-        <Container className="pt-26 md:pt-30">
+        <Container className="pt-26">
           <CaseStudyHeader project={project} caseStudy={caseStudy} />
           <CaseStudyProblem caseStudy={caseStudy} />
           {caseStudy.decisions.map((decision, index) => (

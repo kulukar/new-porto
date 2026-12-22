@@ -2095,6 +2095,8 @@ sakuga-tabs:not(:defined) {
   margin-right: -20px;
   background: url("/images/case-study/cliff.webp") 100% 0 / 900px 420px;
   mask-image: linear-gradient(#000 45%, transparent 92%);
+  /* The picture has a faint line on its last column. */
+  clip-path: inset(0 8px 0 0);
 }
 
 .bridge-cliff-far {

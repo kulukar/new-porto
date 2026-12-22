@@ -29,15 +29,15 @@ function Words({ children, className }: { children: ReactNode; className?: strin
 
 function Facts({ project, caseStudy }: { project: ProjectSlot; caseStudy: CaseStudy }) {
   const facts = [
+    { label: "Where it ended up", value: caseStudy.outcome?.short, isWide: true },
     { label: "My part", value: caseStudy.role },
     { label: "Client", value: project.client },
     { label: "Timeline", value: project.period },
     { label: "Platform", value: caseStudy.platform },
-    { label: "Where it ended up", value: caseStudy.outcome?.short, isWide: true },
   ].filter(({ value }) => value);
 
   return (
-    <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3.5 text-base leading-snug">
+    <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-base leading-snug">
       {facts.map(({ label, value, isWide }) => (
         <div key={label} className={cn(isWide && "col-span-2")}>
           <dt className="text-sm text-(--work-muted)">{label}</dt>

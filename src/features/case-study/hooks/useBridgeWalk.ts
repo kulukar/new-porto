@@ -289,9 +289,9 @@ export function useBridgeWalk(
       gust = getGust(time);
 
       const wind = Math.sin(time * 2.1) * 0.35 + gust * 1.3 - 0.55;
-      step(swing, SWING, wind * 118 * looseness, delta);
-      step(bend, BEND, Math.sin(time * 2.7) * 95 * (0.35 + gust) * looseness, delta);
-      step(twist, BEND, Math.sin(time * 3.6 + 1) * 80 * gust * looseness, delta);
+      step(swing, SWING, wind * 210 * looseness, delta);
+      step(bend, BEND, Math.sin(time * 2.7) * 190 * (0.35 + gust) * looseness, delta);
+      step(twist, BEND, Math.sin(time * 3.6 + 1) * 170 * gust * looseness, delta);
       drawBridge();
       drawLeaves(delta);
 
