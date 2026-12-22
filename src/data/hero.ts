@@ -18,7 +18,7 @@ export const heroContent: HeroContent = {
     treesBox: { left: 48.7, top: 43.15, width: 51.3, height: 17.11 },
     characterSrc: "/images/hero/hero-character.webp",
     characterAlt:
-      "Illustrated portrait of Sareh Azis Panegar sketching in a notebook in a sunlit green meadow",
+      "Illustrated portrait of Sareh Azis Panegar standing with a sketchbook in a sunlit green meadow",
     characterHoverSrc: "/images/hero/hero-character-wave.webp",
     characterHoverAlt:
       "Illustrated portrait of Sareh Azis Panegar smiling and waving in a sunlit green meadow",
