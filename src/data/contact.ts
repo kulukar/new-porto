@@ -30,7 +30,7 @@ export const contactContent: ContactContent = {
     {
       platform: "github",
       label: "GitHub",
-      href: "https://github.com/sarehazispanegar",
+      href: "https://github.com/kulukar",
     },
   ],
   copyright: "Sareh Azis Panegar",
