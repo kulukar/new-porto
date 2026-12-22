@@ -1,5 +1,13 @@
+"use client";
+
+import {
+  type MotionValue,
+  motion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import Link from "next/link";
-import { MotionFade } from "@/components/motion/MotionFade";
+import { type RefObject, useRef } from "react";
 import { Container } from "@/components/ui/Container";
 import { VariantImage } from "@/components/ui/VariantImage";
 import type {
@@ -13,150 +21,256 @@ interface SelectedWorkSectionProps {
   content: SelectedWorkContent;
 }
 
-interface WorkCardProps {
-  featured: FeaturedProject;
-  project: ProjectSlot;
-  /** The first project gets a wide card with the text beside the image. */
-  lead?: boolean;
+/** Where the view sits on the painting, as a share of its height. */
+const PAN_START = 0.05;
+const PAN_END = 0.5;
+/** The next sky fades in while one project hands over to the next. */
+const SKY_FADE = [0.32, 0.64];
+/** Phones never need more than the 1080px painting. */
+const SKY_SIZES = "(max-width: 767px) 90vw, max(100vw, 96vh)";
+
+const FIREFLIES = [
+  [8, 62],
+  [16, 78],
+  [23, 48],
+  [31, 88],
+  [38, 66],
+  [47, 82],
+  [55, 54],
+  [62, 91],
+  [69, 70],
+  [77, 45],
+  [84, 84],
+  [92, 60],
+] as const;
+
+function useSkyFade(target: RefObject<HTMLElement | null>) {
+  const { scrollYProgress } = useScroll({
+    target,
+    offset: ["start end", "start start"],
+  });
+  return useTransform(scrollYProgress, SKY_FADE, [0, 1]);
 }
 
-function WorkCard({ featured, project, lead = false }: WorkCardProps) {
-  const { panel, shot } = featured;
+interface SkyProps {
+  skies: SelectedWorkContent["skies"];
+  progress: MotionValue<number>;
+  dusk: MotionValue<number>;
+  night: MotionValue<number>;
+}
+
+function Sky({ skies, progress, dusk, night }: SkyProps) {
+  const transform = useTransform(progress, (value) => {
+    const share = (PAN_START + (PAN_END - PAN_START) * value) * 100;
+    return `translateY(max(-${share}%, 100svh - 100%))`;
+  });
+  const layers = [
+    { id: "day", opacity: 1 },
+    { id: "dusk", opacity: dusk },
+    { id: "night", opacity: night },
+  ] as const;
 
   return (
-    <article
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10"
+    >
+      <div className="sticky top-0 h-svh overflow-hidden">
+        <motion.div style={{ transform }} className="work-painting">
+          {layers.map(({ id, opacity }) => (
+            <motion.div
+              key={id}
+              style={{ opacity }}
+              className={cn("absolute inset-0", `work-sky-${id}`)}
+            >
+              <VariantImage
+                set={skies[id]}
+                alt=""
+                fill
+                sizes={SKY_SIZES}
+                className="object-cover"
+              />
+            </motion.div>
+          ))}
+        </motion.div>
+        <motion.div
+          style={{ opacity: night }}
+          className="work-sky-night absolute inset-0"
+        >
+          {FIREFLIES.map(([left, top], index) => (
+            <span
+              key={left}
+              className="work-firefly"
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                animationDelay: `${index * -0.9}s`,
+              }}
+            />
+          ))}
+        </motion.div>
+      </div>
+      <div className="work-sky-top absolute inset-x-0 top-0 h-[45svh]" />
+    </div>
+  );
+}
+
+interface SceneProps {
+  featured: FeaturedProject;
+  project: ProjectSlot;
+  index: number;
+  sceneRef?: RefObject<HTMLLIElement | null>;
+}
+
+function Scene({ featured, project, index, sceneRef }: SceneProps) {
+  const ownRef = useRef<HTMLLIElement>(null);
+  const ref = sceneRef ?? ownRef;
+  const { shot } = featured;
+  const isFirst = index === 0;
+  const flipped = index % 2 === 1;
+
+  const enter = useScroll({ target: ref, offset: ["start end", "start start"] });
+  const leave = useScroll({ target: ref, offset: ["end end", "end start"] });
+  const opacity = useTransform(() => {
+    const shown = isFirst ? 1 : (enter.scrollYProgress.get() - 0.5) / 0.22;
+    const hidden = (leave.scrollYProgress.get() - 0.26) / 0.22;
+    return Math.min(1, Math.max(0, Math.min(shown, 1 - hidden)));
+  });
+  const drift = useTransform(
+    () =>
+      (isFirst ? 0 : (1 - enter.scrollYProgress.get()) * 90) -
+      leave.scrollYProgress.get() * 60,
+  );
+
+  return (
+    <li
+      ref={ref}
       className={cn(
-        "work-card group relative flex h-full flex-col rounded-2xl p-3 sm:p-4",
-        lead && "lg:grid lg:grid-cols-[1.7fr_1fr]",
+        "work-scene relative min-h-[115svh] md:min-h-[130svh]",
+        !isFirst && "work-scene-dark",
       )}
     >
-      <div
-        className={cn(
-          "relative flex items-center justify-center overflow-hidden rounded-lg",
-          lead ? "aspect-[4/3] sm:aspect-[3/2]" : "aspect-[4/3]",
-        )}
+      <motion.div
+        style={{ opacity }}
+        className="top-0 flex min-h-svh items-center focus-within:opacity-100! [@media(min-height:600px)]:sticky"
       >
-        <VariantImage
-          set={panel}
-          alt=""
-          fill
-          sizes={
-            lead
-              ? "(max-width: 1024px) 92vw, 780px"
-              : "(max-width: 768px) 92vw, 600px"
-          }
-          className="work-panel object-cover"
-        />
-        <VariantImage
-          set={shot.image}
-          alt={shot.alt}
-          width={shot.width}
-          height={shot.height}
-          sizes={
-            lead
-              ? "(max-width: 1024px) 76vw, 600px"
-              : "(max-width: 768px) 80vw, 530px"
-          }
+        <Container
           className={cn(
-            "work-shot relative h-auto",
-            shot.kind === "window"
-              ? "work-shot-window rounded-md sm:rounded-lg"
-              : "work-shot-phones",
-            lead ? "w-[82%] sm:w-[76%]" : "w-[86%]",
+            "grid items-center gap-6 pb-24 md:grid-cols-12 md:gap-10 lg:gap-14",
+            isFirst ? "pt-22 md:pt-36" : "pt-10 md:pt-16",
           )}
-        />
-      </div>
+        >
+          <motion.div
+            style={{ y: drift }}
+            className={cn(
+              "work-drift relative z-10 md:col-span-7 lg:col-span-8",
+              flipped && "md:order-2",
+            )}
+          >
+            <VariantImage
+              set={shot.image}
+              alt={shot.alt}
+              width={shot.width}
+              height={shot.height}
+              sizes="(max-width: 767px) 92vw, 800px"
+              style={{
+                maxWidth: `calc(var(--shot-height) * ${shot.width / shot.height})`,
+              }}
+              className={cn(
+                "work-shot mx-auto h-auto w-full [--shot-height:36svh] md:[--shot-height:64svh]",
+                shot.kind === "window"
+                  ? "work-shot-window rounded-lg md:rounded-xl"
+                  : "work-shot-phones",
+              )}
+            />
+          </motion.div>
 
-      <div
-        className={cn(
-          "flex flex-1 flex-col px-2 pt-5 pb-2 sm:px-3 sm:pt-6",
-          lead && "lg:justify-center lg:py-6 lg:pr-6 lg:pl-9",
-        )}
-      >
-        <h3
-          className={cn(
-            "font-hand text-[2rem] leading-none text-(--work-text) sm:text-4xl",
-            lead && "lg:text-[3.25rem]",
-          )}
-        >
-          <Link
-            href={`/work/${project.slug}`}
-            prefetch
-            className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-(--work-text)"
+          <div
+            className={cn(
+              "work-copy relative z-0 md:col-span-5 lg:col-span-4",
+              flipped && "md:order-1",
+            )}
           >
-            {project.title}
-          </Link>
-        </h3>
-        <p
-          className={cn(
-            "mt-3 max-w-[46ch] text-[1.0625rem] leading-[1.5] text-pretty text-(--work-text)",
-            lead && "lg:mt-5 lg:text-xl",
-          )}
-        >
-          {featured.summary}
-        </p>
-        <div
-          className={cn(
-            "mt-auto flex items-end justify-between gap-4 pt-5 text-sm leading-normal text-(--work-muted)",
-            lead && "lg:mt-0 lg:pt-7",
-          )}
-        >
-          <p className="flex flex-wrap gap-x-5">
-            <span>{project.caseStudy?.role}</span>
-            <span>{project.period}</span>
-          </p>
-          <span
-            aria-hidden="true"
-            className="text-xl leading-none text-(--work-text) transition-transform duration-300 group-hover:translate-x-1.5 motion-reduce:transition-none"
-          >
-            →
-          </span>
-        </div>
-      </div>
-    </article>
+            <h3 className="font-hand text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[0.95] text-(--work-text)">
+              <Link
+                href={`/work/${project.slug}`}
+                prefetch
+                className="work-link focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-(--work-text)"
+              >
+                {project.title}
+              </Link>
+            </h3>
+            <p className="mt-3 max-w-[40ch] text-lg leading-[1.5] text-pretty text-(--work-text) md:mt-5 lg:text-xl">
+              {featured.summary}
+            </p>
+            <p className="mt-4 flex flex-wrap gap-x-5 text-sm leading-normal font-medium text-(--work-muted) md:mt-6">
+              <span>{project.caseStudy?.role}</span>
+              <span>{project.period}</span>
+            </p>
+            <Link
+              href={`/work/${project.slug}`}
+              tabIndex={-1}
+              aria-hidden="true"
+              className="work-link group mt-2 inline-flex min-h-11 items-center gap-2 text-base font-medium text-(--work-text) md:mt-4"
+            >
+              <span className="underline decoration-[1.5px] underline-offset-[6px]">
+                View case study
+              </span>
+              <span className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none">
+                →
+              </span>
+            </Link>
+          </div>
+        </Container>
+      </motion.div>
+    </li>
   );
 }
 
 export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
-  const cards = content.featured.flatMap((featured) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const duskSceneRef = useRef<HTMLLIElement>(null);
+  const nightSceneRef = useRef<HTMLLIElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+  const dusk = useSkyFade(duskSceneRef);
+  const night = useSkyFade(nightSceneRef);
+  const sceneRefs = [undefined, duskSceneRef, nightSceneRef];
+
+  const scenes = content.featured.flatMap((featured) => {
     const project = content.projects.find(({ slug }) => slug === featured.slug);
     return project ? [{ featured, project }] : [];
   });
 
   return (
     <section
+      ref={sectionRef}
       id="work"
       aria-labelledby="work-heading"
       className="relative isolate overflow-clip bg-(--work-top)"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-      >
-        <VariantImage
-          set={content.painting}
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover object-[50%_12%]"
-        />
-        <div className="work-tint absolute inset-0" />
-        <div className="work-wash absolute inset-0" />
-      </div>
+      <Sky
+        skies={content.skies}
+        progress={scrollYProgress}
+        dusk={dusk}
+        night={night}
+      />
 
-      <Container className="pt-14 pb-32 sm:pt-20 sm:pb-40 lg:pt-24 lg:pb-52">
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div className="work-scene absolute inset-x-0 top-0 z-10">
+        <Container className="flex flex-wrap items-end justify-between gap-x-8 pt-8 md:pt-14">
           <h2
             id="work-heading"
-            className="font-hand text-[clamp(2.75rem,5.5vw,4.75rem)] leading-none text-(--work-heading)"
+            className="font-hand text-[clamp(2.25rem,4vw,3.25rem)] leading-none text-(--work-text)"
           >
             {content.heading}
           </h2>
           <Link
             href="/work"
-            className="group inline-flex min-h-11 items-center gap-2 text-base font-medium text-(--work-heading) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--work-heading)"
+            className="group inline-flex min-h-11 items-center gap-2 text-base font-medium text-(--work-text) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--work-text)"
           >
-            <span>All {content.projects.length} projects</span>
+            All {content.projects.length} projects
             <span
               aria-hidden="true"
               className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
@@ -164,25 +278,20 @@ export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
               →
             </span>
           </Link>
-        </div>
+        </Container>
+      </div>
 
-        <ul className="mt-8 grid gap-6 sm:mt-10 md:grid-cols-2 lg:gap-8">
-          {cards.map(({ featured, project }, index) => (
-            <li
-              key={project.slug}
-              className={cn(index === 0 && "md:col-span-2")}
-            >
-              <MotionFade inView className="h-full">
-                <WorkCard
-                  featured={featured}
-                  project={project}
-                  lead={index === 0}
-                />
-              </MotionFade>
-            </li>
-          ))}
-        </ul>
-      </Container>
+      <ol>
+        {scenes.map(({ featured, project }, index) => (
+          <Scene
+            key={project.slug}
+            featured={featured}
+            project={project}
+            index={index}
+            sceneRef={sceneRefs[index]}
+          />
+        ))}
+      </ol>
 
       <svg
         aria-hidden="true"

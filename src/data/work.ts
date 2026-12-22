@@ -10,16 +10,16 @@ import type { SelectedWorkContent } from "@/domain/portfolio";
 export const selectedWorkContent: SelectedWorkContent = {
   heading: "Selected work",
   backgroundSrc: "/images/work/selected-work-bg.webp",
-  painting: {
-    path: "/images/work/meadow-day",
-    widths: [640, 1080, 1536],
+  skies: {
+    day: { path: "/images/work/meadow-day", widths: [640, 1080, 1536] },
+    dusk: { path: "/images/work/meadow-dusk", widths: [640, 1080, 1536] },
+    night: { path: "/images/work/meadow-night", widths: [640, 1080, 1536] },
   },
   featured: [
     {
       slug: "ground-detector",
       summary:
         "Raw sensor logs became three clear statuses, so KAI's depots can see which locomotive has a ground fault.",
-      panel: { path: "/images/work/panel-dusk", widths: [640, 1200] },
       shot: {
         image: { path: "/projects/ground-detector/card", widths: [640, 1094] },
         width: 1094,
@@ -32,7 +32,6 @@ export const selectedWorkContent: SelectedWorkContent = {
       slug: "kaigo-fukushishi",
       summary:
         "A study app for Japan's care worker exam, with reading support for people who aren't native speakers.",
-      panel: { path: "/images/work/panel-sky", widths: [640, 1200] },
       shot: {
         image: { path: "/projects/kaigo-fukushishi/card", widths: [640, 1080, 1404] },
         width: 1404,
@@ -45,7 +44,6 @@ export const selectedWorkContent: SelectedWorkContent = {
       slug: "smart-classroom",
       summary:
         "One dashboard to run a real diesel generator in class, then replay the session to study it later.",
-      panel: { path: "/images/work/panel-meadow", widths: [640, 1200] },
       shot: {
         image: { path: "/projects/smart-classroom/card", widths: [640, 1080, 1738] },
         width: 1738,

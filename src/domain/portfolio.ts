@@ -96,11 +96,10 @@ export interface ProjectSlot {
   caseStudy?: CaseStudy;
 }
 
-/** A project shown on the home page: its screens in front of a painted panel. */
+/** A project shown on the home page: one stop on the walk. */
 export interface FeaturedProject {
   slug: string;
   summary: string;
-  panel: ResponsiveImageSet;
   shot: {
     image: ResponsiveImageSet;
     width: number;
@@ -114,8 +113,8 @@ export interface FeaturedProject {
 export interface SelectedWorkContent {
   heading: string;
   backgroundSrc?: string;
-  /** The hero's meadow in one flat image. Night is tinted in CSS. */
-  painting: ResponsiveImageSet;
+  /** The hero's meadow at three times of day, crossfaded while scrolling. */
+  skies: Record<"day" | "dusk" | "night", ResponsiveImageSet>;
   featured: readonly FeaturedProject[];
   projects: readonly ProjectSlot[];
 }

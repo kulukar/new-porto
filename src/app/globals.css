@@ -678,55 +678,60 @@ body {
   background: linear-gradient(to bottom, transparent, var(--work-top));
 }
 
+/* Selected Work is a walk through the hero's meadow. By day it starts light and
+   ends at night. For visitors already in the night mood it stays night. */
 :root {
   --work-top: #f3f6ee;
-  --work-wash: linear-gradient(
-    to bottom,
-    var(--work-top) 0%,
-    rgb(243 246 238 / 58%) 22%,
-    rgb(243 246 238 / 30%) 100%
-  );
-  --work-heading: var(--color-ink-950);
-  --work-card: var(--color-cream-50);
   --work-text: var(--color-ink-950);
-  --work-muted: var(--color-ink-700);
+  --work-muted: #2f3440;
+  --work-halo: rgb(246 249 242 / 78%);
 }
 
 :root[data-daypart="night"] {
   --work-top: var(--color-charcoal-950);
-  --work-wash: linear-gradient(
-    to bottom,
-    var(--work-top) 0%,
-    rgb(17 21 42 / 30%) 24%,
-    rgb(17 19 30 / 35%) 100%
-  );
-  --work-heading: var(--color-cream-50);
-  --work-card: #1e2542;
+}
+
+:root[data-daypart="night"] .work-scene,
+.work-scene-dark {
   --work-text: var(--color-cream-50);
-  --work-muted: #c3cae0;
+  --work-muted: #f1efec;
+  --work-halo: rgb(26 16 38 / 74%);
 }
 
-[data-daypart="night"] .work-tint {
-  background: rgb(66 84 142);
-  mix-blend-mode: multiply;
+[data-daypart="night"] :is(.work-sky-day, .work-sky-dusk) {
+  display: none;
 }
 
-/* A cream paper mount around a painted panel, like a print from the hero. */
-.work-card {
-  background: var(--work-card);
-  box-shadow: 0 20px 44px -12px rgb(32 48 40 / 32%);
+[data-daypart="night"] .work-sky-night {
+  opacity: 1 !important;
 }
 
-[data-daypart="night"] .work-card {
-  box-shadow: 0 20px 44px -12px rgb(4 8 24 / 70%);
+.work-sky-top {
+  background: linear-gradient(to bottom, var(--work-top), transparent);
 }
 
-[data-daypart="night"] .work-panel {
-  filter: brightness(0.78) saturate(0.9);
+/* The painting is taller than the screen. Scrolling pans down over it. */
+.work-painting {
+  --art-width: max(100vw, 96svh);
+  position: absolute;
+  top: 0;
+  left: calc((100vw - var(--art-width)) / 2);
+  width: var(--art-width);
+  aspect-ratio: 1536 / 2730;
+  will-change: transform;
 }
 
-[data-daypart="night"] .work-shot {
-  filter: brightness(0.92);
+/* A soft patch of light or shade that keeps the words readable on the art. */
+.work-copy::before {
+  content: "";
+  position: absolute;
+  inset: -42% -30%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    var(--work-halo) 45%,
+    transparent
+  );
 }
 
 .work-shot {
@@ -736,35 +741,52 @@ body {
 .work-shot-window {
   box-shadow:
     0 2px 6px rgb(12 20 44 / 22%),
-    0 22px 44px -8px rgb(12 20 44 / 48%);
+    0 28px 60px -10px rgb(12 20 44 / 50%);
 }
 
 .work-shot-phones {
-  filter: drop-shadow(0 16px 18px rgb(12 40 66 / 38%));
+  filter: drop-shadow(0 18px 20px rgb(20 20 50 / 40%));
 }
 
-[data-daypart="night"] .work-shot-phones {
-  filter: brightness(0.92) drop-shadow(0 16px 18px rgb(4 10 30 / 60%));
+.work-firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff3b0;
+  box-shadow: 0 0 12px 4px rgb(255 224 120 / 55%);
+  animation: work-firefly 5s ease-in-out infinite;
+}
+
+@keyframes work-firefly {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translate(0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(12px, -18px);
+  }
 }
 
 @media (hover: hover) {
-  .work-card:hover .work-shot {
-    transform: translateY(-10px) scale(1.025);
+  .work-scene:has(.work-link:hover) .work-shot {
+    transform: translateY(-10px) scale(1.02);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .work-shot {
+  .work-painting,
+  .work-scene .work-drift,
+  .work-scene .work-shot {
+    transform: none !important;
     transition: none;
   }
 
-  .work-card:hover .work-shot {
-    transform: none;
+  .work-firefly {
+    animation: none;
   }
-}
-
-.work-wash {
-  background: var(--work-wash);
 }
 
 .figma-dot-grid {
