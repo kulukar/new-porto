@@ -863,8 +863,8 @@ body {
   }
 }
 
-/* The Work page hangs every project on a line over the meadow. The rope, drops
-   and tilts are worked out in WorkLine.tsx, in cqw of the line's width. */
+/* The Work page hangs its projects on two lines over the meadow. On a still line
+   the drops and tilts come from features/work/line.ts, in cqw of its width. */
 .line-painting-dusk {
   mask-image: linear-gradient(to top, #000 190px, transparent 400px);
 }
@@ -923,6 +923,23 @@ body {
   box-shadow: 0 2px 4px rgb(20 20 40 / 35%);
 }
 
+/* A peg for every project, the one in view pulled up. Only on phones. */
+.line-mark {
+  width: 9px;
+  height: 24px;
+  border-radius: 2px;
+  background:
+    linear-gradient(#6d4a25, #6d4a25) 0 42% / 100% 2px no-repeat,
+    linear-gradient(90deg, #e6bc80, #b98245);
+  box-shadow: 0 1px 3px rgb(20 20 40 / 35%);
+}
+
+.line-mark-on {
+  background:
+    linear-gradient(#8a5a14, #8a5a14) 0 42% / 100% 2px no-repeat,
+    linear-gradient(90deg, #ffe27a, #f0ae2c);
+}
+
 [data-daypart="night"] .line-shot,
 [data-daypart="night"] .line-rope {
   filter: brightness(0.9);
@@ -944,6 +961,78 @@ body {
   }
   70% {
     transform: rotate(0.5deg);
+  }
+}
+
+/* The line of real projects runs across the whole screen and the wind slides the
+   screens along it. This is where they hang before useWindLine takes over. With
+   reduced motion it stays a still line in rows. */
+.wind-item {
+  --k: var(--k-2);
+}
+
+@media (min-width: 768px) {
+  .wind-item {
+    --k: var(--k-3);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wind-line {
+    --slot: 68vw;
+    --sag: 4vw;
+    --reach: 0.7556;
+    --slope: -11deg;
+    position: relative;
+    left: 50%;
+    width: 100vw;
+    translate: -50% 0;
+    padding-top: 16px;
+    overflow-x: clip;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .wind-line[data-dragging="true"] {
+    cursor: grabbing;
+  }
+
+  .wind-line[data-dragging="true"] a {
+    cursor: grabbing;
+  }
+
+  .wind-line > ul {
+    display: grid;
+  }
+
+  .wind-item {
+    grid-area: 1 / 1;
+    width: var(--slot);
+    padding-top: 0;
+    transform: translate(
+      calc(50vw - 50% + var(--k) * var(--slot) / 0.9),
+      max(
+        0px,
+        var(--sag) *
+          (1 - 4 * var(--k) * var(--k) * var(--reach) * var(--reach))
+      )
+    );
+    will-change: transform;
+  }
+
+  .wind-item .line-shot {
+    rotate: calc(var(--k) * var(--slope));
+    will-change: transform;
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .wind-line {
+    --slot: max(min(27vw, 432px), 19vw);
+    --sag: min(2.4vw, 40px);
+    --reach: 0.3;
+    --slope: -3.3deg;
   }
 }
 

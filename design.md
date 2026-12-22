@@ -155,7 +155,7 @@ Use **Geist** as the primary UI typeface.
 
 -   Caveat Brush: hero headline, the Selected Work, How I Work and
     Playground headings, and project and concept titles, on the home
-    page, and the heading and project titles on the Work page. Its
+    page, and the headings and project titles on the Work page. Its
     softer brush stroke suits the painted meadow.
 
 Do not introduce additional font families without a clear reason.
