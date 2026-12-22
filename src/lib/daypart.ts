@@ -1,8 +1,8 @@
-export type Daypart = "morning" | "night";
+export type Daypart = "day" | "night";
 
 const DAYPART_STARTS: ReadonlyArray<[hour: number, daypart: Daypart]> = [
   [0, "night"],
-  [5, "morning"],
+  [5, "day"],
   [19, "night"],
 ];
 
@@ -20,7 +20,7 @@ function getClockDaypart(hour: number): Daypart {
 function readChoice(): Daypart | null {
   try {
     const choice = sessionStorage.getItem(CHOICE_KEY);
-    return choice === "morning" || choice === "night" ? choice : null;
+    return choice === "day" || choice === "night" ? choice : null;
   } catch {
     return null;
   }
@@ -33,7 +33,7 @@ export function syncDaypart() {
 
 export function toggleDaypart() {
   const { dataset } = document.documentElement;
-  const next: Daypart = dataset.daypart === "night" ? "morning" : "night";
+  const next: Daypart = dataset.daypart === "night" ? "day" : "night";
   dataset.daypart = next;
   try {
     sessionStorage.setItem(CHOICE_KEY, next);
@@ -44,4 +44,4 @@ export function toggleDaypart() {
 
 export const daypartScript = `(function(){var h=new Date().getHours(),d="night",c;${JSON.stringify(
   DAYPART_STARTS,
-)}.forEach(function(s){if(h>=s[0])d=s[1]});try{c=sessionStorage.getItem("${CHOICE_KEY}")}catch(e){}if(c==="morning"||c==="night")d=c;document.documentElement.dataset.daypart=d})()`;
+)}.forEach(function(s){if(h>=s[0])d=s[1]});try{c=sessionStorage.getItem("${CHOICE_KEY}")}catch(e){}if(c==="day"||c==="night")d=c;document.documentElement.dataset.daypart=d})()`;

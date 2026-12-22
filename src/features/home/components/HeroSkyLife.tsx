@@ -4,7 +4,7 @@ const BIRDS = [
   { x: 46, y: 26, size: 0.7, delay: -0.6 },
 ] as const;
 
-/** Birds in the morning and shooting stars at night. Both pass now and then. */
+/** Birds by day and shooting stars at night. Both pass now and then. */
 export function HeroSkyLife() {
   return (
     <div

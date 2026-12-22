@@ -200,6 +200,24 @@ export function HeroSection({ content }: HeroSectionProps) {
       </div>
 
       <HeroMood />
+
+      <div
+        aria-hidden="true"
+        style={{ containerType: "size" }}
+        className="pointer-events-none absolute inset-0 z-[4] overflow-hidden [--art-y:0.52] sm:[--art-y:0.56] lg:[--art-y:0.58]"
+      >
+        <motion.div
+          className="absolute"
+          style={{ ...artBoxStyle(artwork), ...skyDepth }}
+        >
+          <div
+            className="hero-clouds hero-cloud-rim absolute inset-0"
+            style={
+              { "--rim-map": `url("${artwork.skyRimSrc}")` } as CSSProperties
+            }
+          />
+        </motion.div>
+      </div>
       <HeroSkyLife />
 
       <HeroPetals className="pointer-events-none absolute inset-0 z-[5] h-full w-full" />

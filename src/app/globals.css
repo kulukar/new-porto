@@ -74,8 +74,8 @@ body {
   background:
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.42) 0%,
-      rgba(255, 255, 255, 0.14) 14%,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.1) 14%,
       rgba(255, 255, 255, 0) 26%
     ),
     radial-gradient(
@@ -130,8 +130,8 @@ body {
     closest-side,
     #fffef8 0%,
     #fffbe6 52%,
-    rgb(255 243 196 / 92%) 72%,
-    rgb(255 232 164 / 55%) 88%,
+    rgb(255 250 224 / 92%) 72%,
+    rgb(255 240 186 / 60%) 88%,
     transparent 100%
   );
 }
@@ -139,9 +139,9 @@ body {
 .hero-disc-sun::before {
   background: radial-gradient(
     closest-side,
-    rgb(255 240 184 / 95%) 30%,
-    rgb(255 226 150 / 50%) 46%,
-    rgb(255 220 150 / 18%) 68%,
+    rgb(255 250 220 / 92%) 30%,
+    rgb(255 243 196 / 46%) 46%,
+    rgb(255 250 230 / 16%) 68%,
     transparent
   );
 }
@@ -172,12 +172,19 @@ body {
 
 .hero-disc-cloud {
   position: absolute;
-  top: 38%;
-  left: -52%;
-  width: 190%;
+  top: 52%;
+  left: 45%;
+  width: calc(100% + 17vw);
   aspect-ratio: 462 / 366;
-  background: url("/images/hero/cloud-morning.webp") center / contain no-repeat;
+  translate: -53% -12%;
+  background: url("/images/hero/cloud-day.webp") center / contain no-repeat;
   animation: hero-disc-cloud-drift 16s ease-in-out infinite alternate;
+}
+
+/* Light from the sun or moon on the cloud edges that face it. */
+.hero-cloud-rim {
+  background: var(--cloud-rim, transparent);
+  mask: var(--rim-map) center / 100% 100% no-repeat;
 }
 
 .hero-moon .hero-disc-cloud {
@@ -302,7 +309,7 @@ body {
   display: none;
 }
 
-[data-daypart="morning"] .hero-birds {
+[data-daypart="day"] .hero-birds {
   position: absolute;
   top: 21%;
   left: 0;
@@ -380,35 +387,13 @@ body {
   }
 }
 
-[data-daypart="morning"] .hero-mood-tint {
-  background: linear-gradient(
-    180deg,
-    rgb(255 226 214) 0%,
-    rgb(255 236 206) 45%,
-    rgb(238 240 214) 100%
+[data-daypart="day"] .hero-mood-glow {
+  background: radial-gradient(
+    circle clamp(180px, 28vw, 420px) at var(--celestial-x) var(--celestial-y),
+    rgb(255 250 228 / 46%),
+    rgb(255 250 232 / 10%) 46%,
+    transparent
   );
-  mix-blend-mode: multiply;
-}
-
-[data-daypart="morning"] .hero-mood-glow {
-  background:
-    radial-gradient(
-      circle clamp(180px, 28vw, 420px) at var(--celestial-x) var(--celestial-y),
-      rgb(255 226 150 / 72%),
-      rgb(255 214 140 / 22%) 48%,
-      transparent
-    ),
-    radial-gradient(
-      ellipse 60% 55% at 4% 48%,
-      rgb(255 214 140 / 62%),
-      transparent
-    ),
-    linear-gradient(
-      180deg,
-      transparent 42%,
-      rgb(255 244 222 / 38%) 56%,
-      transparent 74%
-    );
   mix-blend-mode: screen;
 }
 
@@ -436,10 +421,6 @@ body {
   background: none;
 }
 
-[data-daypart="morning"] .hero-character {
-  filter: sepia(0.12) saturate(1.05);
-}
-
 [data-daypart="night"] .hero-character {
   filter: brightness(0.92) saturate(0.88);
 }
@@ -449,17 +430,19 @@ body {
 }
 
 /* Light on the character comes from the sun or moon at the upper left. */
-[data-daypart="morning"] {
-  --beam-color: rgb(92 78 40);
+[data-daypart="day"] {
+  --cloud-rim: rgb(118 194 210 / 82%);
+  --beam-color: rgb(58 56 44);
   --beam-opacity: 1;
-  --pool: rgb(255 246 196 / 34%);
-  --lit: rgb(255 226 160 / 34%);
-  --rim: rgb(255 246 214 / 85%);
-  --shade: rgb(150 132 150 / 42%);
+  --pool: rgb(255 252 226 / 26%);
+  --lit: rgb(255 246 220 / 24%);
+  --rim: rgb(255 253 240 / 90%);
+  --shade: rgb(142 152 182 / 38%);
   --cast: rgb(38 62 16 / 58%);
 }
 
 [data-daypart="night"] {
+  --cloud-rim: rgb(150 176 236 / 42%);
   --beam-color: rgb(146 152 160);
   --beam-opacity: 1;
   --pool: rgb(206 224 214 / 22%);
@@ -530,7 +513,7 @@ body {
   filter: blur(3px);
 }
 
-[data-daypart="morning"] .daypart-ink {
+[data-daypart="day"] .daypart-ink {
   --color-ink-700: #23262f;
 }
 

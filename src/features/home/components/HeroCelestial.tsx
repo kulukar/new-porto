@@ -89,7 +89,7 @@ export function HeroCelestial() {
           <Craters />
         </span>
         <span aria-hidden="true" className="hero-disc-cloud" />
-        <span className="hero-celestial-label">Switch to morning</span>
+        <span className="hero-celestial-label">Switch to day</span>
       </span>
     </button>
   );

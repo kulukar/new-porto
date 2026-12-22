@@ -18,6 +18,7 @@ export interface HeroArtwork {
   width: number;
   height: number;
   sky: PlaceholderImageSet;
+  skyRimSrc: string;
   meadow: ResponsiveImageSet;
   trees: ResponsiveImageSet;
   treesBox: HeroArtworkLayerBox;
