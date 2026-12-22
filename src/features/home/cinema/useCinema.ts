@@ -13,11 +13,26 @@ const FADE_SECONDS = 0.16;
 const MAX_RESOLUTION = 2;
 /** How long the moth stays when nothing may move. */
 const STILL_MOTH_MS = 2600;
+/** The wind and the crew take turns, so on a 60 Hz screen each gets 30 frames
+    a second. Faster screens skip frames. */
+const TURN_MS = 14;
+/** The wind rests while the page scrolls, and for this long after. */
+const SCROLL_REST_MS = 140;
 
-function loadImage(src: string) {
-  const image = new Image();
-  image.src = src;
-  return image.decode().then(() => image);
+type Picture = ImageBitmap | HTMLImageElement;
+
+/** Decodes away from the main thread, so nothing stalls on the first draw. */
+async function loadPicture(src: string): Promise<Picture> {
+  try {
+    const response = await fetch(src);
+    if (!response.ok) throw new Error(`${src}: ${response.status}`);
+    return await createImageBitmap(await response.blob());
+  } catch {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    return image;
+  }
 }
 
 const createContext = () => document.createElement("canvas").getContext("2d");
@@ -62,14 +77,16 @@ export function useCinema(
     const stage = stageRef.current;
     const clothCanvas = stage?.querySelector<HTMLCanvasElement>("[data-cloth]");
     const crewCanvas = stage?.querySelector<HTMLCanvasElement>("[data-crew]");
+    const airCanvas = stage?.querySelector<HTMLCanvasElement>("[data-air]");
     const beam = stage?.querySelector<HTMLElement>("[data-beam]");
     const cloth = clothCanvas?.getContext("2d");
     const front = crewCanvas?.getContext("2d");
+    const air = airCanvas?.getContext("2d");
     const still = createContext();
     const layers = [createContext(), createContext()] as const;
     const [bodyLayer, armLayer] = layers;
-    if (!stage || !clothCanvas || !crewCanvas || !beam) return;
-    if (!cloth || !front || !still || !bodyLayer || !armLayer) return;
+    if (!stage || !clothCanvas || !crewCanvas || !airCanvas || !beam) return;
+    if (!cloth || !front || !air || !still || !bodyLayer || !armLayer) return;
 
     const isWide = window.matchMedia("(min-width: 1280px)");
     const stillness = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -78,10 +95,14 @@ export function useCinema(
     let crew = new Crew(isWide.matches ? WIDE : TALL);
     let clothBox: Box = { x: 0, y: 0, width: 0, height: 0 };
     let art: Awaited<ReturnType<typeof loadArt>> | null = null;
-    let picture: HTMLImageElement | null = null;
+    let picture: Picture | null = null;
+    let prepared: { src: string; picture: Picture | null } | null = null;
     let pictureOpacity = 0;
     let isStale = true;
     let isVisible = false;
+    let isWindTurn = true;
+    let wind = 1;
+    let scrolledAt = -Infinity;
     let isGone = false;
     let frame = 0;
     let previous = 0;
@@ -89,8 +110,8 @@ export function useCinema(
     let mothTimer = 0;
 
     function loadOnce(src: string) {
-      let promise: Promise<HTMLImageElement> | null = null;
-      return () => (promise ??= loadImage(src));
+      let promise: Promise<Picture> | null = null;
+      return () => (promise ??= loadPicture(src));
     }
 
     async function loadArt(name: "wide" | "tall") {
@@ -98,8 +119,8 @@ export function useCinema(
         await Promise.all([
           parts(),
           sheet(),
-          loadImage(`/images/playground/cloth-${name}.webp`),
-          loadImage(`/images/playground/folds-${name}.webp`),
+          loadPicture(`/images/playground/cloth-${name}.webp`),
+          loadPicture(`/images/playground/folds-${name}.webp`),
         ]);
       return {
         name,
@@ -110,9 +131,22 @@ export function useCinema(
       };
     }
 
+    /** The picture that is on, or null while it is still being prepared. */
     const getPicture = () => {
       const image = stage.querySelector<HTMLImageElement>('img[data-on="true"]');
-      return image?.complete && image.naturalWidth > 0 ? image : null;
+      if (!image?.complete || image.naturalWidth === 0) return null;
+      const src = image.currentSrc;
+      if (prepared?.src !== src) {
+        const next: typeof prepared = { src, picture: null };
+        prepared = next;
+        loadPicture(src)
+          .catch(() => image)
+          .then((loaded) => {
+            next.picture = loaded;
+            if (!isGone && prepared === next) paintEarly();
+          });
+      }
+      return prepared.picture;
     };
 
     const paintStill = () => {
@@ -143,7 +177,8 @@ export function useCinema(
       drawClothArt(still, layout, art.folds);
     };
 
-    const paint = () => {
+    /** What the wind moves: the cloth and the dust. */
+    const paintWind = () => {
       if (!art) return;
       const hasMoth = crew.getMothShadow() !== null;
       if (isStale || hasMoth) paintStill();
@@ -151,12 +186,19 @@ export function useCinema(
       isStale = hasMoth;
       cloth.clearRect(-100, -100, 1100, 800);
       drawCloth(cloth, crew.layout, still.canvas, time);
+      crew.drawAir(air, art.sheet);
+    };
+
+    const paintCrew = () => {
+      if (!art) return;
       crew.draw(front, [bodyLayer, armLayer], art);
       beam.style.opacity = crew.light.toFixed(3);
     };
 
     const fade = (delta: number) => {
-      const next = crew.isReady ? getPicture() : null;
+      /** Asked for early, so it is ready when the reel is. */
+      const current = getPicture();
+      const next = crew.isReady ? current : null;
       if (next && next !== picture && pictureOpacity === 0) picture = next;
       const isCurrent = picture !== null && picture === next;
       const isShown = !crew.isDark && (isCurrent || !crew.isReady);
@@ -167,22 +209,33 @@ export function useCinema(
     };
 
     const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      if (now - previous < TURN_MS) return;
       const delta = Math.min(0.05, (now - previous) / 1000);
       previous = now;
-      time += delta;
+      const isScrolling = now - scrolledAt < SCROLL_REST_MS;
+      wind = isScrolling ? 0 : Math.min(1, wind + delta * 1.5);
+      time += delta * wind;
       crew.update(delta);
       fade(delta);
-      paint();
-      frame = requestAnimationFrame(loop);
+      if (!isWindTurn) paintCrew();
+      else if (!isScrolling || isStale || crew.hasMoth) paintWind();
+      isWindTurn = !isWindTurn;
     };
 
     /** Everything in its place, without the wind or the crank. */
-    const paintOnce = () => {
+    function paintOnce() {
       picture = getPicture();
       pictureOpacity = picture ? 1 : 0;
       isStale = true;
-      paint();
-    };
+      paintWind();
+      paintCrew();
+    }
+
+    /** Off screen the picture goes on right away, so it need not fade in later. */
+    function paintEarly() {
+      if (!isVisible || stillness.matches) paintOnce();
+    }
 
     const run = () => {
       cancelAnimationFrame(frame);
@@ -204,7 +257,7 @@ export function useCinema(
         if (isGone || !loaded || crew.layout.name !== loaded.name) return;
         art = loaded;
       }
-      const { width, height, detail, poles, bar, crewBox } = layout;
+      const { width, height, detail, poles, bar, airBox } = layout;
       const resolution = Math.min(window.devicePixelRatio, MAX_RESOLUTION);
       const scale = (stage.clientWidth / width) * resolution;
       const margin = 12 * detail;
@@ -224,13 +277,15 @@ export function useCinema(
       fit(still, clothBox, scale);
       fit(cloth, clothArea, scale);
       place(clothCanvas, clothArea);
-      fit(front, crewBox, scale);
-      place(crewCanvas, crewBox);
-      fit(bodyLayer, crewBox, scale);
-      fit(armLayer, crewBox, scale);
+      fit(air, airBox, scale);
+      place(airCanvas, airBox);
+      fit(front, crew.box, scale);
+      place(crewCanvas, crew.box);
+      fit(bodyLayer, crew.box, scale);
+      fit(armLayer, crew.box, scale);
       isStale = true;
       stage.dataset.live = "";
-      if (!isVisible || stillness.matches) paintOnce();
+      paintEarly();
       run();
     };
 
@@ -257,22 +312,32 @@ export function useCinema(
       }, STILL_MOTH_MS);
     };
 
-    const handleLoad = () => {
-      if (stillness.matches) paintOnce();
+    const handleScroll = () => {
+      scrolledAt = performance.now();
     };
 
     const sizeObserver = new ResizeObserver(() => void resize());
-    /** Starts loading a little before it scrolls into view. */
+    /** Loads well before it is on screen, so that work is done by then. */
+    const loadObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        loadObserver.disconnect();
+        sizeObserver.observe(stage);
+      },
+      { rootMargin: "1500px 0px" },
+    );
+    loadObserver.observe(stage);
+    /** The crew stands below the stage's own box, so the top has more room. */
     const visibilityObserver = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible && !art) sizeObserver.observe(stage);
         run();
       },
-      { rootMargin: "300px 0px" },
+      { rootMargin: "300px 0px 60px" },
     );
     visibilityObserver.observe(stage);
-    stage.addEventListener("load", handleLoad, true);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    stage.addEventListener("load", paintEarly, true);
     stillness.addEventListener("change", run);
 
     return () => {
@@ -280,8 +345,10 @@ export function useCinema(
       cancelAnimationFrame(frame);
       window.clearTimeout(mothTimer);
       sizeObserver.disconnect();
+      loadObserver.disconnect();
       visibilityObserver.disconnect();
-      stage.removeEventListener("load", handleLoad, true);
+      window.removeEventListener("scroll", handleScroll);
+      stage.removeEventListener("load", paintEarly, true);
       stillness.removeEventListener("change", run);
       delete stage.dataset.live;
       changeRef.current = () => {};

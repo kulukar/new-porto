@@ -17,8 +17,8 @@ export interface CinemaLayout {
   poles: number;
   bar: number;
   ties: { top: number; side: number };
-  /** The canvas with the projector and the character. */
-  crewBox: Box;
+  /** The canvas with the dust in the light and the moth. */
+  airBox: Box;
   /** Where the character's feet are, and their size. */
   crew: Point & { scale: number };
   /** The stand's top in crew units, and how far the projector points up. */
@@ -56,7 +56,7 @@ export const WIDE: CinemaLayout = {
   poles: 26,
   bar: 26,
   ties: { top: 8, side: 5 },
-  crewBox: { x: -480, y: 60, width: 500, height: 720 },
+  airBox: { x: -480, y: 60, width: 500, height: 720 },
   crew: { x: -381, y: WIDE_HEIGHT + 222, scale: 1.08 },
   pivot: { x: 48, y: HIP_Y + 10 },
   tilt: -0.2,
@@ -78,7 +78,7 @@ export const TALL: CinemaLayout = {
   poles: 6,
   bar: 15,
   ties: { top: 5, side: 3 },
-  crewBox: { x: -10, y: TALL_HEIGHT - 30, width: 365, height: 226 },
+  airBox: { x: -10, y: TALL_HEIGHT - 30, width: 365, height: 226 },
   crew: { x: 132, y: TALL_HEIGHT + 176, scale: 0.68 },
   pivot: { x: 56, y: HIP_Y + 10 },
   tilt: -0.42,

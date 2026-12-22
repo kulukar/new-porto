@@ -7,6 +7,7 @@ import {
 import type { MothShadow } from "@/features/home/cinema/cloth";
 import {
   BODY_SCALE,
+  type Box,
   type CinemaLayout,
   getLens,
   HIP_Y,
@@ -23,6 +24,8 @@ const MOTH = { arrive: 0.8, shoo: 2.4, leave: 3.7, length: 5.4 };
 
 const CRANK_RADIUS = 6;
 const CRANK_SPEED = 3.6;
+/** Room for the character in every stance and the projector, in crew units. */
+const AREA: Box = { x: -100, y: -240, width: 260, height: 270 };
 const DUST_COUNT = { wide: 80, tall: 40 } as const;
 
 type Act =
@@ -59,6 +62,8 @@ const during = (time: number, start: number, end: number) => {
 /** The character at the projector, the light, and the moth. */
 export class Crew {
   readonly layout: CinemaLayout;
+  /** The part of the scene that the crew's canvas covers. */
+  readonly box: Box;
   private readonly lens: Point;
   private readonly dust: { along: number; across: number; size: number }[];
   private time = 0;
@@ -72,6 +77,13 @@ export class Crew {
   constructor(layout: CinemaLayout) {
     this.layout = layout;
     this.lens = getLens(layout);
+    const { x, y, scale } = layout.crew;
+    this.box = {
+      x: x + AREA.x * scale,
+      y: y + AREA.y * scale,
+      width: AREA.width * scale,
+      height: AREA.height * scale,
+    };
     this.dust = Array.from({ length: DUST_COUNT[layout.name] }, (_, index) => ({
       along: (index * 0.618) % 1,
       across: (index * 0.377 + 0.13) % 1,
@@ -88,6 +100,10 @@ export class Crew {
   /** Same reel, next screen: they crank it on. */
   forward() {
     this.act = { kind: "forward", time: 0 };
+  }
+
+  get hasMoth() {
+    return this.act?.kind === "moth";
   }
 
   callMoth() {
@@ -425,7 +441,7 @@ export class Crew {
     const { layout, lens } = this;
     const x = (lens.x - layout.crew.x) / layout.crew.scale;
     const y = (lens.y - layout.crew.y) / layout.crew.scale - 8;
-    const area = [-100, -240, 260, 270] as const;
+    const area = [AREA.x, AREA.y, AREA.width, AREA.height] as const;
     context.globalCompositeOperation = "source-atop";
     context.fillStyle = "rgb(22 32 76 / 0.24)";
     context.fillRect(...area);
@@ -437,17 +453,25 @@ export class Crew {
     context.globalCompositeOperation = "source-over";
   }
 
+  /** Draws what floats in the light: the dust and the moth. */
+  drawAir(context: CanvasRenderingContext2D, sheet: CanvasImageSource) {
+    const { x, y, width, height } = this.layout.airBox;
+    context.clearRect(x, y, width, height);
+    this.drawDust(context);
+    this.drawMoth(context, sheet);
+  }
+
   /**
-   * Draws everything on `context`, whose origin is the cloth's corner. The two
-   * layers have the same size and scale, and get cleared here.
+   * Draws the character and the projector on `context`, whose origin is the
+   * cloth's corner. The two layers have the same size and scale as it.
    */
   draw(
     context: CanvasRenderingContext2D,
     [back, front]: readonly [CanvasRenderingContext2D, CanvasRenderingContext2D],
     { parts, sheet }: CrewArt,
   ) {
-    const { crew, crewBox } = this.layout;
-    const { stance, lens, light } = this;
+    const { crew } = this.layout;
+    const { stance, lens, light, box } = this;
     const toRig = ({ x, y }: Point) => ({ x: x / BODY_SCALE, y: y / BODY_SCALE });
     const toFeet = (x: number, angle: number) => ({
       x: x / BODY_SCALE,
@@ -456,7 +480,7 @@ export class Crew {
     });
 
     for (const layer of [back, front]) {
-      layer.clearRect(crewBox.x, crewBox.y, crewBox.width, crewBox.height);
+      layer.clearRect(box.x, box.y, box.width, box.height);
       layer.save();
       layer.translate(crew.x, crew.y);
       layer.scale(crew.scale, crew.scale);
@@ -481,16 +505,9 @@ export class Crew {
       layer.restore();
     }
 
-    context.clearRect(crewBox.x, crewBox.y, crewBox.width, crewBox.height);
-    this.drawDust(context);
+    context.clearRect(box.x, box.y, box.width, box.height);
     const placeLayer = (layer: CanvasRenderingContext2D) =>
-      context.drawImage(
-        layer.canvas,
-        crewBox.x,
-        crewBox.y,
-        crewBox.width,
-        crewBox.height,
-      );
+      context.drawImage(layer.canvas, box.x, box.y, box.width, box.height);
     const onGround = (draw: () => void) => {
       context.save();
       context.translate(crew.x, crew.y);
@@ -511,6 +528,5 @@ export class Crew {
     glow.addColorStop(1, "rgb(255 220 140 / 0)");
     context.fillStyle = glow;
     context.fillRect(lens.x - reach, lens.y - reach, reach * 2, reach * 2);
-    this.drawMoth(context, sheet);
   }
 }

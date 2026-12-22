@@ -33,7 +33,7 @@ const getGust = (time: number) =>
 export function drawPicture(
   context: CanvasRenderingContext2D,
   layout: CinemaLayout,
-  picture: HTMLImageElement,
+  picture: CanvasImageSource,
   opacity: number,
 ) {
   const { width, height, inset } = layout;
