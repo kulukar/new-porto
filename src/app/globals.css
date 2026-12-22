@@ -292,6 +292,59 @@ body {
   }
 }
 
+/* The speech bubble is a scrap of warm paper with uneven, hand-cut edges. */
+.hero-bubble {
+  --paper: #fff8e6;
+  --tail-x: 48px;
+  background: radial-gradient(
+    120% 130% at 30% 15%,
+    var(--paper) 55%,
+    color-mix(in srgb, var(--paper), #e2b968 32%)
+  );
+  border-radius: 26px 20px 24px 18px / 20px 26px 19px 25px;
+  rotate: -1.5deg;
+  filter: drop-shadow(0 1px 0 rgb(120 88 40 / 28%))
+    drop-shadow(0 6px 10px rgb(48 62 20 / 22%));
+}
+
+.hero-bubble::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 2px);
+  right: var(--tail-x);
+  width: 20px;
+  height: 14px;
+  background: color-mix(in srgb, var(--paper), #e2b968 16%);
+  clip-path: path("M0 0 H18 C17 6 14 11 7 14 C9 9 7 4 0 0 Z");
+}
+
+.hero-bubble-idle {
+  --tail-x: calc(50% - 7px);
+  border-radius: 18px 15px 17px 14px / 15px 18px 14px 17px;
+}
+
+.hero-bubble-idle::after {
+  width: 12px;
+  height: 8px;
+  clip-path: path("M0 0 H11 C10 4 8 7 4 8 C5 5 4 2 0 0 Z");
+}
+
+@media (min-width: 640px) {
+  .hero-bubble:not(.hero-bubble-idle) {
+    --tail-x: 56px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-bubble:not(.hero-bubble-idle) {
+    --tail-x: 88px;
+  }
+}
+
+[data-daypart="night"] .hero-bubble {
+  --paper: #f4ebd3;
+}
+
 /* Standing still, the character breathes and now and then moves the hand. */
 .hero-character-idle {
   transform-origin: 50% 97%;

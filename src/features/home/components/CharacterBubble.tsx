@@ -205,20 +205,20 @@ export function CharacterBubble({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.85 }}
             transition={{ duration: 0.18 }}
-            className="pointer-events-none absolute bottom-full left-[56%] mb-2 -translate-x-1/2 rounded-full border border-line-200 bg-surface-0 px-2.5 py-1.5 shadow-(--shadow-soft)"
+            className="hero-bubble hero-bubble-idle pointer-events-none absolute bottom-full left-[56%] mb-3 -translate-x-1/2 px-3.5 py-2.5"
           >
-            <span className="flex items-center gap-1">
+            <span className="flex items-center gap-1.5">
               {[0, 1, 2].map((dotIndex) => (
                 <motion.span
                   key={dotIndex}
-                  animate={{ y: [0, -3.5, 0], opacity: [0.45, 1, 0.45] }}
+                  animate={{ y: [1.5, -1.5, 1.5], opacity: [0.4, 0.9, 0.4] }}
                   transition={{
                     duration: 1.05,
                     repeat: Infinity,
                     delay: dotIndex * 0.16,
                     ease: "easeInOut",
                   }}
-                  className="h-1.5 w-1.5 rounded-full bg-brand-600"
+                  className="h-1.5 w-1.5 rounded-full bg-ink-950"
                 />
               ))}
             </span>
@@ -318,19 +318,19 @@ export function CharacterBubble({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 420, damping: 28 }}
-              className="absolute -right-3.5 bottom-full mb-1.5 w-max max-w-[34vw] origin-bottom-right rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:right-0 sm:mb-3 sm:max-w-[300px] lg:-right-4"
+              className="hero-bubble absolute -right-3.5 bottom-full mb-3 w-max max-w-[34vw] origin-bottom-right px-3.5 pt-2.5 pb-3 sm:right-0 sm:mb-4 sm:max-w-none sm:whitespace-nowrap sm:px-5 sm:pt-3 sm:pb-3.5 lg:-right-4"
             >
               <motion.p
                 key={activeThought.id}
                 initial={{ opacity: 0, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.18 }}
-                className="text-[13px] leading-[1.4] font-medium text-ink-950"
+                className="font-hand text-[17px] leading-[1.15] text-pretty text-ink-950 sm:text-[21px]"
               >
                 {activeThought.href ? (
                   <Link
                     href={activeThought.href}
-                    className="relative z-10 -mx-3.5 -my-2.5 block rounded-[14px] px-3.5 py-3 text-brand-600 underline decoration-[1.5px] underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                    className="relative z-10 -mx-3.5 -mt-2.5 -mb-3 block rounded-[18px] px-3.5 pt-2.5 pb-3 underline decoration-[1.5px] underline-offset-4 hover:decoration-[2.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-950 sm:-mx-5 sm:-mt-3 sm:-mb-3.5 sm:px-5 sm:pt-3 sm:pb-3.5"
                   >
                     {activeThought.message}
                   </Link>
@@ -338,11 +338,6 @@ export function CharacterBubble({
                   activeThought.message
                 )}
               </motion.p>
-
-              <span
-                aria-hidden="true"
-                className="absolute right-14 -bottom-1.5 h-2.5 w-2.5 rotate-45 border-r border-b border-line-200 bg-surface-0 sm:right-10 lg:right-20"
-              />
             </motion.div>
           )}
         </AnimatePresence>
