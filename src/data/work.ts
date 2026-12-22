@@ -205,4 +205,27 @@ export const selectedWorkContent: SelectedWorkContent = {
       caseStudy: ilpCaseStudy,
     },
   ],
+  redesigns: {
+    heading: "My redesigns",
+    description: "Made on my own, with sample data.",
+    items: [
+      {
+        title: "Ground Detector",
+        summary:
+          "The locomotive became the interface: every motor sits on its own wheel, and every fault gets an owner.",
+        href: "/work/ground-detector#redesign",
+        shot: {
+          image: {
+            path: "/projects/ground-detector/hang-redesign",
+            widths: [480, 960],
+          },
+          width: 1400,
+          height: 933,
+          alt: "The redesigned Ground Detector dashboard, black and white with a locomotive at the top",
+          kind: "window",
+        },
+      },
+    ],
+    soon: ["On the drawing board", "Drawing the first lines"],
+  },
 };

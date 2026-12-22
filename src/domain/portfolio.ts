@@ -151,12 +151,27 @@ export interface FeaturedProject {
   shot: ProjectShot;
 }
 
+/** Something Sareh redesigned on their own, apart from the real project. */
+export interface RedesignSlot {
+  title: string;
+  summary: string;
+  href: string;
+  shot: ProjectShot;
+}
+
 export interface SelectedWorkContent {
   heading: string;
   /** The hero's meadow at three times of day, crossfaded while scrolling. */
   skies: Record<"day" | "dusk" | "night", ResponsiveImageSet>;
   featured: readonly FeaturedProject[];
   projects: readonly ProjectSlot[];
+  redesigns: {
+    heading: string;
+    description: string;
+    items: readonly RedesignSlot[];
+    /** One note per sheet that is still being drawn. */
+    soon: readonly [string, string];
+  };
 }
 
 export interface ProcessStep {

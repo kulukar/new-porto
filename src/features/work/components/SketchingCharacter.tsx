@@ -1,0 +1,242 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import {
+  ANKLE_HEIGHT,
+  HIP_HEIGHT,
+  PARTS_SRC,
+  type Point,
+  drawCharacter,
+} from "@/features/character/rig";
+import { cn } from "@/lib/cn";
+
+const WIDTH = 170;
+const HEIGHT = 210;
+const HIP: Point = { x: 96, y: 143 };
+const GROUND = HIP.y + HIP_HEIGHT - ANKLE_HEIGHT;
+
+/** From the fist to the point of the pencil. */
+const PENCIL_ANGLE = -2.55;
+const PENCIL_LENGTH = 23;
+const TIP: Point = {
+  x: Math.cos(PENCIL_ANGLE) * PENCIL_LENGTH,
+  y: Math.sin(PENCIL_ANGLE) * PENCIL_LENGTH,
+};
+
+/** The lines they put on the sheet, within reach of the arm. */
+const LINES = [
+  { x: 27, y: 80, length: 21 },
+  { x: 27, y: 87, length: 13 },
+  { x: 27, y: 94, length: 18 },
+] as const;
+const LAST = LINES.length - 1;
+
+/** Seconds. */
+const DRAW = 1.2;
+const LIFT = 0.45;
+const ADMIRE = 2.4;
+const FADE = 0.7;
+const ROUND = LINES.length * (DRAW + LIFT) + ADMIRE + FADE;
+/** Shown with reduced motion: halfway the last line. */
+const STILL_TIME = LAST * (DRAW + LIFT) + DRAW * 0.6;
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
+const ease = (t: number) => t * t * (3 - 2 * t);
+const mix = (from: number, to: number, share: number) =>
+  from + (to - from) * share;
+
+/** Line by line, then a look at the result, and on to a fresh start. */
+function getSketch(time: number) {
+  const now = time % ROUND;
+  const current = Math.min(LAST, Math.floor(now / (DRAW + LIFT)));
+  const isLast = current === LAST;
+  const inLine = now - current * (DRAW + LIFT);
+  const drawn = LINES.map((_, index) => {
+    if (index !== current) return index < current ? 1 : 0;
+    return ease(clamp(inLine / DRAW));
+  });
+
+  const line = LINES[current];
+  const next = LINES[isLast ? 0 : current + 1];
+  const lifted = inLine - DRAW;
+  const moved = ease(clamp((lifted - (isLast ? ADMIRE + FADE : 0)) / LIFT));
+  const tip = {
+    x: mix(line.x + line.length * drawn[current], next.x, moved),
+    y: mix(line.y, next.y, moved) - Math.sin(Math.PI * moved) * 3,
+  };
+
+  return {
+    drawn,
+    tip,
+    ink: isLast ? 1 - clamp((lifted - ADMIRE) / FADE) : 1,
+    isAdmiring: isLast && lifted > 0.2 && lifted < ADMIRE,
+  };
+}
+
+function drawPencil(context: CanvasRenderingContext2D, hand: Point) {
+  const drawPoint = (from: number, half: number, color: string) => {
+    context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(from, -half);
+    context.lineTo(PENCIL_LENGTH, 0);
+    context.lineTo(from, half);
+    context.fill();
+  };
+
+  context.save();
+  context.translate(hand.x, hand.y);
+  context.rotate(PENCIL_ANGLE);
+  context.fillStyle = "#e9b23c";
+  context.fillRect(-12, -2.2, 28, 4.4);
+  context.fillStyle = "#c98f22";
+  context.fillRect(-12, 0.6, 28, 1.6);
+  context.fillStyle = "#d9826f";
+  context.fillRect(-15, -2.2, 4, 4.4);
+  drawPoint(16, 2.2, "#f0d3a4");
+  drawPoint(20.5, 0.8, "#33363f");
+  context.restore();
+}
+
+/** The character in front of a sheet, putting lines on it with a pencil. */
+export function SketchingCharacter({ className }: { className?: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    const front = document.createElement("canvas");
+    const frontContext = front.getContext("2d");
+    if (!canvas || !context || !frontContext) return;
+
+    const parts = new Image();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let scale = 1;
+    let slope = 0;
+    let isReady = false;
+    let isInView = false;
+
+    const measure = () => {
+      const ratio = Math.min(2, window.devicePixelRatio);
+      scale = Math.max(1, (canvas.clientWidth * ratio) / WIDTH);
+      for (const layer of [canvas, front]) {
+        layer.width = Math.round(WIDTH * scale);
+        layer.height = Math.round(HEIGHT * scale);
+      }
+      const tilt = getComputedStyle(canvas).getPropertyValue("--tilt");
+      slope = Math.tan(((Number.parseFloat(tilt) || 0) * Math.PI) / 180);
+    };
+
+    /** The sheet hangs at a slight angle, and so do the lines on it. */
+    const onSheet = ({ x, y }: Point): Point => ({
+      x,
+      y: y + (x - LINES[0].x) * slope,
+    });
+
+    const draw = (time: number) => {
+      const { drawn, tip, ink, isAdmiring } = getSketch(time);
+      for (const layer of [context, frontContext]) {
+        layer.setTransform(scale, 0, 0, scale, 0, 0);
+        layer.clearRect(0, 0, WIDTH, HEIGHT);
+      }
+
+      context.globalAlpha = ink * 0.9;
+      context.strokeStyle = "#4a4f5c";
+      context.lineWidth = 1.7;
+      context.lineCap = "round";
+      LINES.forEach(({ x, y, length }, index) => {
+        if (drawn[index] === 0) return;
+        const from = onSheet({ x, y });
+        const to = onSheet({ x: x + length * drawn[index], y });
+        context.beginPath();
+        context.moveTo(from.x, from.y);
+        context.lineTo(to.x, to.y);
+        context.stroke();
+      });
+      context.globalAlpha = 1;
+
+      // Their shadow on the grass, softer toward the edge.
+      context.fillStyle = "rgb(20 40 20 / 0.12)";
+      for (const radius of [44, 38, 31]) {
+        context.beginPath();
+        context.ellipse(
+          HIP.x,
+          GROUND + ANKLE_HEIGHT - 1,
+          radius,
+          radius * 0.13,
+          0,
+          0,
+          Math.PI * 2,
+        );
+        context.fill();
+      }
+
+      const point = onSheet(tip);
+      const hand = { x: point.x - TIP.x, y: point.y - TIP.y };
+      drawPencil(context, hand);
+      drawCharacter(context, frontContext, parts, null, {
+        hip: HIP,
+        facing: -1,
+        turn: 1,
+        lean: 3,
+        head: -5,
+        breath: Math.sin(time * 1.9),
+        face: isAdmiring ? "smile" : "calm",
+        feet: [
+          { x: HIP.x + 9, y: GROUND, angle: 0 },
+          { x: HIP.x - 9, y: GROUND, angle: 0 },
+        ],
+        hands: [{ x: HIP.x + 30, y: HIP.y - 8 }, hand],
+        load: { count: 0, angle: 0, lift: 0 },
+      });
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.drawImage(front, 0, 0);
+    };
+
+    const loop = (now: number) => {
+      draw(now / 1000);
+      frame = requestAnimationFrame(loop);
+    };
+
+    const update = () => {
+      cancelAnimationFrame(frame);
+      if (!isReady) return;
+      if (reduced.matches) draw(STILL_TIME);
+      else if (isInView) frame = requestAnimationFrame(loop);
+    };
+
+    const resize = new ResizeObserver(() => {
+      measure();
+      update();
+    });
+    resize.observe(canvas);
+    const visibility = new IntersectionObserver(([entry]) => {
+      isInView = entry.isIntersecting;
+      update();
+    });
+    visibility.observe(canvas);
+    reduced.addEventListener("change", update);
+    parts.onload = () => {
+      isReady = true;
+      update();
+    };
+    parts.src = PARTS_SRC;
+
+    return () => {
+      cancelAnimationFrame(frame);
+      parts.onload = null;
+      resize.disconnect();
+      visibility.disconnect();
+      reduced.removeEventListener("change", update);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className={cn("pointer-events-none", className)}
+      style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}
+    />
+  );
+}

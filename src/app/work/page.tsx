@@ -8,7 +8,8 @@ import { VariantImage } from "@/components/ui/VariantImage";
 import { contactContent } from "@/data/contact";
 import { siteConfig } from "@/data/site";
 import { selectedWorkContent } from "@/data/work";
-import { WorkLine } from "@/features/work/components/WorkLine";
+import { ProjectLine } from "@/features/work/components/ProjectLine";
+import { RedesignLine } from "@/features/work/components/RedesignLine";
 import { cn } from "@/lib/cn";
 import { daypartScript } from "@/lib/daypart";
 import { pageMetadata } from "@/lib/metadata";
@@ -69,7 +70,8 @@ export default function WorkPage() {
             </div>
           </div>
 
-          <WorkLine projects={selectedWorkContent.projects} />
+          <ProjectLine projects={selectedWorkContent.projects} />
+          <RedesignLine content={selectedWorkContent.redesigns} />
         </Container>
       </main>
 
