@@ -109,6 +109,11 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
 
       <span
         aria-hidden="true"
+        className="hero-character-glow pointer-events-none absolute -inset-x-[70%] -top-[15%] -bottom-[22%]"
+      />
+
+      <span
+        aria-hidden="true"
         className="pointer-events-none absolute top-[91.5%] left-[14%] h-[9%] w-[115%] rotate-[-7deg]"
         style={{
           background:
@@ -165,7 +170,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
         />
       </motion.button>
 
-      <GrassTuft className="hero-character pointer-events-none absolute bottom-[-1.5%] left-[8%] h-[13%] w-[86%]" />
+      <GrassTuft className="hero-grass pointer-events-none absolute bottom-[-1.5%] left-[8%] h-[13%] w-[86%]" />
     </div>
   );
 }

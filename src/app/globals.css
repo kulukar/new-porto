@@ -86,6 +86,31 @@ body {
     );
 }
 
+#hero {
+  --celestial-x: 17%;
+  --celestial-y: 20%;
+}
+
+.hero-celestial {
+  top: var(--celestial-y);
+  left: var(--celestial-x);
+  width: clamp(104px, 13vw, 190px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* Short screens have no free sky between the header and the headline. */
+@media (max-height: 600px) {
+  .hero-celestial {
+    display: none;
+  }
+}
+
+:root:not([data-daypart="night"]) .hero-moon,
+[data-daypart="night"] .hero-sun {
+  display: none;
+}
+
 [data-daypart="morning"] .hero-mood-tint {
   background: linear-gradient(
     180deg,
@@ -99,6 +124,12 @@ body {
 [data-daypart="morning"] .hero-mood-glow {
   background:
     radial-gradient(
+      circle clamp(180px, 28vw, 420px) at var(--celestial-x) var(--celestial-y),
+      rgb(255 226 150 / 72%),
+      rgb(255 214 140 / 22%) 48%,
+      transparent
+    ),
+    radial-gradient(
       ellipse 60% 55% at 4% 48%,
       rgb(255 214 140 / 62%),
       transparent
@@ -109,26 +140,6 @@ body {
       rgb(255 244 222 / 38%) 56%,
       transparent 74%
     );
-  mix-blend-mode: screen;
-}
-
-[data-daypart="evening"] .hero-mood-tint {
-  background: linear-gradient(
-    180deg,
-    rgb(224 198 228) 0%,
-    rgb(255 208 174) 42%,
-    rgb(255 206 160) 60%,
-    rgb(222 176 150) 100%
-  );
-  mix-blend-mode: multiply;
-}
-
-[data-daypart="evening"] .hero-mood-glow {
-  background: radial-gradient(
-    ellipse 70% 50% at 12% 54%,
-    rgb(255 150 70 / 60%),
-    transparent
-  );
   mix-blend-mode: screen;
 }
 
@@ -144,8 +155,9 @@ body {
 
 [data-daypart="night"] .hero-mood-glow {
   background: radial-gradient(
-    ellipse 46% 52% at 80% 6%,
-    rgb(150 176 235 / 30%),
+    circle clamp(200px, 32vw, 480px) at var(--celestial-x) var(--celestial-y),
+    rgb(158 182 240 / 46%),
+    rgb(140 166 230 / 16%) 45%,
     transparent
   );
   mix-blend-mode: screen;
@@ -159,16 +171,36 @@ body {
   filter: sepia(0.12) saturate(1.05);
 }
 
-[data-daypart="evening"] .hero-character {
-  filter: sepia(0.28) saturate(1.1) brightness(0.9);
-}
-
 [data-daypart="night"] .hero-character {
-  filter: brightness(0.56) saturate(0.72) hue-rotate(8deg);
+  filter: brightness(0.86) saturate(0.86)
+    drop-shadow(-1px -1px 1px rgb(196 212 255 / 28%));
 }
 
-[data-daypart="morning"] .daypart-ink,
-[data-daypart="evening"] .daypart-ink {
+[data-daypart="night"] .hero-grass {
+  filter: brightness(0.46) saturate(0.7) hue-rotate(14deg);
+}
+
+.hero-character-glow {
+  display: none;
+}
+
+[data-daypart="night"] .hero-character-glow {
+  display: block;
+  background:
+    radial-gradient(
+      ellipse 50% 16% at 50% 82%,
+      rgb(255 220 130 / 26%),
+      transparent
+    ),
+    radial-gradient(
+      closest-side,
+      rgb(255 224 150 / 24%),
+      rgb(255 224 150 / 9%) 55%,
+      transparent
+    );
+}
+
+[data-daypart="morning"] .daypart-ink {
   --color-ink-700: #23262f;
 }
 

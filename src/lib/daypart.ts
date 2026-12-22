@@ -1,10 +1,8 @@
-export type Daypart = "morning" | "day" | "evening" | "night";
+export type Daypart = "morning" | "night";
 
 const DAYPART_STARTS: ReadonlyArray<[hour: number, daypart: Daypart]> = [
   [0, "night"],
   [5, "morning"],
-  [10, "day"],
-  [16, "evening"],
   [19, "night"],
 ];
 
