@@ -1227,6 +1227,280 @@ sakuga-tabs:not(:defined) {
   min-height: 44px;
 }
 
+/* The About page: Sareh flies one kite for each workplace. Up to xl the kites
+   follow each other down the page, from xl they share one screen. useKiteWind
+   moves the sails and draws the strings and tails. */
+.kite-page {
+  background: linear-gradient(#1f9cc6 40%, var(--night-top) 60%);
+}
+
+[data-daypart="night"] .kite-page {
+  background: var(--night-top);
+}
+
+.kite-scene {
+  --work-halo: rgb(250 251 243 / 86%);
+  --kite: 104px;
+  --feet: 0px;
+}
+
+:root[data-daypart="night"] .kite-scene {
+  --work-halo: rgb(12 26 68 / 82%);
+}
+
+.kite-stage {
+  position: relative;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding-top: 6.5rem;
+}
+
+.kite-intro,
+.kite-label {
+  position: relative;
+  z-index: 1;
+}
+
+.kite-intro::before,
+.kite-label::before {
+  content: "";
+  position: absolute;
+  inset: -14% -12%;
+  z-index: -1;
+  border-radius: 40%;
+  background: var(--work-halo);
+  filter: blur(26px);
+}
+
+.kite-label::before {
+  inset: -6px -14px;
+  filter: blur(16px);
+}
+
+.kite-list {
+  display: grid;
+  gap: 2.75rem;
+  margin-top: 3.25rem;
+}
+
+.kite {
+  display: grid;
+  grid-template-columns: var(--kite) minmax(0, 13.5rem);
+  align-items: start;
+  gap: 1.5rem;
+  /* Room for the tail, so it ends above the next name. */
+  min-height: 13rem;
+}
+
+.kite:nth-child(even) {
+  grid-template-columns: minmax(0, 13.5rem) var(--kite);
+  justify-content: end;
+}
+
+.kite:nth-child(even) .kite-sail {
+  order: 1;
+}
+
+.kite-sail {
+  position: relative;
+  z-index: 1;
+  width: var(--kite);
+  transform-origin: 50% 45.5%;
+}
+
+.kite-strings {
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+
+[data-flying] > .kite-strings {
+  opacity: 1;
+}
+
+.kite-string {
+  stroke: #fffdf0;
+  stroke-width: 1.6;
+}
+
+.kite-string-edge {
+  stroke: rgb(38 48 74 / 55%);
+  stroke-width: 3;
+}
+
+/* After dark the emblem in the middle of each sail is a small lantern. */
+[data-daypart="night"] .kite-sail img {
+  filter: brightness(0.78) saturate(0.9);
+}
+
+[data-daypart="night"] .kite-sail::after {
+  content: "";
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 120%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 226 150 / 62%) 24%,
+    rgb(255 205 110 / 20%) 52%,
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+
+.kite-flyer {
+  position: relative;
+  width: 11rem;
+  margin-top: 1rem;
+}
+
+.kite-flyer-shadow {
+  position: absolute;
+  bottom: -1%;
+  left: 6%;
+  width: 118%;
+  height: 7%;
+  rotate: 5deg;
+  background: radial-gradient(
+    closest-side at 42% 50%,
+    rgb(30 58 18 / 62%),
+    rgb(40 72 22 / 30%) 60%,
+    transparent
+  );
+}
+
+[data-daypart="night"] .kite-flyer-figure {
+  filter: brightness(0.86) saturate(0.86);
+}
+
+/* The spool sits in the hand that gives the thumbs up. */
+.kite-spool {
+  position: absolute;
+  top: 60.2%;
+  left: 92.4%;
+  width: 15%;
+  aspect-ratio: 26 / 17;
+  translate: -50% -50%;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, #a8713a 20%, transparent 20% 80%, #a8713a 80%),
+    repeating-linear-gradient(90deg, #fff6da 0 2px, #e2cfa0 2px 3px) 0 50% / 100%
+      62% no-repeat;
+  box-shadow: 0 1px 3px rgb(40 30 20 / 45%);
+}
+
+/* 62.5% down the painting is grass that is flat enough to stand on. */
+.kite-meadow {
+  --art-width: 114rem;
+  position: absolute;
+  bottom: var(--feet);
+  left: calc((100vw - var(--art-width)) * 0.28);
+  z-index: -1;
+  width: var(--art-width);
+  aspect-ratio: 1536 / 2730;
+  translate: 0 37.5%;
+  scale: -1 1;
+  pointer-events: none;
+}
+
+.kite-meadow-night {
+  mask-image: linear-gradient(transparent 62%, #000 72%);
+}
+
+[data-daypart="night"] .kite-meadow-night {
+  mask-image: none;
+}
+
+@media (min-width: 1280px) {
+  .kite-scene {
+    --feet: 2rem;
+  }
+
+  .kite-meadow {
+    --art-width: 100vw;
+  }
+
+  .kite-stage {
+    height: max(100svh, 58rem);
+    max-height: 72rem;
+    max-width: none;
+    padding: 0;
+  }
+
+  .kite-intro {
+    position: absolute;
+    top: 7.75rem;
+    left: 0;
+    width: 41%;
+  }
+
+  .kite-list {
+    display: block;
+    margin: 0;
+  }
+
+  /* --x and --y are the middle of the sail. */
+  .kite,
+  .kite:nth-child(even) {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    display: flex;
+    gap: 0.75rem;
+    min-height: 0;
+    margin: calc(var(--kite) * -0.6) 0 0 calc(var(--kite) * -0.5);
+  }
+
+  .kite-sail {
+    flex: none;
+  }
+
+  .kite-label {
+    width: 12.5rem;
+    padding-top: 0.75rem;
+  }
+
+  .kite:nth-child(1) {
+    --x: 51%;
+    --y: 25%;
+    --kite: 148px;
+  }
+
+  .kite:nth-child(2) {
+    --x: 74%;
+    --y: 49%;
+    --kite: 128px;
+  }
+
+  .kite:nth-child(3) {
+    --x: 80%;
+    --y: 20%;
+    --kite: 116px;
+  }
+
+  .kite:nth-child(4) {
+    --x: 44%;
+    --y: 57%;
+    --kite: 108px;
+  }
+
+  .kite:nth-child(5) {
+    --x: 69%;
+    --y: 79%;
+    --kite: 108px;
+  }
+
+  .kite-flyer {
+    position: absolute;
+    bottom: var(--feet);
+    left: 10%;
+    width: 13.5rem;
+    margin: 0;
+  }
+}
+
 /* The footer is the night sky at the end of every page. It takes the color of
    the page above it and fades into the painting. */
 .footer-sky {

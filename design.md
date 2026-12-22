@@ -160,6 +160,9 @@ Use **Geist** as the primary UI typeface.
 
 Do not introduce additional font families without a clear reason.
 
+The About page uses Caveat Brush for its headings and company names, in the same
+painted meadow.
+
 ### Type scale
 
 Use a responsive type scale. These values are starting points, not rigid
