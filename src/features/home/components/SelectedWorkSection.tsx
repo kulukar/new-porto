@@ -21,12 +21,15 @@ interface SelectedWorkSectionProps {
   content: SelectedWorkContent;
   /** What follows on the same night meadow. */
   children?: ReactNode;
+  /** The end of the walk, where the view rises back up to the hills. */
+  lastStop?: ReactNode;
 }
 
 /** Where the view sits on the painting, as a share of its height. */
 const PAN_START = 0.05;
 const PAN_END = 0.5;
 const PAN_AFTER = 0.15;
+const PAN_LAST_STOP = -0.21;
 /** The next sky fades in while one project hands over to the next. */
 const SKY_FADE = [0.32, 0.64];
 /** Phones never need more than the 1080px painting. */
@@ -59,16 +62,18 @@ interface SkyProps {
   skies: SelectedWorkContent["skies"];
   progress: MotionValue<number>;
   after: MotionValue<number>;
+  lastStop: MotionValue<number>;
   dusk: MotionValue<number>;
   night: MotionValue<number>;
 }
 
-function Sky({ skies, progress, after, dusk, night }: SkyProps) {
+function Sky({ skies, progress, after, lastStop, dusk, night }: SkyProps) {
   const transform = useTransform(() => {
     const share =
       (PAN_START +
         (PAN_END - PAN_START) * progress.get() +
-        PAN_AFTER * after.get()) *
+        PAN_AFTER * after.get() +
+        PAN_LAST_STOP * lastStop.get()) *
       100;
     return `translateY(max(-${share}%, 100svh - 100%))`;
   });
@@ -238,9 +243,11 @@ function Scene({ featured, project, index, sceneRef }: SceneProps) {
 export function SelectedWorkSection({
   content,
   children,
+  lastStop,
 }: SelectedWorkSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const afterRef = useRef<HTMLDivElement>(null);
+  const lastStopRef = useRef<HTMLDivElement>(null);
   const duskSceneRef = useRef<HTMLLIElement>(null);
   const nightSceneRef = useRef<HTMLLIElement>(null);
   const { scrollYProgress } = useScroll({
@@ -250,6 +257,10 @@ export function SelectedWorkSection({
   const { scrollYProgress: after } = useScroll({
     target: afterRef,
     offset: ["start end", "end end"],
+  });
+  const { scrollYProgress: lastStopProgress } = useScroll({
+    target: lastStopRef,
+    offset: ["start end", "start start"],
   });
   const dusk = useSkyFade(duskSceneRef);
   const night = useSkyFade(nightSceneRef);
@@ -266,6 +277,7 @@ export function SelectedWorkSection({
         skies={content.skies}
         progress={scrollYProgress}
         after={after}
+        lastStop={lastStopProgress}
         dusk={dusk}
         night={night}
       />
@@ -313,6 +325,7 @@ export function SelectedWorkSection({
       </section>
 
       <div ref={afterRef}>{children}</div>
+      <div ref={lastStopRef}>{lastStop}</div>
 
       <svg
         aria-hidden="true"

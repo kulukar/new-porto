@@ -134,7 +134,7 @@ export function ProcessSection({ content }: ProcessSectionProps) {
         </motion.div>
       </div>
 
-      <Container className="pt-10 pb-40 sm:pb-48 lg:pb-56">
+      <Container className="pt-10 pb-16 sm:pb-20 lg:pb-28">
         <div className="work-copy relative z-0 max-w-2xl">
           <p className="font-hand text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.15] text-balance text-(--work-text)">
             {closing}

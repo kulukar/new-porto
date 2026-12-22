@@ -33,10 +33,12 @@ export default function Home() {
       />
       <main className="flex-1">
         <HeroSection content={heroContent} />
-        <SelectedWorkSection content={selectedWorkContent}>
+        <SelectedWorkSection
+          content={selectedWorkContent}
+          lastStop={<PlaygroundSection content={playgroundContent} />}
+        >
           <ProcessSection content={processContent} />
         </SelectedWorkSection>
-        <PlaygroundSection content={playgroundContent} />
       </main>
       <ContactSection content={contactContent} />
     </div>

@@ -139,26 +139,20 @@ export interface ProcessContent {
   source: { label: string; href: string };
 }
 
-export type PlaygroundExperimentId = "avera" | "kanso" | "forma";
-
 export interface PlaygroundExperiment {
-  id: PlaygroundExperimentId;
-  frameLabel: string;
-  category: string;
+  id: string;
   title: string;
   description: string;
-  images: readonly string[];
-  imageAlt: string;
-  aspect: "16/10" | "4/3";
-  dimensions: string;
-  initialX: number;
-  initialY: number;
-  width: number;
+  /** 16:10 screens, shown one at a time. */
+  screens: readonly { image: ResponsiveImageSet; alt: string }[];
 }
 
 export interface PlaygroundContent {
   heading: string;
   description: string;
+  /** Only shown with reduced motion, when the shared painting stays on the sky. */
+  meadow: ResponsiveImageSet;
+  characterSrc: string;
   experiments: readonly PlaygroundExperiment[];
 }
 
