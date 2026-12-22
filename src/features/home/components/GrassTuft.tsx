@@ -10,8 +10,8 @@ const VIEW_WIDTH = 353;
 const VIEW_HEIGHT = 110;
 
 const BLADES: readonly Blade[] = [
-  { x: 6, height: 58, bend: -12, width: 11, color: "#6f9638" },
-  { x: 20, height: 84, bend: 10, width: 12, color: "#86a845" },
+  { x: 16, height: 58, bend: -12, width: 11, color: "#6f9638" },
+  { x: 24, height: 84, bend: 10, width: 12, color: "#86a845" },
   { x: 36, height: 52, bend: -8, width: 10, color: "#a9c16a" },
   { x: 50, height: 92, bend: 16, width: 12, color: "#5f8a2e" },
   { x: 66, height: 62, bend: -6, width: 11, color: "#94b453" },

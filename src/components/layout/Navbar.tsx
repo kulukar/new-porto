@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Container } from "@/components/ui/Container";
-import { SakugaLinkButton } from "@/components/ui/SakugaLinkButton";
 import type { ActionLink, NavItem, SiteBrand } from "@/domain/navigation";
 import { cn } from "@/lib/cn";
 import { animateScrollTo } from "@/lib/smoothScroll";
@@ -134,7 +133,12 @@ export function Navbar({
 
   return (
     <>
-      <header className="absolute inset-x-0 top-0 z-30">
+      <header
+        className={cn(
+          "absolute inset-x-0 top-0 z-30 overflow-x-clip",
+          !isDarkHeader && "daypart-ink",
+        )}
+      >
         <Container className="flex h-20 items-center justify-between gap-4">
           <BrandLogo brand={brand} tone={tone} />
 
@@ -212,19 +216,20 @@ export function Navbar({
             </nav>
 
             {resumeAction && (
-              <SakugaLinkButton
+              <a
                 href={resumeAction.href}
-                external={resumeAction.external}
+                target={resumeAction.external ? "_blank" : undefined}
+                rel={resumeAction.external ? "noopener noreferrer" : undefined}
                 className={cn(
-                  "sakuga-nav-btn",
-                  !isDarkHeader && "sakuga-ink-btn",
+                  "inline-flex min-h-[38px] items-center gap-1.5 px-[21px] text-sm font-medium transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97] motion-reduce:active:scale-100",
+                  isDarkHeader
+                    ? "rounded-[10px] bg-brand-600 text-surface-0 hover:bg-brand-700 focus-visible:outline-brand-600"
+                    : "rounded-full bg-ink-950 text-cream-50 hover:bg-charcoal-800 focus-visible:outline-ink-950",
                 )}
               >
-                <span className="inline-flex items-center gap-1.5">
-                  <span>{resumeAction.label}</span>
-                  <ExternalArrowIcon />
-                </span>
-              </SakugaLinkButton>
+                <span>{resumeAction.label}</span>
+                <ExternalArrowIcon />
+              </a>
             )}
           </div>
 

@@ -1,9 +1,17 @@
 "use client";
 
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import {
+  AnimatePresence,
+  type MotionValue,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -11,7 +19,11 @@ import { Container } from "@/components/ui/Container";
 import { VariantImage } from "@/components/ui/VariantImage";
 import type { HeroArtwork, HeroContent } from "@/domain/portfolio";
 import { CharacterBubble } from "@/features/home/components/CharacterBubble";
+import { HeroCelestial } from "@/features/home/components/HeroCelestial";
+import { HeroMood } from "@/features/home/components/HeroMood";
 import { HeroPetals } from "@/features/home/components/HeroPetals";
+import { HeroSkyLife } from "@/features/home/components/HeroSkyLife";
+import { HeroTitle } from "@/features/home/components/HeroTitle";
 import {
   MeadowFlower,
   type MeadowFlowerData,
@@ -38,6 +50,42 @@ function artBoxStyle({ width, height }: HeroArtwork): CSSProperties {
   };
 }
 
+const DRIFT_SPRING = { stiffness: 55, damping: 18 };
+
+/** How far each layer moves with the pointer, in px. Nearer layers move more. */
+const DEPTH = { sky: 3, celestial: 5, ground: 8, character: 14 } as const;
+
+function useDepth(x: MotionValue<number>, y: MotionValue<number>, px: number) {
+  return {
+    x: useTransform(x, (value) => value * -px),
+    y: useTransform(y, (value) => value * -px * 0.5),
+  };
+}
+
+/** Pointer position from -1 to 1. Stays at 0 on touch and with reduced motion. */
+function usePointerDrift() {
+  const x = useSpring(0, DRIFT_SPRING);
+  const y = useSpring(0, DRIFT_SPRING);
+
+  useEffect(() => {
+    const allowed = window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+    const handlePointerMove = (event: PointerEvent) => {
+      if (!allowed.matches || window.scrollY > window.innerHeight) return;
+      x.set((event.clientX / window.innerWidth) * 2 - 1);
+      y.set((event.clientY / window.innerHeight) * 2 - 1);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: true,
+    });
+    return () => window.removeEventListener("pointermove", handlePointerMove);
+  }, [x, y]);
+
+  return { x, y };
+}
+
 export function HeroSection({ content }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const groundRef = useRef<HTMLDivElement>(null);
@@ -52,6 +100,12 @@ export function HeroSection({ content }: HeroSectionProps) {
   const nightOpacity = useTransform(scrollYProgress, [0.05, 0.8], [0, 1]);
   const edgeOpacity = useTransform(scrollYProgress, [0, 0.35], [0, 1]);
   const copyOpacity = useTransform(scrollYProgress, [0.15, 0.5], [1, 0]);
+
+  const drift = usePointerDrift();
+  const skyDepth = useDepth(drift.x, drift.y, DEPTH.sky);
+  const celestialDepth = useDepth(drift.x, drift.y, DEPTH.celestial);
+  const groundDepth = useDepth(drift.x, drift.y, DEPTH.ground);
+  const characterDepth = useDepth(drift.x, drift.y, DEPTH.character);
 
   function handleClick(event: ReactMouseEvent<HTMLElement>) {
     const target = event.target as HTMLElement;
@@ -80,7 +134,7 @@ export function HeroSection({ content }: HeroSectionProps) {
       id="hero"
       aria-labelledby="hero-heading"
       onClick={handleClick}
-      className="relative isolate flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-surface-0"
+      className="relative isolate flex min-h-[100svh] w-full flex-col justify-center overflow-clip bg-surface-0"
     >
       <div
         aria-hidden="true"
@@ -88,18 +142,24 @@ export function HeroSection({ content }: HeroSectionProps) {
         className="pointer-events-none absolute inset-0 [--art-y:0.52] sm:[--art-y:0.56] lg:[--art-y:0.58]"
       >
         <div className="absolute" style={artBoxStyle(artwork)}>
-          <div className="hero-clouds absolute inset-0">
-            <VariantImage
-              set={artwork.sky}
-              alt=""
-              fill
-              loading="eager"
-              fetchPriority="high"
-              sizes={ART_SIZES}
-              className="object-cover"
-            />
-          </div>
-          <div ref={groundRef} className="absolute inset-0">
+          <motion.div style={skyDepth} className="absolute inset-0">
+            <div className="hero-clouds absolute inset-0">
+              <VariantImage
+                set={artwork.sky}
+                alt=""
+                fill
+                loading="eager"
+                fetchPriority="high"
+                sizes={ART_SIZES}
+                className="object-cover"
+              />
+            </div>
+          </motion.div>
+          <motion.div
+            ref={groundRef}
+            style={groundDepth}
+            className="hero-ground absolute inset-0"
+          >
             <VariantImage
               set={artwork.meadow}
               alt=""
@@ -133,17 +193,53 @@ export function HeroSection({ content }: HeroSectionProps) {
                 <MeadowFlower key={flower.id} flower={flower} />
               ))}
             </AnimatePresence>
-          </div>
+          </motion.div>
         </div>
 
         <div className="hero-sky-scrim absolute inset-0" />
       </div>
 
+      <HeroMood />
+
+      <div
+        aria-hidden="true"
+        style={{ containerType: "size" }}
+        className="pointer-events-none absolute inset-0 z-[4] overflow-clip [--art-y:0.52] sm:[--art-y:0.56] lg:[--art-y:0.58]"
+      >
+        <motion.div
+          className="absolute"
+          style={{ ...artBoxStyle(artwork), ...skyDepth }}
+        >
+          <div
+            className="hero-clouds hero-cloud-rim absolute inset-0"
+            style={
+              { "--rim-map": `url("${artwork.skyRimSrc}")` } as CSSProperties
+            }
+          />
+        </motion.div>
+      </div>
+      <HeroSkyLife />
+
       <HeroPetals className="pointer-events-none absolute inset-0 z-[5] h-full w-full" />
 
-      <div className="pointer-events-none absolute inset-0 z-20">
-        <CharacterBubble artwork={artwork} thoughts={content.thoughts} />
-      </div>
+      <motion.div
+        style={celestialDepth}
+        className="pointer-events-none absolute inset-0 z-[6]"
+      >
+        <HeroCelestial />
+      </motion.div>
+
+      <motion.div
+        style={characterDepth}
+        className="pointer-events-none absolute inset-0 z-20"
+      >
+        <CharacterBubble
+          artwork={artwork}
+          greeting={content.greeting}
+          moodReactions={content.moodReactions}
+          thoughts={content.thoughts}
+        />
+      </motion.div>
 
       <motion.div
         aria-hidden="true"
@@ -156,26 +252,18 @@ export function HeroSection({ content }: HeroSectionProps) {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] h-1/4 bg-gradient-to-b from-transparent to-charcoal-950"
       />
 
-      <Container className="relative z-30 pt-20 pb-36 sm:py-24 lg:py-20">
+      <Container className="daypart-ink pointer-events-none relative z-30 pt-20 pb-36 sm:py-24 lg:py-20">
         <motion.div style={{ opacity: copyOpacity }}>
-          <motion.div
+          <div
             data-hero-copy
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto flex max-w-5xl flex-col items-center text-center [text-shadow:0_2px_20px_rgba(255,255,255,0.65)]"
+            className="mx-auto flex max-w-5xl *:pointer-events-auto flex-col items-center text-center [text-shadow:0_2px_20px_rgba(255,255,255,0.65)]"
           >
-            <h1
-              id="hero-heading"
-              className="max-w-[9em] text-balance font-hand text-[clamp(3.25rem,min(7.2vw,12svh),6.5rem)] font-normal leading-[0.98] text-ink-950"
-            >
-              {content.title}
-            </h1>
+            <HeroTitle title={content.title} />
 
-            <p className="mt-4 max-w-[40ch] text-[15px] leading-[1.5] font-normal text-balance text-ink-950/90 sm:text-lg lg:mt-5 lg:text-xl">
+            <p className="hero-description mt-4 max-w-[46ch] text-base leading-[1.45] font-medium text-balance text-ink-950 sm:text-lg md:max-w-none md:whitespace-pre-line lg:mt-5 lg:text-[19px]">
               {content.description}
             </p>
-          </motion.div>
+          </div>
         </motion.div>
       </Container>
     </section>

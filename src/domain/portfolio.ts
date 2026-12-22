@@ -18,6 +18,7 @@ export interface HeroArtwork {
   width: number;
   height: number;
   sky: PlaceholderImageSet;
+  skyRimSrc: string;
   meadow: ResponsiveImageSet;
   trees: ResponsiveImageSet;
   treesBox: HeroArtworkLayerBox;
@@ -30,12 +31,15 @@ export interface HeroArtwork {
 export interface CharacterThought {
   id: string;
   message: string;
+  href?: string;
 }
 
 export interface HeroContent {
   title: string;
   description: string;
   artwork: HeroArtwork;
+  greeting: CharacterThought;
+  moodReactions: Record<"day" | "night", CharacterThought>;
   thoughts: readonly CharacterThought[];
 }
 

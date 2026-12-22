@@ -74,8 +74,8 @@ body {
   background:
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.42) 0%,
-      rgba(255, 255, 255, 0.14) 14%,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.1) 14%,
       rgba(255, 255, 255, 0) 26%
     ),
     radial-gradient(
@@ -84,6 +84,506 @@ body {
       rgba(255, 255, 255, 0.24) 52%,
       rgba(255, 255, 255, 0) 100%
     );
+}
+
+#hero {
+  --celestial-x: 17%;
+  --celestial-y: 20%;
+}
+
+.hero-celestial {
+  top: var(--celestial-y);
+  left: var(--celestial-x);
+  width: clamp(72px, 8.6vw, 128px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.hero-sun,
+.hero-moon {
+  display: block;
+}
+
+:root:not([data-daypart="night"]) .hero-moon,
+[data-daypart="night"] .hero-sun {
+  display: none;
+}
+
+.hero-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The light around the disc, so its edge melts into the sky. */
+.hero-disc::before {
+  content: "";
+  position: absolute;
+  inset: -75%;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.hero-disc-sun {
+  background: radial-gradient(
+    closest-side,
+    #fffef8 0%,
+    #fffbe6 52%,
+    rgb(255 250 224 / 92%) 72%,
+    rgb(255 240 186 / 60%) 88%,
+    transparent 100%
+  );
+}
+
+.hero-disc-sun::before {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 250 220 / 92%) 30%,
+    rgb(255 243 196 / 46%) 46%,
+    rgb(255 250 230 / 16%) 68%,
+    transparent
+  );
+}
+
+.hero-disc-moon {
+  background: radial-gradient(
+    circle at 38% 36%,
+    #fffcef 0%,
+    #f6f1df 45%,
+    #c9cfe6 100%
+  );
+  mask: radial-gradient(closest-side, #000 86%, rgb(0 0 0 / 55%) 94%, transparent);
+}
+
+.hero-moon::before {
+  content: "";
+  position: absolute;
+  inset: -75%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(226 234 255 / 62%) 34%,
+    rgb(190 208 255 / 28%) 48%,
+    rgb(160 184 250 / 10%) 72%,
+    transparent
+  );
+}
+
+.hero-disc-cloud {
+  position: absolute;
+  top: 52%;
+  left: 45%;
+  width: calc(100% + 17vw);
+  aspect-ratio: 462 / 366;
+  translate: -53% -12%;
+  background: url("/images/hero/cloud-day.webp") center / contain no-repeat;
+  animation: hero-disc-cloud-drift 16s ease-in-out infinite alternate;
+}
+
+/* Light from the sun or moon on the cloud edges that face it. */
+.hero-cloud-rim {
+  background: var(--cloud-rim, transparent);
+  mask: var(--rim-map) center / 100% 100% no-repeat;
+}
+
+.hero-moon .hero-disc-cloud {
+  background-image: url("/images/hero/cloud-night.webp");
+}
+
+@keyframes hero-disc-cloud-drift {
+  from {
+    transform: translate3d(-5%, 0, 0);
+  }
+  to {
+    transform: translate3d(6%, -1%, 0);
+  }
+}
+
+.hero-celestial-label {
+  position: absolute;
+  top: 12%;
+  left: 112%;
+  font-family: var(--font-hand);
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  line-height: 1.1;
+  color: var(--color-ink-950);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .hero-celestial:hover .hero-disc {
+    transform: scale(1.07);
+  }
+
+  .hero-celestial:hover .hero-celestial-label {
+    transform: translateX(4px);
+  }
+}
+
+/* Short screens have no free sky, so the button moves to the bottom corner. */
+@media (max-height: 600px) {
+  .hero-celestial {
+    top: auto;
+    bottom: 16px;
+    left: 20px;
+    width: 44px;
+    transform: none;
+  }
+
+  .hero-celestial-label {
+    top: 50%;
+    left: 124%;
+    translate: 0 -50%;
+  }
+
+  .hero-disc-cloud {
+    display: none;
+  }
+}
+
+/* The new mood opens as a circle from the sun or moon. */
+.daypart-reveal::view-transition-old(root),
+.daypart-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Room for the pointer drift, so the edge of the painting never shows. */
+@media (hover: hover) and (pointer: fine) {
+  .hero-ground {
+    scale: 1.025;
+  }
+}
+
+.hero-title-writing,
+.hero-title-writing * {
+  text-shadow: none !important;
+}
+
+.hero-title-written {
+  animation: hero-title-halo 500ms ease-out;
+}
+
+@keyframes hero-title-halo {
+  from {
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+.hero-word {
+  display: inline-block;
+  margin: -0.25em;
+  padding: 0.25em;
+  mask: linear-gradient(104deg, #000 44%, rgb(0 0 0 / 70%) 48%, transparent 56%)
+    100% 0 / 260% 100% no-repeat;
+  animation: hero-word-write linear both;
+}
+
+@keyframes hero-word-write {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0% 0;
+  }
+}
+
+.hero-description {
+  animation: hero-description-in 600ms cubic-bezier(0.22, 1, 0.36, 1) 1.5s both;
+}
+
+@keyframes hero-description-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Standing still, the character breathes and now and then moves the hand. */
+.hero-character-idle {
+  transform-origin: 50% 97%;
+  animation: hero-character-breathe 3.8s ease-in-out infinite;
+}
+
+.hero-character-idle .hero-pose-rest {
+  animation: hero-pose-rest 11s linear 6s infinite;
+}
+
+.hero-character-idle .hero-pose-wave {
+  animation: hero-pose-wave 11s linear 6s infinite;
+}
+
+@keyframes hero-character-breathe {
+  50% {
+    transform: scale(0.996, 1.014);
+  }
+}
+
+/* The poses overlap while they swap, so the body never turns see-through. */
+@keyframes hero-pose-rest {
+  0%,
+  1.5%,
+  5%,
+  7.5%,
+  11%,
+  100% {
+    opacity: 1;
+  }
+  2.5%,
+  4%,
+  8.5%,
+  10% {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-pose-wave {
+  0%,
+  6%,
+  12%,
+  100% {
+    opacity: 0;
+  }
+  1.5%,
+  5%,
+  7.5%,
+  11% {
+    opacity: 1;
+  }
+}
+
+.hero-birds,
+.hero-star {
+  display: none;
+}
+
+[data-daypart="day"] .hero-birds {
+  position: absolute;
+  top: 21%;
+  left: 0;
+  display: block;
+  width: clamp(56px, 6vw, 92px);
+  opacity: 0.72;
+  animation: hero-birds-pass 32s linear 3.5s infinite both;
+}
+
+/* They cross in the first half of the loop and stay away for the rest. */
+@keyframes hero-birds-pass {
+  0% {
+    transform: translate3d(-140px, 18px, 0);
+  }
+  28% {
+    transform: translate3d(48vw, -6px, 0);
+  }
+  56%,
+  100% {
+    transform: translate3d(calc(100vw + 60px), -30px, 0);
+  }
+}
+
+.hero-bird {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: hero-bird-flap 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes hero-bird-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.45);
+  }
+}
+
+[data-daypart="night"] .hero-star {
+  position: absolute;
+  display: block;
+  width: clamp(90px, 13vw, 190px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fffdf2, rgb(214 226 255 / 60%) 22%, transparent);
+  opacity: 0;
+  rotate: -24deg;
+  animation: hero-star-fall 13s linear var(--star-delay) infinite;
+}
+
+.hero-star-a {
+  top: 9%;
+  left: 62%;
+  --star-delay: 4s;
+}
+
+.hero-star-b {
+  top: 24%;
+  left: 88%;
+  --star-delay: 10.5s;
+}
+
+@keyframes hero-star-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(120%, 0, 0) scaleX(0.3);
+  }
+  1.5% {
+    opacity: 1;
+  }
+  6%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-140%, 0, 0) scaleX(1);
+  }
+}
+
+[data-daypart="day"] .hero-mood-glow {
+  background: radial-gradient(
+    circle clamp(180px, 28vw, 420px) at var(--celestial-x) var(--celestial-y),
+    rgb(255 250 228 / 46%),
+    rgb(255 250 232 / 10%) 46%,
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+
+[data-daypart="night"] .hero-mood-tint {
+  background: linear-gradient(
+    180deg,
+    rgb(38 52 104) 0%,
+    rgb(66 84 142) 48%,
+    rgb(44 66 110) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+[data-daypart="night"] .hero-mood-glow {
+  background: radial-gradient(
+    circle clamp(200px, 32vw, 480px) at var(--celestial-x) var(--celestial-y),
+    rgb(158 182 240 / 46%),
+    rgb(140 166 230 / 16%) 45%,
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+
+[data-daypart="night"] .hero-sky-scrim {
+  background: none;
+}
+
+[data-daypart="night"] .hero-character {
+  filter: brightness(0.92) saturate(0.88);
+}
+
+[data-daypart="night"] .hero-grass {
+  filter: brightness(0.6) saturate(0.7) hue-rotate(14deg);
+}
+
+/* Light on the character comes from the sun or moon at the upper left. */
+[data-daypart="day"] {
+  --cloud-rim: rgb(118 194 210 / 82%);
+  --beam-color: rgb(58 56 44);
+  --beam-opacity: 1;
+  --pool: rgb(255 252 226 / 26%);
+  --lit: rgb(255 246 220 / 24%);
+  --rim: rgb(255 253 240 / 90%);
+  --shade: rgb(142 152 182 / 38%);
+  --cast: rgb(38 62 16 / 58%);
+}
+
+[data-daypart="night"] {
+  --cloud-rim: rgb(150 176 236 / 42%);
+  --beam-color: rgb(146 152 160);
+  --beam-opacity: 1;
+  --pool: rgb(206 224 214 / 22%);
+  --lit: rgb(196 214 255 / 34%);
+  --rim: rgb(232 240 255 / 95%);
+  --shade: rgb(60 72 130 / 60%);
+  --cast: rgb(6 14 22 / 70%);
+}
+
+.hero-beam {
+  opacity: var(--beam-opacity, 0);
+  filter: blur(clamp(12px, 1.7vw, 28px));
+  mix-blend-mode: color-dodge;
+}
+
+.hero-character-glow {
+  background: radial-gradient(
+    ellipse 50% 17% at 50% 82%,
+    var(--pool, transparent),
+    transparent
+  );
+}
+
+.hero-character-shade,
+.hero-character-lit,
+.hero-character-shadow {
+  mask: var(--silhouette) center / contain no-repeat;
+}
+
+.hero-character-shade {
+  background: linear-gradient(
+    112deg,
+    transparent 40%,
+    var(--shade, transparent) 78%
+  );
+  mix-blend-mode: multiply;
+}
+
+.hero-character-lit {
+  background: linear-gradient(
+    118deg,
+    var(--lit, transparent) 18%,
+    transparent 56%
+  );
+  mix-blend-mode: screen;
+}
+
+/* The silhouette minus a shifted copy of itself leaves only the lit edge. */
+.hero-character-rim {
+  background: linear-gradient(
+    118deg,
+    var(--rim, transparent) 30%,
+    transparent 74%
+  );
+  mask-image: var(--silhouette), var(--silhouette);
+  mask-position:
+    0 0,
+    2px 2px;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: subtract;
+}
+
+.hero-character-shadow {
+  background: linear-gradient(to top, var(--cast, transparent), transparent 92%);
+  transform: matrix(1, 0, -0.66, -0.24, 0, 0);
+  transform-origin: 50% 97%;
+  filter: blur(3px);
+}
+
+[data-daypart="day"] .daypart-ink {
+  --color-ink-700: #23262f;
+}
+
+[data-daypart="night"] .daypart-ink {
+  --color-ink-950: #fbf6ea;
+  --color-ink-700: #d3d9ea;
+  --color-cream-50: #111318;
+  --color-charcoal-800: #e4dfd0;
+}
+
+[data-daypart="night"] .daypart-ink * {
+  text-shadow: 0 1px 14px rgb(10 16 40 / 55%);
+}
+
+[data-daypart="night"] .daypart-ink :is(sakuga-button, .bg-ink-950),
+[data-daypart="night"] .daypart-ink :is(sakuga-button, .bg-ink-950) * {
+  text-shadow: none;
 }
 
 .hero-trees {
@@ -150,8 +650,33 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-clouds,
   .hero-trees,
-  .hero-grass-blade {
+  .hero-grass-blade,
+  .hero-disc-cloud,
+  .hero-character-idle,
+  .hero-character-idle .hero-pose-rest,
+  .hero-character-idle .hero-pose-wave,
+  .hero-word,
+  .hero-title-written,
+  .hero-description {
     animation: none;
+  }
+
+  .hero-disc,
+  .hero-celestial-label {
+    transition: none;
+  }
+
+  .hero-word {
+    mask: none;
+  }
+
+  .hero-title-writing {
+    text-shadow: inherit !important;
+  }
+
+  .hero-birds,
+  .hero-star {
+    display: none !important;
   }
 }
 
@@ -233,33 +758,6 @@ sakuga-button[variant="secondary"]::part(button) {
 sakuga-button[variant="secondary"]:hover::part(button) {
   border-color: var(--color-brand-600);
   color: var(--color-brand-600);
-}
-
-.sakuga-nav-btn::part(button) {
-  min-height: 38px;
-  padding: 8px 16px;
-}
-
-.sakuga-nav-btn.sakuga-ink-btn {
-  --sk-btn-line: var(--color-ink-950);
-  --sk-fill: var(--color-ink-950);
-  --sk-tick: var(--color-ink-950);
-  --sk-acc: var(--color-ink-950);
-  --sk-pri: var(--color-ink-950);
-  --sk-pri-ink: var(--color-cream-50);
-  --sk-on-pri: var(--color-cream-50);
-}
-
-.sakuga-nav-btn.sakuga-ink-btn::part(button) {
-  background: var(--color-ink-950);
-  color: var(--color-cream-50);
-  border-color: var(--color-ink-950);
-  border-radius: 9999px;
-}
-
-.sakuga-nav-btn.sakuga-ink-btn:hover::part(button) {
-  background: var(--color-charcoal-800);
-  border-color: var(--color-charcoal-800);
 }
 
 .sakuga-on-dark {
