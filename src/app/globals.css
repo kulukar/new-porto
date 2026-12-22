@@ -760,33 +760,6 @@ sakuga-button[variant="secondary"]:hover::part(button) {
   color: var(--color-brand-600);
 }
 
-.sakuga-nav-btn::part(button) {
-  min-height: 38px;
-  padding: 8px 16px;
-}
-
-.sakuga-nav-btn.sakuga-ink-btn {
-  --sk-btn-line: var(--color-ink-950);
-  --sk-fill: var(--color-ink-950);
-  --sk-tick: var(--color-ink-950);
-  --sk-acc: var(--color-ink-950);
-  --sk-pri: var(--color-ink-950);
-  --sk-pri-ink: var(--color-cream-50);
-  --sk-on-pri: var(--color-cream-50);
-}
-
-.sakuga-nav-btn.sakuga-ink-btn::part(button) {
-  background: var(--color-ink-950);
-  color: var(--color-cream-50);
-  border-color: var(--color-ink-950);
-  border-radius: 9999px;
-}
-
-.sakuga-nav-btn.sakuga-ink-btn:hover::part(button) {
-  background: var(--color-charcoal-800);
-  border-color: var(--color-charcoal-800);
-}
-
 .sakuga-on-dark {
   --sk-card: var(--color-charcoal-900);
   --sk-ink: var(--color-surface-0);
