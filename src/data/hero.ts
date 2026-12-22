@@ -23,6 +23,10 @@ export const heroContent: HeroContent = {
     characterHoverAlt:
       "Illustrated portrait of Sareh Azis Panegar smiling and waving in a sunlit green meadow",
   },
+  greeting: {
+    id: "greeting",
+    message: "Hi, I'm Sareh.",
+  },
   thoughts: [
     {
       id: "grass",

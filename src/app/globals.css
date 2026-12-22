@@ -94,21 +94,290 @@ body {
 .hero-celestial {
   top: var(--celestial-y);
   left: var(--celestial-x);
-  width: clamp(104px, 13vw, 190px);
+  width: clamp(72px, 8.6vw, 128px);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
 }
 
-/* Short screens have no free sky between the header and the headline. */
-@media (max-height: 600px) {
-  .hero-celestial {
-    display: none;
-  }
+.hero-sun,
+.hero-moon {
+  display: block;
 }
 
 :root:not([data-daypart="night"]) .hero-moon,
 [data-daypart="night"] .hero-sun {
   display: none;
+}
+
+.hero-disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The light around the disc, so its edge melts into the sky. */
+.hero-disc::before {
+  content: "";
+  position: absolute;
+  inset: -75%;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.hero-disc-sun {
+  background: radial-gradient(
+    closest-side,
+    #fffef8 0%,
+    #fffbe6 52%,
+    rgb(255 243 196 / 92%) 72%,
+    rgb(255 232 164 / 55%) 88%,
+    transparent 100%
+  );
+}
+
+.hero-disc-sun::before {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 240 184 / 95%) 30%,
+    rgb(255 226 150 / 50%) 46%,
+    rgb(255 220 150 / 18%) 68%,
+    transparent
+  );
+}
+
+.hero-disc-moon {
+  background: radial-gradient(
+    circle at 38% 36%,
+    #fffcef 0%,
+    #f6f1df 45%,
+    #c9cfe6 100%
+  );
+  mask: radial-gradient(closest-side, #000 86%, rgb(0 0 0 / 55%) 94%, transparent);
+}
+
+.hero-moon::before {
+  content: "";
+  position: absolute;
+  inset: -75%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(226 234 255 / 62%) 34%,
+    rgb(190 208 255 / 28%) 48%,
+    rgb(160 184 250 / 10%) 72%,
+    transparent
+  );
+}
+
+.hero-disc-cloud {
+  position: absolute;
+  top: 38%;
+  left: -52%;
+  width: 190%;
+  aspect-ratio: 462 / 366;
+  background: url("/images/hero/cloud-morning.webp") center / contain no-repeat;
+  animation: hero-disc-cloud-drift 16s ease-in-out infinite alternate;
+}
+
+.hero-moon .hero-disc-cloud {
+  background-image: url("/images/hero/cloud-night.webp");
+}
+
+@keyframes hero-disc-cloud-drift {
+  from {
+    transform: translate3d(-5%, 0, 0);
+  }
+  to {
+    transform: translate3d(6%, -1%, 0);
+  }
+}
+
+.hero-celestial-label {
+  position: absolute;
+  top: 12%;
+  left: 112%;
+  font-family: var(--font-hand);
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  line-height: 1.1;
+  color: var(--color-ink-950);
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .hero-celestial:hover .hero-disc {
+    transform: scale(1.07);
+  }
+
+  .hero-celestial:hover .hero-celestial-label {
+    transform: translateX(4px);
+  }
+}
+
+/* Short screens have no free sky, so the button moves to the bottom corner. */
+@media (max-height: 600px) {
+  .hero-celestial {
+    top: auto;
+    bottom: 16px;
+    left: 20px;
+    width: 44px;
+    transform: none;
+  }
+
+  .hero-celestial-label {
+    top: 50%;
+    left: 124%;
+    translate: 0 -50%;
+  }
+
+  .hero-disc-cloud {
+    display: none;
+  }
+}
+
+/* The new mood opens as a circle from the sun or moon. */
+.daypart-reveal::view-transition-old(root),
+.daypart-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Room for the pointer drift, so the edge of the painting never shows. */
+@media (hover: hover) and (pointer: fine) {
+  .hero-ground {
+    scale: 1.025;
+  }
+}
+
+.hero-title-writing,
+.hero-title-writing * {
+  text-shadow: none !important;
+}
+
+.hero-title-written {
+  animation: hero-title-halo 500ms ease-out;
+}
+
+@keyframes hero-title-halo {
+  from {
+    text-shadow: 0 0 0 transparent;
+  }
+}
+
+.hero-word {
+  display: inline-block;
+  margin: -0.25em;
+  padding: 0.25em;
+  mask: linear-gradient(104deg, #000 44%, rgb(0 0 0 / 70%) 48%, transparent 56%)
+    100% 0 / 260% 100% no-repeat;
+  animation: hero-word-write linear both;
+}
+
+@keyframes hero-word-write {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0% 0;
+  }
+}
+
+.hero-description {
+  animation: hero-description-in 600ms cubic-bezier(0.22, 1, 0.36, 1) 1.5s both;
+}
+
+@keyframes hero-description-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.hero-birds,
+.hero-star {
+  display: none;
+}
+
+[data-daypart="morning"] .hero-birds {
+  position: absolute;
+  top: 21%;
+  left: 0;
+  display: block;
+  width: clamp(56px, 6vw, 92px);
+  opacity: 0.72;
+  animation: hero-birds-pass 32s linear 3.5s infinite both;
+}
+
+/* They cross in the first half of the loop and stay away for the rest. */
+@keyframes hero-birds-pass {
+  0% {
+    transform: translate3d(-140px, 18px, 0);
+  }
+  28% {
+    transform: translate3d(48vw, -6px, 0);
+  }
+  56%,
+  100% {
+    transform: translate3d(calc(100vw + 60px), -30px, 0);
+  }
+}
+
+.hero-bird {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: hero-bird-flap 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes hero-bird-flap {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(-0.45);
+  }
+}
+
+[data-daypart="night"] .hero-star {
+  position: absolute;
+  display: block;
+  width: clamp(90px, 13vw, 190px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fffdf2, rgb(214 226 255 / 60%) 22%, transparent);
+  opacity: 0;
+  rotate: -24deg;
+  animation: hero-star-fall 13s linear var(--star-delay) infinite;
+}
+
+.hero-star-a {
+  top: 9%;
+  left: 62%;
+  --star-delay: 4s;
+}
+
+.hero-star-b {
+  top: 24%;
+  left: 88%;
+  --star-delay: 10.5s;
+}
+
+@keyframes hero-star-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(120%, 0, 0) scaleX(0.3);
+  }
+  1.5% {
+    opacity: 1;
+  }
+  6%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-140%, 0, 0) scaleX(1);
+  }
 }
 
 [data-daypart="morning"] .hero-mood-tint {
@@ -345,8 +614,30 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-clouds,
   .hero-trees,
-  .hero-grass-blade {
+  .hero-grass-blade,
+  .hero-disc-cloud,
+  .hero-word,
+  .hero-title-written,
+  .hero-description {
     animation: none;
+  }
+
+  .hero-disc,
+  .hero-celestial-label {
+    transition: none;
+  }
+
+  .hero-word {
+    mask: none;
+  }
+
+  .hero-title-writing {
+    text-shadow: inherit !important;
+  }
+
+  .hero-birds,
+  .hero-star {
+    display: none !important;
   }
 }
 

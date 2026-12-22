@@ -2,13 +2,14 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import type { CharacterThought, HeroArtwork } from "@/domain/portfolio";
 import { GrassTuft } from "@/features/home/components/GrassTuft";
 import { cn } from "@/lib/cn";
 
 interface CharacterBubbleProps {
   artwork: HeroArtwork;
+  greeting: CharacterThought;
   thoughts: readonly CharacterThought[];
 }
 
@@ -30,16 +31,48 @@ function CharacterLight({ src }: { src: string }) {
   );
 }
 
-export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
+const GREETING_START_MS = 2300;
+const GREETING_MS = 3000;
+
+let hasGreeted = false;
+
+export function CharacterBubble({
+  artwork,
+  greeting,
+  thoughts,
+}: CharacterBubbleProps) {
+  const [isGreeting, setIsGreeting] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const isOpen = isHovered || isPinned;
-  const activeThought = thoughts[activeIndex] ?? thoughts[0];
+  const isOpenByVisitor = isHovered || isPinned;
+  const isOpen = isOpenByVisitor || isGreeting;
+  const activeThought = isOpenByVisitor
+    ? (thoughts[activeIndex] ?? thoughts[0])
+    : greeting;
+
+  useEffect(() => {
+    if (hasGreeted) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const start = window.setTimeout(() => {
+      hasGreeted = true;
+      setIsGreeting(true);
+    }, GREETING_START_MS);
+    const end = window.setTimeout(
+      () => setIsGreeting(false),
+      GREETING_START_MS + GREETING_MS,
+    );
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(end);
+    };
+  }, []);
 
   function handleClick() {
-    if (!isOpen) {
+    setIsGreeting(false);
+    if (!isOpenByVisitor) {
       setIsPinned(true);
       return;
     }
@@ -52,6 +85,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
     if (event.key === "Escape") {
+      setIsGreeting(false);
       setIsHovered(false);
       setIsPinned(false);
     }
@@ -73,7 +107,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 420, damping: 28 }}
-            className="pointer-events-none absolute right-0 bottom-full mb-3 w-max max-w-[220px] origin-bottom-right rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:max-w-[240px]"
+            className="pointer-events-none absolute right-0 bottom-full mb-1.5 w-max max-w-[220px] origin-bottom-right sm:mb-3 rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:max-w-[240px]"
           >
             <motion.p
               key={activeThought.id}
@@ -151,8 +185,16 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
           setIsPinned(false);
         }}
         onKeyDown={handleKeyDown}
-        animate={{ scale: isOpen ? 1.02 : 1 }}
-        transition={{ type: "spring", stiffness: 360, damping: 24 }}
+        animate={{
+          scale: isOpen ? 1.02 : 1,
+          y: isGreeting ? [0, -9, 0] : 0,
+        }}
+        transition={{
+          type: "spring",
+          stiffness: 360,
+          damping: 24,
+          y: { duration: 0.45, ease: "easeOut" },
+        }}
         aria-expanded={isOpen}
         aria-controls="character-speech-bubble"
         aria-label="Talk to Sareh character illustration"

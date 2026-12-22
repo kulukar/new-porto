@@ -36,6 +36,7 @@ export interface HeroContent {
   title: string;
   description: string;
   artwork: HeroArtwork;
+  greeting: CharacterThought;
   thoughts: readonly CharacterThought[];
 }
 
