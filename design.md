@@ -526,9 +526,12 @@ Use a consistent narrative:
 
 The page is a rope bridge over the painted meadow. The near bank holds the
 problem, every key decision is a plank, and the far bank holds the result. The
-character carries the planks and lays one for each decision that is read. The
-wind rocks the bridge, and it gets steadier with every plank. Every decision
-sits next to a picture from the real screens. Working material such as user
+character carries the planks on one shoulder, holds the handrail, and kneels
+to lay one for each decision that is read. They are drawn from jointed parts of
+the hero art, so they take real steps and the deck gives way under their
+weight. Hands only hold what is there: with no planks left the arm comes down,
+and on the far bank both arms hang loose. The wind rocks the bridge, and it
+gets steadier with every plank. Every decision sits next to a picture from the real screens. Working material such as user
 flows goes below the water, at the end.
 
 Only publish metrics and results that can be substantiated. If a metric

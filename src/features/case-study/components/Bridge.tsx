@@ -1,12 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import { type CSSProperties, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import type { CaseStudyDecision } from "@/domain/portfolio";
 import {
   BRIDGE_HEIGHT,
   type BridgeShape,
-  type BridgeStop,
   CHARACTER,
   getBridge,
   getDecisionId,
@@ -16,11 +14,9 @@ import {
   POST,
   RAIL,
 } from "@/features/case-study/bridge";
-import { useBridgeWalk } from "@/features/case-study/hooks/useBridgeWalk";
+import { STAGE, useBridgeWalk } from "@/features/case-study/hooks/useBridgeWalk";
 import { cn } from "@/lib/cn";
 
-/** From carrying every plank to standing on the other side with free hands. */
-const POSES = ["carry", "strain", "balance", "cheer"] as const;
 const LEAF_COLORS = ["#8fbf3f", "#e9b93a", "#6fa53a", "#b9d25a", "#d98f3a"];
 
 function Rope({ path, name }: { path: string; name: "deck" | "handrail" }) {
@@ -103,58 +99,16 @@ function Posts({ bridge }: { bridge: BridgeShape }) {
   ));
 }
 
-/** Walks the bridge with the planks that are still to be laid on their back. */
-function Walker({
-  count,
-  stop,
-  onPush,
-}: {
-  count: number;
-  stop: BridgeStop;
-  onPush: () => void;
-}) {
+/** The canvas the character is drawn on. The near arm has its own in front of
+    the handrail, because its hand holds it. */
+function Stage() {
   return (
-    <div
-      data-walker=""
-      data-pose="carry"
-      className="bridge-walker"
-      style={{ transform: `translate3d(${stop.x}px, ${stop.y}px, 0)` }}
-    >
-      <span className="bridge-shadow" />
-      <button
-        type="button"
-        data-body=""
-        onClick={onPush}
-        aria-label="Give the bridge a push"
-        className="bridge-body"
-        style={CHARACTER}
-      >
-        <span className="bridge-sway">
-          {Array.from({ length: count }, (_, index) => (
-            <span
-              key={index}
-              data-load=""
-              className="bridge-wood bridge-load"
-              style={{ "--index": index } as CSSProperties}
-            />
-          ))}
-          {POSES.map((pose) => (
-            <Image
-              key={pose}
-              src={`/images/case-study/character-${pose}.webp`}
-              alt=""
-              width={480}
-              height={720}
-              unoptimized
-              loading="eager"
-              draggable={false}
-              data-pose={pose}
-              className="bridge-pose"
-            />
-          ))}
-        </span>
-      </button>
-    </div>
+    <canvas
+      data-stage=""
+      aria-hidden="true"
+      className="bridge-stage"
+      style={{ width: STAGE.width, height: STAGE.height }}
+    />
   );
 }
 
@@ -216,12 +170,17 @@ export function Bridge({ decisions }: BridgeProps) {
         </nav>
 
         <Posts bridge={bridge} />
-        <Walker
-          count={decisions.length}
-          stop={bridge.stops[0]}
-          onPush={pushBridge}
-        />
+        <Stage />
         <RopeLayer bridge={bridge} isFront />
+        <Stage />
+        <button
+          type="button"
+          data-body=""
+          onClick={pushBridge}
+          aria-label="Give the bridge a push"
+          className="bridge-body"
+          style={CHARACTER}
+        />
       </div>
     </div>
   );

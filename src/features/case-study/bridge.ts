@@ -1,7 +1,8 @@
 /** The bridge in its own pixels, before the page scales it down. */
 export const BRIDGE_HEIGHT = 300;
 export const PLANK = { width: 140, height: 40 } as const;
-export const CHARACTER = { width: 113, height: 170 } as const;
+/** The area to tap on the character. */
+export const CHARACTER = { width: 84, height: 176 } as const;
 /** How far the handrail runs above the planks. */
 export const RAIL = 66;
 export const POST = { width: 22, height: 118 } as const;
