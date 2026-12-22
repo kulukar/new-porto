@@ -180,6 +180,7 @@ export function PlaygroundSection({ content }: PlaygroundSectionProps) {
               />
             </div>
             <canvas aria-hidden="true" data-crew className="cinema-canvas" />
+            <canvas aria-hidden="true" data-air className="cinema-canvas" />
             <button
               type="button"
               onClick={callMoth}
