@@ -80,7 +80,7 @@ export function HeroSection({ content }: HeroSectionProps) {
       id="hero"
       aria-labelledby="hero-heading"
       onClick={handleClick}
-      className="relative isolate flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-surface-0"
+      className="relative isolate flex min-h-[100svh] w-full flex-col justify-start overflow-hidden bg-surface-0"
     >
       <div
         aria-hidden="true"
@@ -156,7 +156,7 @@ export function HeroSection({ content }: HeroSectionProps) {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] h-1/4 bg-gradient-to-b from-transparent to-charcoal-950"
       />
 
-      <Container className="relative z-30 pt-20 pb-36 sm:py-24 lg:py-20">
+      <Container className="relative z-30 pt-[clamp(5.5rem,14svh,9rem)] pb-16">
         <motion.div style={{ opacity: copyOpacity }}>
           <motion.div
             data-hero-copy
@@ -167,12 +167,16 @@ export function HeroSection({ content }: HeroSectionProps) {
           >
             <h1
               id="hero-heading"
-              className="font-title text-[clamp(2.75rem,6.67vw,6rem)] font-normal leading-[1.02] tracking-[0.01em] text-ink-950"
+              className="font-hand text-[clamp(3.25rem,min(7.2vw,12svh),6.5rem)] font-normal leading-[0.98] text-ink-950"
             >
-              {content.title}
+              {content.title.map((line) => (
+                <span key={line} className="block">
+                  {line}{" "}
+                </span>
+              ))}
             </h1>
 
-            <p className="mt-4 max-w-[54ch] text-base leading-[1.55] font-normal text-ink-950/90 sm:text-lg lg:mt-5 lg:text-xl lg:leading-[1.5]">
+            <p className="mt-4 max-w-[40ch] text-[15px] leading-[1.5] font-normal text-balance text-ink-950/90 sm:text-lg lg:mt-5 lg:text-xl">
               {content.description}
             </p>
           </motion.div>

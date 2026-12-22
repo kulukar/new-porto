@@ -25,6 +25,7 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-title: var(--font-vois-rainy);
+  --font-hand: var(--font-hand-hero);
 
   --animate-dot-wave: dot-wave 1.2s ease-in-out infinite;
   --animate-marquee-up: marquee-up 28s linear infinite;
@@ -78,7 +79,7 @@ body {
       rgba(255, 255, 255, 0) 26%
     ),
     radial-gradient(
-      ellipse 72% 42% at 50% 48%,
+      ellipse 72% 40% at 50% 30%,
       rgba(255, 255, 255, 0.46) 0%,
       rgba(255, 255, 255, 0.24) 52%,
       rgba(255, 255, 255, 0) 100%
@@ -113,8 +114,7 @@ body {
 }
 
 .hero-character-grade {
-  filter: contrast(0.86) brightness(1.05) saturate(0.88) sepia(0.12)
-    drop-shadow(-2px -2px 2.5px rgb(255 246 220 / 60%));
+  filter: contrast(0.94) saturate(0.95);
 }
 
 .hero-character-grade:focus-visible {

@@ -86,7 +86,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.85 }}
             transition={{ duration: 0.18 }}
-            className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 rounded-full border border-line-200 bg-surface-0 px-2.5 py-1.5 shadow-(--shadow-soft)"
+            className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-full border border-line-200 bg-surface-0 px-2.5 py-1.5 shadow-(--shadow-soft)"
           >
             <span className="flex items-center gap-1">
               {[0, 1, 2].map((dotIndex) => (
