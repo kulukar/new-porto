@@ -17,7 +17,7 @@ export const siteConfig: SiteConfig = {
     inkLogoSrc: "/logo/logo-ink.webp",
     logoAlt: "Sareh Azis Panegar logo",
   },
-  title: "Sareh Azis Panegar — Product Designer & Frontend Developer",
+  title: "Sareh Azis Panegar — Product Designer",
   description:
     "Product designer based in Indonesia. I design in Figma and build the frontend myself, with AI helping, so less gets lost between design and code.",
   navigation: [

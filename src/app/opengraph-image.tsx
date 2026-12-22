@@ -1,21 +1,24 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/data/site";
-import { ogFonts, ogSize } from "@/lib/og";
+import { ogFonts, ogSize, jpegResponse, toJpeg } from "@/lib/og";
 
 export const alt =
   "Illustration of Sareh Azis Panegar standing in a green meadow, with the text Sareh Azis Panegar, Product Designer";
 export const size = ogSize;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 const heroImage = await readFile(
   join(process.cwd(), "src/assets/og/hero.jpg"),
   "base64",
 );
 
-export default function Image() {
-  return new ImageResponse(
+async function renderImage() {
+  "use cache";
+  cacheLife("max");
+  return toJpeg(new ImageResponse(
     (
       <div
         style={{
@@ -60,11 +63,15 @@ export default function Image() {
             {siteConfig.brand.name.toUpperCase()}
           </div>
           <div style={{ marginTop: 16, fontSize: 30, opacity: 0.9 }}>
-            Product Designer · Frontend with AI
+            Product Designer
           </div>
         </div>
       </div>
     ),
     { ...size, fonts: ogFonts },
-  );
+  ));
+}
+
+export default async function Image() {
+  return jpegResponse(await renderImage());
 }
