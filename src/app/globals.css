@@ -57,13 +57,21 @@ body {
       rgba(255, 255, 255, 0.32) 0%,
       rgba(255, 255, 255, 0.1) 14%,
       rgba(255, 255, 255, 0) 26%
-    ),
-    radial-gradient(
-      ellipse 72% 42% at 50% 48%,
-      rgba(255, 255, 255, 0.46) 0%,
-      rgba(255, 255, 255, 0.24) 52%,
-      rgba(255, 255, 255, 0) 100%
     );
+}
+
+/* A soft patch of light on the grass that calms the flowers behind the text. */
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12px -72px -64px -96px;
+  background: radial-gradient(
+    closest-side,
+    var(--copy-patch) 45%,
+    transparent
+  );
+  pointer-events: none;
 }
 
 #hero {
@@ -164,6 +172,7 @@ body {
 /* Light from the sun or moon on the cloud edges that face it. */
 .hero-cloud-rim {
   background: var(--cloud-rim, transparent);
+  --copy-patch: rgb(14 32 34 / 45%);
   mask: var(--rim-map) center / 100% 100% no-repeat;
 }
 
@@ -205,11 +214,10 @@ body {
   }
 }
 
-/* Short screens have no free sky, so the button moves to the bottom corner. */
+/* Short screens have little free sky, so the button shrinks below the logo. */
 @media (max-height: 600px) {
   .hero-celestial {
-    top: auto;
-    bottom: 16px;
+    top: 84px;
     left: 20px;
     width: 44px;
     transform: none;
@@ -465,6 +473,7 @@ body {
 /* Light on the character comes from the sun or moon at the upper left. */
 [data-daypart="day"] {
   --cloud-rim: rgb(118 194 210 / 82%);
+  --copy-patch: rgb(222 236 140 / 62%);
   --beam-color: rgb(58 56 44);
   --beam-opacity: 1;
   --pool: rgb(255 252 226 / 26%);

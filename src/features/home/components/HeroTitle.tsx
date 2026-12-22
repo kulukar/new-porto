@@ -22,7 +22,7 @@ export function HeroTitle({ title }: { title: string }) {
     <h1
       id="hero-heading"
       className={cn(
-        "max-w-[9em] text-balance font-hand text-[clamp(3.25rem,min(7.2vw,12svh),6.5rem)] font-normal leading-[0.98] text-ink-950",
+        "max-w-[5.8em] font-hand text-[min(9.7vw,3.25rem)] font-normal leading-none sm:max-w-[9.2em] sm:text-[clamp(2.5rem,min(6.4vw,10svh),3.25rem)] lg:text-[clamp(3rem,min(5.2vw,9svh),5.5rem)] text-ink-950",
         isWritten ? "hero-title-written" : "hero-title-writing",
       )}
     >

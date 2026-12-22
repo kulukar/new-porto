@@ -318,7 +318,7 @@ export function CharacterBubble({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 420, damping: 28 }}
-              className="absolute right-0 bottom-full mb-1.5 w-max max-w-[300px] origin-bottom-right rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:mb-3 lg:-right-4"
+              className="absolute -right-3.5 bottom-full mb-1.5 w-max max-w-[34vw] origin-bottom-right rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:right-0 sm:mb-3 sm:max-w-[300px] lg:-right-4"
             >
               <motion.p
                 key={activeThought.id}
@@ -341,7 +341,7 @@ export function CharacterBubble({
 
               <span
                 aria-hidden="true"
-                className="absolute right-10 -bottom-1.5 h-2.5 w-2.5 rotate-45 border-r border-b border-line-200 bg-surface-0 lg:right-20"
+                className="absolute right-14 -bottom-1.5 h-2.5 w-2.5 rotate-45 border-r border-b border-line-200 bg-surface-0 sm:right-10 lg:right-20"
               />
             </motion.div>
           )}
