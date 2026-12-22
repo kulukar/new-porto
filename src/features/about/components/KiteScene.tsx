@@ -13,7 +13,7 @@ interface KiteSceneProps {
   content: AboutContent;
 }
 
-const PAINTING_SIZES = "(max-width: 1279px) 1824px, 100vw";
+const PAINTING_SIZES = "(max-width: 1279px) 2016px, 100vw";
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--work-text)";
 
@@ -93,6 +93,22 @@ function Strings({ workplaces }: { workplaces: readonly Workplace[] }) {
   );
 }
 
+function SweatDrops() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 60 130"
+      fill="#dff4ff"
+      stroke="#6fa9c9"
+      strokeWidth="3.5"
+      className="kite-sweat"
+    >
+      <path d="M40 6Q10 32 24 50Q40 62 50 44Q56 28 40 6Z" />
+      <path d="M18 80Q-4 98 6 112Q18 121 25 107Q29 95 18 80Z" />
+    </svg>
+  );
+}
+
 /** The meadow from the home page, mirrored so the hill is on the left. It hangs
     from the character's feet, so they stand on the same grass at any size. */
 function Meadow({ meadow }: Pick<AboutContent, "meadow">) {
@@ -159,23 +175,24 @@ export function KiteScene({ content }: KiteSceneProps) {
             <button
               type="button"
               onClick={tug}
-              aria-label="Tug the kite strings"
-              className={`relative block w-full cursor-pointer rounded-2xl ${FOCUS_RING}`}
+              aria-label="Pull on the kite strings"
+              className={`kite-flyer-body relative block w-full cursor-pointer rounded-2xl ${FOCUS_RING}`}
             >
               <Image
                 src={content.characterSrc}
                 alt=""
-                width={692}
-                height={1093}
+                width={633}
+                height={1046}
                 unoptimized
                 loading="eager"
                 draggable={false}
                 className="kite-flyer-figure h-auto w-full select-none"
               />
-              <span data-hand="" aria-hidden="true" className="kite-spool" />
+              <span data-hand="" aria-hidden="true" className="kite-hand" />
+              <SweatDrops />
             </button>
             <p className="sr-only">{content.characterAlt}</p>
-            <GrassTuft className="hero-grass pointer-events-none absolute bottom-[-1.5%] left-[8%] h-[11%] w-[86%]" />
+            <GrassTuft className="hero-grass pointer-events-none absolute bottom-[-2.5%] left-[36%] h-[10%] w-[72%]" />
           </div>
         </div>
       </Container>

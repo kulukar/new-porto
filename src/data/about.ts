@@ -4,9 +4,9 @@ export const aboutContent: AboutContent = {
   heading: "I'm Sareh. I hold the string from sketch to live code.",
   intro:
     "Product designer from Indonesia. I design in Figma, then build the frontend with AI helping.",
-  characterSrc: "/images/hero/hero-character.webp",
+  characterSrc: "/images/about/kite-flyer.webp",
   characterAlt:
-    "Illustration of Sareh Azis Panegar in a blue jacket on a meadow hill, holding the strings of five kites",
+    "Illustration of Sareh Azis Panegar in a blue jacket on a meadow hill, leaning back with gritted teeth and both hands on the strings, holding on to five kites that pull toward the sky",
   workHeading: "Each kite is a place I've worked.",
   workplaces: [
     {

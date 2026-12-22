@@ -1289,7 +1289,7 @@ sakuga-tabs:not(:defined) {
   align-items: start;
   gap: 1.5rem;
   /* Room for the tail, so it ends above the next name. */
-  min-height: 13rem;
+  min-height: 12rem;
 }
 
 .kite:nth-child(even) {
@@ -1352,15 +1352,15 @@ sakuga-tabs:not(:defined) {
 
 .kite-flyer {
   position: relative;
-  width: 11rem;
-  margin-top: 1rem;
+  width: 12.5rem;
+  margin-top: 1.5rem;
 }
 
 .kite-flyer-shadow {
   position: absolute;
-  bottom: -1%;
-  left: 6%;
-  width: 118%;
+  bottom: -2%;
+  left: 32%;
+  width: 90%;
   height: 7%;
   rotate: 5deg;
   background: radial-gradient(
@@ -1375,25 +1375,59 @@ sakuga-tabs:not(:defined) {
   filter: brightness(0.86) saturate(0.86);
 }
 
-/* The spool sits in the hand that gives the thumbs up. */
-.kite-spool {
+.kite-flyer-body {
+  transform-origin: 71% 99%;
+}
+
+/* Between both fists, where the strings are tied. */
+.kite-hand {
   position: absolute;
-  top: 60.2%;
-  left: 92.4%;
-  width: 15%;
-  aspect-ratio: 26 / 17;
-  translate: -50% -50%;
-  border-radius: 3px;
-  background:
-    linear-gradient(90deg, #a8713a 20%, transparent 20% 80%, #a8713a 80%),
-    repeating-linear-gradient(90deg, #fff6da 0 2px, #e2cfa0 2px 3px) 0 50% / 100%
-      62% no-repeat;
-  box-shadow: 0 1px 3px rgb(40 30 20 / 45%);
+  top: 38.5%;
+  left: 87.8%;
+}
+
+.kite-sweat {
+  position: absolute;
+  top: 27%;
+  left: -7%;
+  width: 10%;
+  overflow: visible;
+}
+
+.kite-sweat path {
+  animation: kite-sweat 2.6s ease-out infinite;
+}
+
+.kite-sweat path + path {
+  animation-delay: -1.1s;
+}
+
+@keyframes kite-sweat {
+  0% {
+    opacity: 0;
+    transform: translate(22px, 14px) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-26px, -16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kite-sweat path {
+    animation: none;
+  }
 }
 
 /* 62.5% down the painting is grass that is flat enough to stand on. */
 .kite-meadow {
-  --art-width: 114rem;
+  --art-width: 126rem;
   position: absolute;
   bottom: var(--feet);
   left: calc((100vw - var(--art-width)) * 0.28);
@@ -1495,8 +1529,8 @@ sakuga-tabs:not(:defined) {
   .kite-flyer {
     position: absolute;
     bottom: var(--feet);
-    left: 10%;
-    width: 13.5rem;
+    left: 8%;
+    width: 14.5rem;
     margin: 0;
   }
 }

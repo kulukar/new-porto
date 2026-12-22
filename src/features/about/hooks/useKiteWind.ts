@@ -10,6 +10,14 @@ const SAIL_TIP = 0.952;
 /** How far a kite climbs along its string when it is pulled, in px. */
 const CLIMB = 16;
 const SPRING = { stiffness: 70, damping: 7 };
+/** The strings are almost straight, because the kites pull hard. */
+const SAG = 0.03;
+/** The flyer's angle in degrees: how far the wind drags them, and how far they
+    lean back once they win the string again. */
+const DRAGGED = 4;
+const LEANING_BACK = -3.6;
+/** Where the feet are, as a share of the picture. The body turns around them. */
+const FEET = { x: 0.71, y: 0.99 };
 /** The tilt each kite rests at, in degrees. */
 const TILTS = [-9, 8, 12, -12, 10];
 
@@ -67,10 +75,19 @@ function findKites(scene: HTMLElement): Kite[] {
   );
 }
 
-function drawKite(kite: Kite, hand: { x: number; y: number }, time: number) {
+/** From 0 in a lull to 1 in a gust. The second wave keeps it irregular. */
+const getGust = (time: number) =>
+  0.5 + 0.5 * Math.sin(time * 1.15 + Math.sin(time * 0.43) * 1.4);
+
+function drawKite(
+  kite: Kite,
+  hand: { x: number; y: number },
+  time: number,
+  gust: number,
+) {
   const { phase, width, height } = kite;
   const reach = Math.hypot(kite.x - hand.x, kite.y - hand.y) || 1;
-  const pull = (kite.climb * CLIMB) / reach;
+  const pull = ((kite.climb + gust - 0.5) * CLIMB) / reach;
   const swayX = Math.sin(time * 0.62 + phase) * 5 + Math.sin(time * 1.13 + phase * 2) * 2.5;
   const swayY = Math.sin(time * 0.81 + phase * 1.7) * 5;
   const dx = swayX + (kite.x - hand.x) * pull;
@@ -80,7 +97,7 @@ function drawKite(kite: Kite, hand: { x: number; y: number }, time: number) {
 
   const x = kite.x + dx;
   const y = kite.y + dy;
-  const sag = Math.max(0, reach * 0.12 * (1 - kite.climb * 0.7));
+  const sag = Math.max(0, reach * SAG * (1.4 - gust - kite.climb * 0.4));
   const string = `M${x.toFixed(1)} ${y.toFixed(1)}Q${((x + hand.x) / 2).toFixed(1)} ${((y + hand.y) / 2 + sag).toFixed(1)} ${hand.x.toFixed(1)} ${hand.y.toFixed(1)}`;
   for (const path of kite.strings) path.setAttribute("d", string);
 
@@ -117,32 +134,54 @@ function drawKite(kite: Kite, hand: { x: number; y: number }, time: number) {
 
 /**
  * Flies the kites: they sway in the wind, their strings follow the hand, and
- * they climb when pointed at. Returns a function that tugs all of them once.
+ * they climb when pointed at. The flyer is dragged by each gust and leans back
+ * against it. Returns a function that makes them heave on the strings once.
  */
 export function useKiteWind(sceneRef: RefObject<HTMLElement | null>) {
   const kitesRef = useRef<Kite[]>([]);
+  /** The extra lean, in degrees, right after a click. */
+  const heaveRef = useRef({ angle: 0, speed: 0 });
 
   useEffect(() => {
     const scene = sceneRef.current;
     const handElement = scene?.querySelector<HTMLElement>("[data-hand]");
-    if (!scene || !handElement) return;
+    const flyer = scene?.querySelector<HTMLElement>(".kite-flyer-body");
+    if (!scene || !handElement || !flyer) return;
 
     const kites = findKites(scene);
     kitesRef.current = kites;
+    /** The hand with the flyer at rest, and the feet they turn around. */
     const hand = { x: 0, y: 0 };
+    const feet = { x: 0, y: 0 };
+    const heave = heaveRef.current;
     const stillness = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let last = 0;
     let time = 0;
     let isVisible = true;
 
-    const draw = () => kites.forEach((kite) => drawKite(kite, hand, time));
+    const draw = () => {
+      const gust = getGust(time);
+      const tremble = Math.sin(time * 27) * 0.22 * gust;
+      const angle =
+        LEANING_BACK + (DRAGGED - LEANING_BACK) * gust + tremble - heave.angle;
+      flyer.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+
+      const turn = (angle * Math.PI) / 180;
+      const x = hand.x - feet.x;
+      const y = hand.y - feet.y;
+      const heldAt = {
+        x: feet.x + x * Math.cos(turn) - y * Math.sin(turn),
+        y: feet.y + x * Math.sin(turn) + y * Math.cos(turn),
+      };
+      kites.forEach((kite) => drawKite(kite, heldAt, time, gust));
+    };
 
     const measure = () => {
-      const spool = getOffset(handElement, scene);
-      // The spool is centered on its own top left corner.
-      hand.x = spool.x;
-      hand.y = spool.y;
+      Object.assign(hand, getOffset(handElement, scene));
+      const body = getOffset(flyer, scene);
+      feet.x = body.x + flyer.offsetWidth * FEET.x;
+      feet.y = body.y + flyer.offsetHeight * FEET.y;
       for (const kite of kites) {
         const { x, y } = getOffset(kite.sail, scene);
         kite.width = kite.sail.offsetWidth;
@@ -163,6 +202,8 @@ export function useKiteWind(sceneRef: RefObject<HTMLElement | null>) {
         kite.speed += force * delta;
         kite.climb += kite.speed * delta;
       }
+      heave.speed += (-heave.angle * SPRING.stiffness - heave.speed * SPRING.damping) * delta;
+      heave.angle += heave.speed * delta;
       draw();
       frame = requestAnimationFrame(tick);
     };
@@ -207,6 +248,7 @@ export function useKiteWind(sceneRef: RefObject<HTMLElement | null>) {
   }, [sceneRef]);
 
   return useCallback(() => {
+    heaveRef.current.speed = 55;
     kitesRef.current.forEach((kite, index) => {
       kite.speed = -14 - index * 1.5;
     });
