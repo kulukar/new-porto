@@ -134,7 +134,7 @@ export function HeroSection({ content }: HeroSectionProps) {
       id="hero"
       aria-labelledby="hero-heading"
       onClick={handleClick}
-      className="relative isolate flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-surface-0"
+      className="relative isolate flex min-h-[100svh] w-full flex-col justify-center overflow-clip bg-surface-0"
     >
       <div
         aria-hidden="true"
@@ -204,7 +204,7 @@ export function HeroSection({ content }: HeroSectionProps) {
       <div
         aria-hidden="true"
         style={{ containerType: "size" }}
-        className="pointer-events-none absolute inset-0 z-[4] overflow-hidden [--art-y:0.52] sm:[--art-y:0.56] lg:[--art-y:0.58]"
+        className="pointer-events-none absolute inset-0 z-[4] overflow-clip [--art-y:0.52] sm:[--art-y:0.56] lg:[--art-y:0.58]"
       >
         <motion.div
           className="absolute"
@@ -236,6 +236,7 @@ export function HeroSection({ content }: HeroSectionProps) {
         <CharacterBubble
           artwork={artwork}
           greeting={content.greeting}
+          moodReactions={content.moodReactions}
           thoughts={content.thoughts}
         />
       </motion.div>
@@ -255,7 +256,7 @@ export function HeroSection({ content }: HeroSectionProps) {
         <motion.div style={{ opacity: copyOpacity }}>
           <div
             data-hero-copy
-            className="pointer-events-auto mx-auto flex max-w-5xl flex-col items-center text-center [text-shadow:0_2px_20px_rgba(255,255,255,0.65)]"
+            className="mx-auto flex max-w-5xl *:pointer-events-auto flex-col items-center text-center [text-shadow:0_2px_20px_rgba(255,255,255,0.65)]"
           >
             <HeroTitle title={content.title} />
 

@@ -31,6 +31,7 @@ export interface HeroArtwork {
 export interface CharacterThought {
   id: string;
   message: string;
+  href?: string;
 }
 
 export interface HeroContent {
@@ -38,6 +39,7 @@ export interface HeroContent {
   description: string;
   artwork: HeroArtwork;
   greeting: CharacterThought;
+  moodReactions: Record<"day" | "night", CharacterThought>;
   thoughts: readonly CharacterThought[];
 }
 

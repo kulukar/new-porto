@@ -1,15 +1,29 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, animate, motion } from "motion/react";
 import Image from "next/image";
-import { type CSSProperties, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { CharacterThought, HeroArtwork } from "@/domain/portfolio";
 import { GrassTuft } from "@/features/home/components/GrassTuft";
+import {
+  PETAL_BURST_EVENT,
+  type PetalBurst,
+} from "@/features/home/components/HeroPetals";
 import { cn } from "@/lib/cn";
+import { DAYPART_PICK_EVENT, type Daypart } from "@/lib/daypart";
 
 interface CharacterBubbleProps {
   artwork: HeroArtwork;
   greeting: CharacterThought;
+  moodReactions: Record<Daypart, CharacterThought>;
   thoughts: readonly CharacterThought[];
 }
 
@@ -31,102 +45,158 @@ function CharacterLight({ src }: { src: string }) {
   );
 }
 
-const GREETING_START_MS = 2300;
-const GREETING_MS = 3000;
+const GREETING_DELAY_MS = 2300;
+const MOOD_REACTION_DELAY_MS = 700;
+const SPOKEN_MS = 3200;
+const HOVER_CLOSE_DELAY_MS = 220;
 
 let hasGreeted = false;
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 export function CharacterBubble({
   artwork,
   greeting,
+  moodReactions,
   thoughts,
 }: CharacterBubbleProps) {
-  const [isGreeting, setIsGreeting] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const spokenTimers = useRef<number[]>([]);
+  const hoverTimer = useRef(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isPinned, setIsPinned] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  /** A line the character says on its own: the greeting or a mood reaction. */
+  const [spoken, setSpoken] = useState<CharacterThought | null>(null);
 
   const isOpenByVisitor = isHovered || isPinned;
-  const isOpen = isOpenByVisitor || isGreeting;
-  const activeThought = isOpenByVisitor
-    ? (thoughts[activeIndex] ?? thoughts[0])
-    : greeting;
+  const isOpen = isOpenByVisitor || spoken !== null;
+  const activeThought = isOpenByVisitor ? thoughts[activeIndex] : spoken;
 
-  useEffect(() => {
-    if (hasGreeted) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const start = window.setTimeout(() => {
-      hasGreeted = true;
-      setIsGreeting(true);
-    }, GREETING_START_MS);
-    const end = window.setTimeout(
-      () => setIsGreeting(false),
-      GREETING_START_MS + GREETING_MS,
+  const hop = useCallback(() => {
+    if (!buttonRef.current || prefersReducedMotion()) return;
+    animate(
+      buttonRef.current,
+      { y: [0, -10, 0] },
+      { duration: 0.42, ease: "easeOut" },
     );
-    return () => {
-      window.clearTimeout(start);
-      window.clearTimeout(end);
-    };
   }, []);
 
-  function handleClick() {
-    setIsGreeting(false);
-    if (!isOpenByVisitor) {
-      setIsPinned(true);
-      return;
-    }
+  const clearSpokenTimers = useCallback(() => {
+    spokenTimers.current.forEach((timer) => window.clearTimeout(timer));
+    spokenTimers.current = [];
+  }, []);
 
-    if (thoughts.length > 1) {
-      setActiveIndex((prev) => (prev + 1) % thoughts.length);
-      setIsPinned(true);
+  const stopSpeaking = useCallback(() => {
+    clearSpokenTimers();
+    setSpoken(null);
+  }, [clearSpokenTimers]);
+
+  const say = useCallback(
+    (thought: CharacterThought, delay: number) => {
+      clearSpokenTimers();
+      spokenTimers.current = [
+        window.setTimeout(() => {
+          setSpoken(thought);
+          hop();
+        }, delay),
+        window.setTimeout(() => setSpoken(null), delay + SPOKEN_MS),
+      ];
+    },
+    [clearSpokenTimers, hop],
+  );
+
+  const close = useCallback(() => {
+    window.clearTimeout(hoverTimer.current);
+    stopSpeaking();
+    setIsHovered(false);
+    setIsPinned(false);
+  }, [stopSpeaking]);
+
+  useEffect(() => {
+    if (!hasGreeted) say(greeting, GREETING_DELAY_MS);
+    const greeted = window.setTimeout(() => {
+      hasGreeted = true;
+    }, GREETING_DELAY_MS);
+
+    const handleDaypartPick = (event: Event) => {
+      const daypart = (event as CustomEvent<Daypart>).detail;
+      say(moodReactions[daypart], MOOD_REACTION_DELAY_MS);
+    };
+    window.addEventListener(DAYPART_PICK_EVENT, handleDaypartPick);
+
+    return () => {
+      window.clearTimeout(greeted);
+      window.clearTimeout(hoverTimer.current);
+      clearSpokenTimers();
+      window.removeEventListener(DAYPART_PICK_EVENT, handleDaypartPick);
+    };
+  }, [clearSpokenTimers, greeting, moodReactions, say]);
+
+  useEffect(() => {
+    if (!isPinned) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) close();
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [close, isPinned]);
+
+  function handleClick() {
+    stopSpeaking();
+    if (isOpenByVisitor) {
+      setActiveIndex((index) => (index + 1) % thoughts.length);
     }
+    setIsPinned(true);
+    hop();
+
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    window.dispatchEvent(
+      new CustomEvent<PetalBurst>(PETAL_BURST_EVENT, {
+        detail: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 4 },
+      }),
+    );
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === "Escape") {
-      setIsGreeting(false);
-      setIsHovered(false);
-      setIsPinned(false);
-    }
+  /** Touch also sends these events, but there a tap opens the bubble instead. */
+  function handlePointerEnter(event: ReactPointerEvent) {
+    if (event.pointerType !== "mouse") return;
+    window.clearTimeout(hoverTimer.current);
+    setIsHovered(true);
+  }
+
+  /** The short wait lets the pointer cross the gap to the link in the bubble. */
+  function handlePointerLeave(event: ReactPointerEvent) {
+    if (event.pointerType !== "mouse") return;
+    hoverTimer.current = window.setTimeout(
+      () => setIsHovered(false),
+      HOVER_CLOSE_DELAY_MS,
+    );
   }
 
   return (
     <div
+      ref={rootRef}
       className="pointer-events-auto absolute right-[7%] bottom-[5%] z-20 sm:bottom-[8%] lg:right-[9%] lg:bottom-[9%]"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onFocus={(event) => {
+        if (event.target.matches(":focus-visible")) setIsPinned(true);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) close();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          buttonRef.current?.focus();
+          close();
+        }
+      }}
     >
-      <AnimatePresence>
-        {isOpen && activeThought && (
-          <motion.div
-            id="character-speech-bubble"
-            role="status"
-            aria-live="polite"
-            initial={{ opacity: 0, y: 10, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 420, damping: 28 }}
-            className="pointer-events-none absolute right-0 bottom-full mb-1.5 w-max max-w-[220px] origin-bottom-right sm:mb-3 rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:max-w-[240px]"
-          >
-            <motion.p
-              key={activeThought.id}
-              initial={{ opacity: 0, y: 3 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18 }}
-              className="text-[13px] leading-[1.4] font-medium text-ink-950"
-            >
-              {activeThought.message}
-            </motion.p>
-
-            <span
-              aria-hidden="true"
-              className="absolute right-10 -bottom-1.5 h-2.5 w-2.5 rotate-45 border-r border-b border-line-200 bg-surface-0 lg:right-16"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <AnimatePresence>
         {!isOpen && (
           <motion.div
@@ -177,73 +247,106 @@ export function CharacterBubble({
       />
 
       <motion.button
+        ref={buttonRef}
         type="button"
         onClick={handleClick}
-        onFocus={() => setIsHovered(true)}
-        onBlur={() => {
-          setIsHovered(false);
-          setIsPinned(false);
-        }}
-        onKeyDown={handleKeyDown}
-        animate={{
-          scale: isOpen ? 1.02 : 1,
-          y: isGreeting ? [0, -9, 0] : 0,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 360,
-          damping: 24,
-          y: { duration: 0.45, ease: "easeOut" },
-        }}
+        animate={{ scale: isOpen ? 1.02 : 1 }}
+        transition={{ type: "spring", stiffness: 360, damping: 24 }}
         aria-expanded={isOpen}
         aria-controls="character-speech-bubble"
         aria-label="Talk to Sareh character illustration"
-        className="hero-character group relative block aspect-[692/1093] w-[112px] origin-bottom cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:w-[140px] lg:w-[164px]"
+        className="hero-character group relative block aspect-[692/1093] w-[112px] origin-bottom cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 max-sm:[@media(max-height:650px)]:w-[88px] sm:w-[140px] lg:w-[164px]"
       >
         <span
           className={cn(
-            CHARACTER_LAYER_CLASS,
-            "z-0 ease-out",
-            isOpen
-              ? "opacity-0 duration-200 delay-75"
-              : "opacity-100 duration-200 delay-0",
+            "absolute inset-0 block",
+            !isOpen && "hero-character-idle",
           )}
         >
-          <Image
-            src={artwork.characterSrc}
-            alt={artwork.characterAlt}
-            fill
-            unoptimized
-            loading="eager"
-            decoding="sync"
-            fetchPriority="high"
-            className="object-contain select-none"
-          />
-          <CharacterLight src={artwork.characterSrc} />
-        </span>
+          <span
+            className={cn(
+              CHARACTER_LAYER_CLASS,
+              "hero-pose-rest z-0 ease-out",
+              isOpen
+                ? "opacity-0 duration-200 delay-75"
+                : "opacity-100 duration-200 delay-0",
+            )}
+          >
+            <Image
+              src={artwork.characterSrc}
+              alt={artwork.characterAlt}
+              fill
+              unoptimized
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
+              className="object-contain select-none"
+            />
+            <CharacterLight src={artwork.characterSrc} />
+          </span>
 
-        <span
-          aria-hidden={!isOpen}
-          className={cn(
-            CHARACTER_LAYER_CLASS,
-            "z-10 duration-280 ease-[cubic-bezier(0.22,1,0.36,1)]",
-            isOpen ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <Image
-            src={artwork.characterHoverSrc}
-            alt={artwork.characterHoverAlt}
-            fill
-            unoptimized
-            loading="eager"
-            decoding="sync"
-            className="object-contain select-none"
-          />
-          <CharacterLight src={artwork.characterHoverSrc} />
+          <span
+            aria-hidden={!isOpen}
+            className={cn(
+              CHARACTER_LAYER_CLASS,
+              "hero-pose-wave z-10 duration-280 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              isOpen ? "opacity-100" : "opacity-0",
+            )}
+          >
+            <Image
+              src={artwork.characterHoverSrc}
+              alt={artwork.characterHoverAlt}
+              fill
+              unoptimized
+              loading="eager"
+              decoding="sync"
+              className="object-contain select-none"
+            />
+            <CharacterLight src={artwork.characterHoverSrc} />
+          </span>
         </span>
       </motion.button>
 
       <GrassTuft className="hero-grass pointer-events-none absolute bottom-[-1.5%] left-[8%] h-[13%] w-[86%]" />
+
+      <div aria-live="polite">
+        <AnimatePresence>
+          {isOpen && activeThought && (
+            <motion.div
+              id="character-speech-bubble"
+              initial={{ opacity: 0, y: 10, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 6, scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 420, damping: 28 }}
+              className="absolute right-0 bottom-full mb-1.5 w-max max-w-[300px] origin-bottom-right rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:mb-3"
+            >
+              <motion.p
+                key={activeThought.id}
+                initial={{ opacity: 0, y: 3 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18 }}
+                className="text-[13px] leading-[1.4] font-medium text-ink-950"
+              >
+                {activeThought.href ? (
+                  <Link
+                    href={activeThought.href}
+                    className="relative z-10 -mx-3.5 -my-2.5 block rounded-[14px] px-3.5 py-3 text-brand-600 underline decoration-[1.5px] underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  >
+                    {activeThought.message}
+                  </Link>
+                ) : (
+                  activeThought.message
+                )}
+              </motion.p>
+
+              <span
+                aria-hidden="true"
+                className="absolute right-10 -bottom-1.5 h-2.5 w-2.5 rotate-45 border-r border-b border-line-200 bg-surface-0 lg:right-16"
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

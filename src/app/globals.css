@@ -304,6 +304,59 @@ body {
   }
 }
 
+/* Standing still, the character breathes and now and then moves the hand. */
+.hero-character-idle {
+  transform-origin: 50% 97%;
+  animation: hero-character-breathe 3.8s ease-in-out infinite;
+}
+
+.hero-character-idle .hero-pose-rest {
+  animation: hero-pose-rest 11s linear 6s infinite;
+}
+
+.hero-character-idle .hero-pose-wave {
+  animation: hero-pose-wave 11s linear 6s infinite;
+}
+
+@keyframes hero-character-breathe {
+  50% {
+    transform: scale(0.996, 1.014);
+  }
+}
+
+/* The poses overlap while they swap, so the body never turns see-through. */
+@keyframes hero-pose-rest {
+  0%,
+  1.5%,
+  5%,
+  7.5%,
+  11%,
+  100% {
+    opacity: 1;
+  }
+  2.5%,
+  4%,
+  8.5%,
+  10% {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-pose-wave {
+  0%,
+  6%,
+  12%,
+  100% {
+    opacity: 0;
+  }
+  1.5%,
+  5%,
+  7.5%,
+  11% {
+    opacity: 1;
+  }
+}
+
 .hero-birds,
 .hero-star {
   display: none;
@@ -599,6 +652,9 @@ body {
   .hero-trees,
   .hero-grass-blade,
   .hero-disc-cloud,
+  .hero-character-idle,
+  .hero-character-idle .hero-pose-rest,
+  .hero-character-idle .hero-pose-wave,
   .hero-word,
   .hero-title-written,
   .hero-description {

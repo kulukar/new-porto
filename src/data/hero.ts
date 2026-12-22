@@ -26,7 +26,11 @@ export const heroContent: HeroContent = {
   },
   greeting: {
     id: "greeting",
-    message: "Hi, I'm Sareh.",
+    message: "Hi, I'm Sareh. Click me!",
+  },
+  moodReactions: {
+    day: { id: "mood-day", message: "Good day for a walk." },
+    night: { id: "mood-night", message: "Still up? Me too." },
   },
   thoughts: [
     {
@@ -34,16 +38,21 @@ export const heroContent: HeroContent = {
       message: "Touch grass? Already on it.",
     },
     {
-      id: "flowers",
-      message: "Click the grass. Something might grow.",
-    },
-    {
       id: "craft",
       message: "Figma to code, same hands.",
     },
     {
+      id: "flowers",
+      message: "Click the grass. Something might grow.",
+    },
+    {
       id: "resume",
       message: "Resume's up top if you're curious.",
+    },
+    {
+      id: "work",
+      message: "Want to see my work?",
+      href: "/work",
     },
   ],
 };

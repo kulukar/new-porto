@@ -14,6 +14,22 @@ interface Petal {
   color: string;
 }
 
+interface BurstPetal extends Petal {
+  life: number;
+}
+
+export interface PetalBurst {
+  /** Viewport position in px. */
+  x: number;
+  y: number;
+}
+
+/** Fire on window with a PetalBurst to throw a few petals or fireflies. */
+export const PETAL_BURST_EVENT = "hero:petal-burst";
+
+const BURST_COUNT = 12;
+const BURST_LIMIT = 36;
+const BURST_LIFE_MS = 1300;
 const PETAL_COLORS = ["#ffffff", "#ffe3ec", "#fff4c7"];
 const WIND_X = 0.45;
 const FALL_Y = 0.28;
@@ -38,6 +54,7 @@ function drawFirefly(
   context: CanvasRenderingContext2D,
   petal: Petal,
   now: number,
+  opacity: number,
 ) {
   const pulse = 0.5 + 0.5 * Math.sin(now * 0.002 + petal.phase * 3);
   const radius = petal.size * 3;
@@ -45,15 +62,37 @@ function drawFirefly(
   glow.addColorStop(0, "rgb(255 229 138 / 60%)");
   glow.addColorStop(1, "rgb(255 229 138 / 0%)");
   context.fillStyle = glow;
-  context.globalAlpha = 0.25 + 0.6 * pulse;
+  context.globalAlpha = (0.25 + 0.6 * pulse) * opacity;
   context.beginPath();
   context.arc(0, 0, radius, 0, Math.PI * 2);
   context.fill();
   context.fillStyle = "#fff3c4";
-  context.globalAlpha = 0.25 + 0.7 * pulse;
+  context.globalAlpha = (0.25 + 0.7 * pulse) * opacity;
   context.beginPath();
   context.arc(0, 0, petal.size * 0.5, 0, Math.PI * 2);
   context.fill();
+}
+
+function drawPetal(
+  context: CanvasRenderingContext2D,
+  petal: Petal,
+  now: number,
+  isNight: boolean,
+  opacity: number,
+) {
+  context.save();
+  context.translate(petal.x, petal.y);
+  context.rotate(petal.rotation);
+  if (isNight) {
+    drawFirefly(context, petal, now, opacity);
+  } else {
+    context.globalAlpha = 0.85 * opacity;
+    context.fillStyle = petal.color;
+    context.beginPath();
+    context.ellipse(0, 0, petal.size, petal.size * 0.55, 0, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
 }
 
 export function HeroPetals({ className }: { className?: string }) {
@@ -68,6 +107,7 @@ export function HeroPetals({ className }: { className?: string }) {
     let width = 0;
     let height = 0;
     let petals: Petal[] = [];
+    let burst: BurstPetal[] = [];
     let frame = 0;
     let visible = true;
     let last = performance.now();
@@ -96,6 +136,26 @@ export function HeroPetals({ className }: { className?: string }) {
     const handlePointerLeave = () => {
       pointer.x = -9999;
       pointer.y = -9999;
+    };
+
+    const handleBurst = (event: Event) => {
+      const { x, y } = (event as CustomEvent<PetalBurst>).detail;
+      const rect = canvas.getBoundingClientRect();
+      const added = Array.from({ length: BURST_COUNT }, (_, index) => {
+        const angle = Math.PI * (1.1 + (0.8 * index) / (BURST_COUNT - 1));
+        const speed = 4 + Math.random() * 2.6;
+        return {
+          ...createPetal(width, height, true),
+          x: x - rect.left,
+          y: y - rect.top,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          spin: (Math.random() - 0.5) * 0.16,
+          size: 4 + Math.random() * 3.5,
+          life: BURST_LIFE_MS * (0.75 + Math.random() * 0.25),
+        };
+      });
+      burst = [...burst, ...added].slice(-BURST_LIMIT);
     };
 
     const tick = (now: number) => {
@@ -127,19 +187,19 @@ export function HeroPetals({ className }: { className?: string }) {
           Object.assign(petal, createPetal(width, height, false));
         }
 
-        context.save();
-        context.translate(petal.x, petal.y);
-        context.rotate(petal.rotation);
-        if (isNight) {
-          drawFirefly(context, petal, now);
-        } else {
-          context.globalAlpha = 0.85;
-          context.fillStyle = petal.color;
-          context.beginPath();
-          context.ellipse(0, 0, petal.size, petal.size * 0.55, 0, 0, Math.PI * 2);
-          context.fill();
-        }
-        context.restore();
+        drawPetal(context, petal, now, isNight, 1);
+      }
+
+      burst = burst.filter((petal) => petal.life > 0);
+      for (const petal of burst) {
+        petal.life -= step * 16.67;
+        petal.vx *= 0.96 ** step;
+        petal.vy += 0.05 * step;
+        petal.x += petal.vx * step;
+        petal.y += petal.vy * step;
+        petal.rotation += petal.spin * step;
+        const opacity = Math.min(1, Math.max(0, petal.life / 500));
+        drawPetal(context, petal, now, isNight, opacity);
       }
 
       frame = requestAnimationFrame(tick);
@@ -171,6 +231,7 @@ export function HeroPetals({ className }: { className?: string }) {
       passive: true,
     });
     document.addEventListener("pointerleave", handlePointerLeave);
+    window.addEventListener(PETAL_BURST_EVENT, handleBurst);
     start();
 
     return () => {
@@ -179,6 +240,7 @@ export function HeroPetals({ className }: { className?: string }) {
       visibilityObserver.disconnect();
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("pointerleave", handlePointerLeave);
+      window.removeEventListener(PETAL_BURST_EVENT, handleBurst);
     };
   }, []);
 

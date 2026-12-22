@@ -9,7 +9,7 @@ export function HeroSkyLife() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-[4] overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-[4] overflow-clip"
     >
       <div className="hero-birds">
         <svg viewBox="0 0 80 48" className="h-full w-full overflow-visible">

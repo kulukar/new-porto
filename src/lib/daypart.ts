@@ -31,6 +31,9 @@ export function syncDaypart() {
     readChoice() ?? getClockDaypart(new Date().getHours());
 }
 
+/** Fires on window when the visitor picks a mood, not when the clock does. */
+export const DAYPART_PICK_EVENT = "hero:daypart-pick";
+
 export function toggleDaypart() {
   const { dataset } = document.documentElement;
   const next: Daypart = dataset.daypart === "night" ? "day" : "night";
@@ -40,6 +43,9 @@ export function toggleDaypart() {
   } catch {
     // Storage can be blocked. The pick then lasts until the next clock check.
   }
+  window.dispatchEvent(
+    new CustomEvent<Daypart>(DAYPART_PICK_EVENT, { detail: next }),
+  );
 }
 
 export const daypartScript = `(function(){var h=new Date().getHours(),d="night",c;${JSON.stringify(
