@@ -33,7 +33,7 @@ export interface CharacterThought {
 }
 
 export interface HeroContent {
-  title: readonly string[];
+  title: string;
   description: string;
   artwork: HeroArtwork;
   thoughts: readonly CharacterThought[];

@@ -1,7 +1,7 @@
 import type { HeroContent } from "@/domain/portfolio";
 
 export const heroContent: HeroContent = {
-  title: ["I design it,", "then I build it."],
+  title: "Nothing lost between design and code.",
   description:
     "Product designer in Indonesia, working from Figma to frontend with AI.",
   artwork: {
