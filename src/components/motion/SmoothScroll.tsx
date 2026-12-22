@@ -23,7 +23,19 @@ export function SmoothScroll() {
 
       const url = new URL(target.href, window.location.href);
       if (url.origin !== window.location.origin) return;
-      if (url.pathname !== window.location.pathname || !url.hash) return;
+      if (url.pathname !== window.location.pathname) return;
+
+      if (!url.hash) {
+        // The router ignores a link to the page you are already on, so take
+        // the visitor back to the top instead.
+        if (url.search !== window.location.search) return;
+        event.preventDefault();
+        animateScrollTo(0);
+        if (window.location.hash) {
+          window.history.replaceState(null, "", url.pathname + url.search);
+        }
+        return;
+      }
 
       const sectionEl = document.getElementById(url.hash.slice(1));
       if (!sectionEl) return;
