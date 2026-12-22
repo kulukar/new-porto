@@ -7,7 +7,7 @@ interface Blade {
 }
 
 const VIEW_WIDTH = 353;
-const VIEW_HEIGHT = 496;
+const VIEW_HEIGHT = 110;
 
 const BLADES: readonly Blade[] = [
   { x: 6, height: 58, bend: -12, width: 11, color: "#6f9638" },
@@ -19,6 +19,11 @@ const BLADES: readonly Blade[] = [
   { x: 98, height: 46, bend: -10, width: 10, color: "#b6c97a" },
   { x: 114, height: 66, bend: 9, width: 11, color: "#7fa040" },
   { x: 130, height: 38, bend: 6, width: 9, color: "#a9c16a" },
+  { x: 142, height: 58, bend: 10, width: 10, color: "#7fa040" },
+  { x: 154, height: 40, bend: -7, width: 9, color: "#94b453" },
+  { x: 167, height: 66, bend: -9, width: 11, color: "#6f9638" },
+  { x: 180, height: 44, bend: 8, width: 9, color: "#a9c16a" },
+  { x: 193, height: 60, bend: 11, width: 11, color: "#7fa040" },
   { x: 206, height: 36, bend: -6, width: 9, color: "#94b453" },
   { x: 224, height: 56, bend: 11, width: 11, color: "#6f9638" },
   { x: 242, height: 42, bend: -8, width: 10, color: "#b6c97a" },

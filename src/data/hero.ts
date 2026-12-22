@@ -1,9 +1,9 @@
 import type { HeroContent } from "@/domain/portfolio";
 
 export const heroContent: HeroContent = {
-  title: "SAREH AZIS PANEGAR",
+  title: "Nothing lost between design and code.",
   description:
-    "Product designer based in Indonesia. I design in Figma and build the frontend myself, with AI helping, so less gets lost between design and code.",
+    "Product designer in Indonesia, working from Figma to frontend with AI.",
   artwork: {
     width: 1536,
     height: 2730,
@@ -18,7 +18,7 @@ export const heroContent: HeroContent = {
     treesBox: { left: 48.7, top: 43.15, width: 51.3, height: 17.11 },
     characterSrc: "/images/hero/hero-character.webp",
     characterAlt:
-      "Illustrated portrait of Sareh Azis Panegar sitting in a sunlit green meadow",
+      "Illustrated portrait of Sareh Azis Panegar standing and making a peace sign in a sunlit green meadow",
     characterHoverSrc: "/images/hero/hero-character-wave.webp",
     characterHoverAlt:
       "Illustrated portrait of Sareh Azis Panegar smiling and waving in a sunlit green meadow",

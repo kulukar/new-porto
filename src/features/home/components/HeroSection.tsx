@@ -167,12 +167,12 @@ export function HeroSection({ content }: HeroSectionProps) {
           >
             <h1
               id="hero-heading"
-              className="font-title text-[clamp(2.75rem,6.67vw,6rem)] font-normal leading-[1.02] tracking-[0.01em] text-ink-950"
+              className="max-w-[9em] text-balance font-hand text-[clamp(3.25rem,min(7.2vw,12svh),6.5rem)] font-normal leading-[0.98] text-ink-950"
             >
               {content.title}
             </h1>
 
-            <p className="mt-4 max-w-[54ch] text-base leading-[1.55] font-normal text-ink-950/90 sm:text-lg lg:mt-5 lg:text-xl lg:leading-[1.5]">
+            <p className="mt-4 max-w-[40ch] text-[15px] leading-[1.5] font-normal text-balance text-ink-950/90 sm:text-lg lg:mt-5 lg:text-xl">
               {content.description}
             </p>
           </motion.div>

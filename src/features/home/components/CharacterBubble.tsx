@@ -44,7 +44,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
 
   return (
     <div
-      className="pointer-events-auto absolute right-4 bottom-4 z-20 sm:right-8 sm:bottom-8 lg:right-14 lg:bottom-10"
+      className="pointer-events-auto absolute right-[7%] bottom-[5%] z-20 sm:bottom-[8%] lg:right-[9%] lg:bottom-[9%]"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -58,7 +58,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 420, damping: 28 }}
-            className="pointer-events-none absolute right-2 bottom-full mb-3 w-max max-w-[220px] origin-bottom-right rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:right-4 sm:max-w-[240px]"
+            className="pointer-events-none absolute right-0 bottom-full mb-3 w-max max-w-[220px] origin-bottom-right rounded-[14px] border border-line-200 bg-surface-0 px-3.5 py-2.5 shadow-(--shadow-soft) sm:max-w-[240px]"
           >
             <motion.p
               key={activeThought.id}
@@ -72,7 +72,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
 
             <span
               aria-hidden="true"
-              className="absolute right-8 -bottom-1.5 h-2.5 w-2.5 rotate-45 border-r border-b border-line-200 bg-surface-0 sm:right-10"
+              className="absolute right-10 -bottom-1.5 h-2.5 w-2.5 rotate-45 border-r border-b border-line-200 bg-surface-0 lg:right-16"
             />
           </motion.div>
         )}
@@ -86,7 +86,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.85 }}
             transition={{ duration: 0.18 }}
-            className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 rounded-full border border-line-200 bg-surface-0 px-2.5 py-1.5 shadow-(--shadow-soft)"
+            className="pointer-events-none absolute bottom-full left-[56%] mb-2 -translate-x-1/2 rounded-full border border-line-200 bg-surface-0 px-2.5 py-1.5 shadow-(--shadow-soft)"
           >
             <span className="flex items-center gap-1">
               {[0, 1, 2].map((dotIndex) => (
@@ -109,10 +109,10 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-[2%] top-[90.5%] h-[10%]"
+        className="pointer-events-none absolute top-[91.5%] left-[14%] h-[9%] w-[115%] rotate-[-7deg]"
         style={{
           background:
-            "radial-gradient(closest-side, rgb(30 52 16 / 50%), transparent)",
+            "radial-gradient(closest-side at 34% 50%, rgb(38 66 20 / 62%), rgb(50 82 24 / 34%) 55%, transparent)",
         }}
       />
 
@@ -125,12 +125,12 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
           setIsPinned(false);
         }}
         onKeyDown={handleKeyDown}
-        animate={{ y: isOpen ? -4 : 0, scale: isOpen ? 1.02 : 1 }}
+        animate={{ scale: isOpen ? 1.02 : 1 }}
         transition={{ type: "spring", stiffness: 360, damping: 24 }}
         aria-expanded={isOpen}
         aria-controls="character-speech-bubble"
         aria-label="Talk to Sareh character illustration"
-        className="hero-character-grade group relative block aspect-[353/496] w-[135px] origin-bottom cursor-pointer overflow-hidden rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:w-[175px] lg:w-[220px]"
+        className="group relative block aspect-[692/1093] w-[112px] origin-bottom cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:w-[140px] lg:w-[164px]"
       >
         <Image
           src={artwork.characterSrc}
@@ -165,7 +165,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
         />
       </motion.button>
 
-      <GrassTuft className="pointer-events-none absolute inset-0 h-full w-full" />
+      <GrassTuft className="pointer-events-none absolute bottom-[-1.5%] left-[8%] h-[13%] w-[86%]" />
     </div>
   );
 }

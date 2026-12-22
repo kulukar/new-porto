@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Caveat_Brush, Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { SakugaScripts } from "@/components/sakuga/SakugaScripts";
@@ -15,6 +15,12 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const handHero = Caveat_Brush({
+  variable: "--font-hand-hero",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const voisRainy = localFont({
@@ -44,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${voisRainy.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${voisRainy.variable} ${handHero.variable} h-full antialiased`}
     >
       <body
         suppressHydrationWarning
