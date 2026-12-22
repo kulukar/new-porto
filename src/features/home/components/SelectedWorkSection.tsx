@@ -1,327 +1,309 @@
 "use client";
 
 import {
-  AnimatePresence,
+  type MotionValue,
   motion,
-  useMotionValue,
-  useSpring,
+  useScroll,
+  useTransform,
 } from "motion/react";
-import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { type RefObject, useRef } from "react";
+import { Container } from "@/components/ui/Container";
 import { VariantImage } from "@/components/ui/VariantImage";
-import type { ProjectSlot, SelectedWorkContent } from "@/domain/portfolio";
+import type {
+  FeaturedProject,
+  ProjectSlot,
+  SelectedWorkContent,
+} from "@/domain/portfolio";
 import { cn } from "@/lib/cn";
 
 interface SelectedWorkSectionProps {
   content: SelectedWorkContent;
 }
 
-function rotateProjects(
-  projects: readonly ProjectSlot[],
-  offset: number,
-): ProjectSlot[] {
-  if (!projects.length) return [];
-  return projects.map((_, i) => projects[(i + offset) % projects.length]!);
+/** Where the view sits on the painting, as a share of its height. */
+const PAN_START = 0.05;
+const PAN_END = 0.5;
+/** The next sky fades in while one project hands over to the next. */
+const SKY_FADE = [0.32, 0.64];
+/** Phones never need more than the 1080px painting. */
+const SKY_SIZES = "(max-width: 767px) 90vw, max(100vw, 96vh)";
+
+const FIREFLIES = [
+  [8, 62],
+  [16, 78],
+  [23, 48],
+  [31, 88],
+  [38, 66],
+  [47, 82],
+  [55, 54],
+  [62, 91],
+  [69, 70],
+  [77, 45],
+  [84, 84],
+  [92, 60],
+] as const;
+
+function useSkyFade(target: RefObject<HTMLElement | null>) {
+  const { scrollYProgress } = useScroll({
+    target,
+    offset: ["start end", "start start"],
+  });
+  return useTransform(scrollYProgress, SKY_FADE, [0, 1]);
+}
+
+interface SkyProps {
+  skies: SelectedWorkContent["skies"];
+  progress: MotionValue<number>;
+  dusk: MotionValue<number>;
+  night: MotionValue<number>;
+}
+
+function Sky({ skies, progress, dusk, night }: SkyProps) {
+  const transform = useTransform(progress, (value) => {
+    const share = (PAN_START + (PAN_END - PAN_START) * value) * 100;
+    return `translateY(max(-${share}%, 100svh - 100%))`;
+  });
+  const layers = [
+    { id: "day", opacity: 1 },
+    { id: "dusk", opacity: dusk },
+    { id: "night", opacity: night },
+  ] as const;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10"
+    >
+      <div className="sticky top-0 h-svh overflow-hidden">
+        <motion.div style={{ transform }} className="work-painting">
+          {layers.map(({ id, opacity }) => (
+            <motion.div
+              key={id}
+              style={{ opacity }}
+              className={cn("absolute inset-0", `work-sky-${id}`)}
+            >
+              <VariantImage
+                set={skies[id]}
+                alt=""
+                fill
+                sizes={SKY_SIZES}
+                className="object-cover"
+              />
+            </motion.div>
+          ))}
+        </motion.div>
+        <motion.div
+          style={{ opacity: night }}
+          className="work-sky-night absolute inset-0"
+        >
+          {FIREFLIES.map(([left, top], index) => (
+            <span
+              key={left}
+              className="work-firefly"
+              style={{
+                left: `${left}%`,
+                top: `${top}%`,
+                animationDelay: `${index * -0.9}s`,
+              }}
+            />
+          ))}
+        </motion.div>
+      </div>
+      <div className="work-sky-top absolute inset-x-0 top-0 h-[45svh]" />
+    </div>
+  );
+}
+
+interface SceneProps {
+  featured: FeaturedProject;
+  project: ProjectSlot;
+  index: number;
+  sceneRef?: RefObject<HTMLLIElement | null>;
+}
+
+function Scene({ featured, project, index, sceneRef }: SceneProps) {
+  const ownRef = useRef<HTMLLIElement>(null);
+  const ref = sceneRef ?? ownRef;
+  const { shot } = featured;
+  const isFirst = index === 0;
+  const flipped = index % 2 === 1;
+
+  const enter = useScroll({ target: ref, offset: ["start end", "start start"] });
+  const leave = useScroll({ target: ref, offset: ["end end", "end start"] });
+  const opacity = useTransform(() => {
+    const shown = isFirst ? 1 : (enter.scrollYProgress.get() - 0.5) / 0.22;
+    const hidden = (leave.scrollYProgress.get() - 0.26) / 0.22;
+    return Math.min(1, Math.max(0, Math.min(shown, 1 - hidden)));
+  });
+  const drift = useTransform(
+    () =>
+      (isFirst ? 0 : (1 - enter.scrollYProgress.get()) * 90) -
+      leave.scrollYProgress.get() * 60,
+  );
+
+  return (
+    <li
+      ref={ref}
+      className={cn(
+        "work-scene relative min-h-[115svh] md:min-h-[130svh]",
+        !isFirst && "work-scene-dark",
+      )}
+    >
+      <motion.div
+        style={{ opacity }}
+        className="top-0 flex min-h-svh items-center focus-within:opacity-100! [@media(min-height:600px)]:sticky"
+      >
+        <Container
+          className={cn(
+            "grid items-center gap-6 pb-24 md:grid-cols-12 md:gap-10 lg:gap-14",
+            isFirst ? "pt-22 md:pt-36" : "pt-10 md:pt-16",
+          )}
+        >
+          <motion.div
+            style={{ y: drift }}
+            className={cn(
+              "work-drift relative z-10 md:col-span-7 lg:col-span-8",
+              flipped && "md:order-2",
+            )}
+          >
+            <VariantImage
+              set={shot.image}
+              alt={shot.alt}
+              width={shot.width}
+              height={shot.height}
+              sizes="(max-width: 767px) 92vw, 800px"
+              style={{
+                maxWidth: `calc(var(--shot-height) * ${shot.width / shot.height})`,
+              }}
+              className={cn(
+                "work-shot mx-auto h-auto w-full [--shot-height:36svh] md:[--shot-height:64svh]",
+                shot.kind === "window"
+                  ? "work-shot-window rounded-lg md:rounded-xl"
+                  : "work-shot-phones",
+              )}
+            />
+          </motion.div>
+
+          <div
+            className={cn(
+              "work-copy relative z-0 md:col-span-5 lg:col-span-4",
+              flipped && "md:order-1",
+            )}
+          >
+            <h3 className="font-hand text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[0.95] text-(--work-text)">
+              <Link
+                href={`/work/${project.slug}`}
+                prefetch
+                className="work-link focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-(--work-text)"
+              >
+                {project.title}
+              </Link>
+            </h3>
+            <p className="mt-3 max-w-[40ch] text-lg leading-[1.5] text-pretty text-(--work-text) md:mt-5 lg:text-xl">
+              {featured.summary}
+            </p>
+            <p className="mt-4 flex flex-wrap gap-x-5 text-sm leading-normal font-medium text-(--work-muted) md:mt-6">
+              <span>{project.caseStudy?.role}</span>
+              <span>{project.period}</span>
+            </p>
+            <Link
+              href={`/work/${project.slug}`}
+              tabIndex={-1}
+              aria-hidden="true"
+              className="work-link group mt-2 inline-flex min-h-11 items-center gap-2 text-base font-medium text-(--work-text) md:mt-4"
+            >
+              <span className="underline decoration-[1.5px] underline-offset-[6px]">
+                View case study
+              </span>
+              <span className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none">
+                →
+              </span>
+            </Link>
+          </div>
+        </Container>
+      </motion.div>
+    </li>
+  );
 }
 
 export function SelectedWorkSection({ content }: SelectedWorkSectionProps) {
-  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
-  const [hasPointerPos, setHasPointerPos] = useState(false);
-  const projects = content.projects;
+  const sectionRef = useRef<HTMLElement>(null);
+  const duskSceneRef = useRef<HTMLLIElement>(null);
+  const nightSceneRef = useRef<HTMLLIElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+  const dusk = useSkyFade(duskSceneRef);
+  const night = useSkyFade(nightSceneRef);
+  const sceneRefs = [undefined, duskSceneRef, nightSceneRef];
 
-  const cursorX = useMotionValue(0);
-  const cursorY = useMotionValue(0);
-  const smoothX = useSpring(cursorX, { stiffness: 360, damping: 32 });
-  const smoothY = useSpring(cursorY, { stiffness: 360, damping: 32 });
-
-  const columns = useMemo(
-    () => [
-      {
-        id: "col-1",
-        items: rotateProjects(projects, 0),
-        animClass: "animate-marquee-up",
-        hideOnMobile: false,
-      },
-      {
-        id: "col-2",
-        items: rotateProjects(projects, 1),
-        animClass: "animate-marquee-down",
-        hideOnMobile: false,
-      },
-      {
-        id: "col-3",
-        items: rotateProjects(projects, 2),
-        animClass: "animate-marquee-up-slow",
-        hideOnMobile: true,
-      },
-    ],
-    [projects],
-  );
-
-  const hoveredProject =
-    hoveredSlug !== null
-      ? (projects.find((item) => item.slug === hoveredSlug) ?? null)
-      : null;
-
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === "touch") return;
-    const cardWidth = 340;
-    const cardHeight = 140;
-    const nextX = Math.min(
-      event.clientX + 22,
-      window.innerWidth - cardWidth - 16,
-    );
-    const nextY = Math.max(
-      24,
-      Math.min(event.clientY - 56, window.innerHeight - cardHeight - 96),
-    );
-    cursorX.set(nextX);
-    cursorY.set(nextY);
-    if (!hasPointerPos) {
-      setHasPointerPos(true);
-    }
-  }
+  const scenes = content.featured.flatMap((featured) => {
+    const project = content.projects.find(({ slug }) => slug === featured.slug);
+    return project ? [{ featured, project }] : [];
+  });
 
   return (
     <section
+      ref={sectionRef}
       id="work"
-      aria-label="Selected work gallery"
-      className="relative isolate overflow-hidden bg-charcoal-950 py-14 sm:py-18 lg:py-22"
+      aria-labelledby="work-heading"
+      className="relative isolate overflow-clip bg-(--work-top)"
     >
-      {content.backgroundSrc && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10"
-        >
-          <Image
-            src={content.backgroundSrc}
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover object-[50%_24%] opacity-65 brightness-[0.88] saturate-[0.9] sm:object-[50%_22%] lg:object-[50%_20%]"
-          />
+      <Sky
+        skies={content.skies}
+        progress={scrollYProgress}
+        dusk={dusk}
+        night={night}
+      />
 
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_80%_at_50%_45%,rgba(17,19,24,0.2)_0%,rgba(17,19,24,0.62)_72%,rgba(17,19,24,0.92)_100%)]" />
-
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-charcoal-950 via-charcoal-950/65 to-transparent sm:h-32" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-charcoal-950 via-charcoal-950/80 to-transparent sm:h-36" />
-        </div>
-      )}
-
-      <div className="relative mx-auto w-full max-w-[1680px] px-3 sm:px-6 lg:px-10">
-        <div
-          onPointerMove={handlePointerMove}
-          onMouseLeave={() => {
-            setHoveredSlug(null);
-            setHasPointerPos(false);
-          }}
-          className="group/wall relative h-[540px] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,black_12%,black_88%,transparent_100%)] sm:h-[640px] lg:h-[700px]"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-12 bg-gradient-to-r from-charcoal-950/85 to-transparent lg:block xl:w-20"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-12 bg-gradient-to-l from-charcoal-950/85 to-transparent lg:block xl:w-20"
-          />
-
-          <div className="grid h-full grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:gap-8">
-            {columns.map((column) => (
-              <div
-                key={column.id}
-                className={cn(
-                  "h-full overflow-hidden",
-                  column.hideOnMobile && "hidden md:block",
-                )}
-              >
-                <div
-                  className={cn(
-                    "flex flex-col group-hover/wall:[animation-play-state:paused] group-focus-within/wall:[animation-play-state:paused]",
-                    column.animClass,
-                  )}
-                >
-                  {[0, 1].map((loopCopy) => (
-                    <ul
-                      key={loopCopy}
-                      aria-hidden={loopCopy === 1 ? "true" : undefined}
-                      className="flex flex-col gap-4 pb-4 sm:gap-6 sm:pb-6 lg:gap-8 lg:pb-8"
-                    >
-                      {column.items.map((project, index) => {
-                        const isHovered = hoveredSlug === project.slug;
-                        const isDimmed = hoveredSlug !== null && !isHovered;
-
-                        return (
-                          <li
-                            key={`${column.id}-${loopCopy}-${project.slug}-${index}`}
-                            className={cn(
-                              "transition-opacity duration-200 motion-reduce:transition-none",
-                              isDimmed ? "opacity-40" : "opacity-100",
-                            )}
-                          >
-                            <Link
-                              href={`/work/${project.slug}`}
-                              prefetch
-                              tabIndex={loopCopy === 1 ? -1 : undefined}
-                              aria-label={`${project.title} — View case study`}
-                              onMouseEnter={() => setHoveredSlug(project.slug)}
-                              onFocus={() => {
-                                setHasPointerPos(false);
-                                setHoveredSlug(project.slug);
-                              }}
-                              onBlur={() => setHoveredSlug(null)}
-                              className={cn(
-                                "group relative block aspect-[16/10] w-full overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
-                              )}
-                            >
-                              {project.cover && (
-                                <VariantImage
-                                  set={project.cover}
-                                  alt={loopCopy === 1 ? "" : project.imageAlt}
-                                  fill
-                                  sizes="(max-width: 768px) 48vw, 33vw"
-                                  className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                                />
-                              )}
-
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-2.5 pt-8 md:hidden"
-                              >
-                                <p className="truncate text-xs font-semibold text-surface-0">
-                                  {project.title}
-                                </p>
-                                <p className="mt-0.5 truncate text-[10px] font-medium text-brand-100">
-                                  View case study →
-                                </p>
-                              </div>
-                            </Link>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <Link
-          href="/work"
-          onMouseEnter={() => {
-            setHoveredSlug(null);
-            setHasPointerPos(false);
-          }}
-          className="group absolute right-5 bottom-3 z-20 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 bg-charcoal-950/75 px-4 py-2 text-xs font-medium text-surface-0 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all duration-150 hover:-translate-y-px hover:border-surface-0 hover:bg-surface-0 hover:text-ink-950 active:translate-y-px active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:right-8 sm:bottom-4 lg:right-14 lg:bottom-5"
-        >
-          <span>All work</span>
-          <span
-            aria-hidden="true"
-            className="text-[11px] opacity-60 tabular-nums"
+      <div className="work-scene absolute inset-x-0 top-0 z-10">
+        <Container className="flex flex-wrap items-end justify-between gap-x-8 pt-8 md:pt-14">
+          <h2
+            id="work-heading"
+            className="font-hand text-[clamp(2.25rem,4vw,3.25rem)] leading-none text-(--work-text)"
           >
-            {projects.length}
-          </span>
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-            className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            {content.heading}
+          </h2>
+          <Link
+            href="/work"
+            className="group inline-flex min-h-11 items-center gap-2 text-base font-medium text-(--work-text) underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--work-text)"
           >
-            <path
-              d="M4.5 11.5L11.5 4.5M11.5 4.5H6M11.5 4.5V10"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </Link>
+            All {content.projects.length} projects
+            <span
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+            >
+              →
+            </span>
+          </Link>
+        </Container>
       </div>
 
-      <AnimatePresence>
-        {hoveredProject && hasPointerPos && (
-          <motion.div
-            key="cursor-preview"
-            aria-hidden="true"
-            style={{ left: smoothX, top: smoothY }}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
-            className="pointer-events-none fixed z-40 hidden w-[340px] items-center gap-3.5 rounded-2xl border border-white/15 bg-charcoal-950/90 p-2.5 text-surface-0 shadow-[0_18px_48px_rgba(0,0,0,0.55)] backdrop-blur-xl md:flex"
-          >
-            <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[8px] border border-white/10 bg-charcoal-900">
-              {hoveredProject.cover && (
-                <VariantImage
-                  set={hoveredProject.cover}
-                  alt=""
-                  fill
-                  sizes="96px"
-                  className="object-cover object-center"
-                />
-              )}
-            </div>
+      <ol>
+        {scenes.map(({ featured, project }, index) => (
+          <Scene
+            key={project.slug}
+            featured={featured}
+            project={project}
+            index={index}
+            sceneRef={sceneRefs[index]}
+          />
+        ))}
+      </ol>
 
-            <div className="min-w-0 flex-1 pr-1">
-              <span className="block truncate text-[10px] font-medium tracking-[0.05em] uppercase text-surface-0/55">
-                {hoveredProject.discipline}
-              </span>
-              <p className="mt-0.5 truncate text-sm font-semibold text-surface-0">
-                {hoveredProject.title}
-              </p>
-              <p className="mt-1 line-clamp-2 text-[11px] leading-[1.4] text-surface-0/75">
-                {hoveredProject.shortDescription}
-              </p>
-              <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-brand-100">
-                <span>View case study</span>
-                <span>→</span>
-              </p>
-            </div>
-          </motion.div>
-        )}
-
-        {hoveredProject && !hasPointerPos && (
-          <motion.div
-            key="focus-preview"
-            aria-hidden="true"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
-            className="pointer-events-none fixed inset-x-0 top-6 z-40 hidden justify-center px-4 md:flex"
-          >
-            <div className="flex w-full max-w-md items-center gap-3.5 rounded-2xl border border-white/15 bg-charcoal-950/90 p-2.5 text-surface-0 shadow-[0_18px_48px_rgba(0,0,0,0.55)] backdrop-blur-xl">
-              <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[8px] border border-white/10 bg-charcoal-900">
-                {hoveredProject.cover && (
-                  <VariantImage
-                    set={hoveredProject.cover}
-                    alt=""
-                    fill
-                    sizes="96px"
-                    className="object-cover object-center"
-                  />
-                )}
-              </div>
-              <div className="min-w-0 flex-1 pr-1">
-                <span className="block truncate text-[10px] font-medium tracking-[0.05em] uppercase text-surface-0/55">
-                  {hoveredProject.discipline}
-                </span>
-                <p className="mt-0.5 truncate text-sm font-semibold text-surface-0">
-                  {hoveredProject.title}
-                </p>
-                <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-brand-100">
-                  <span>Press Enter for case study</span>
-                  <span>→</span>
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 140"
+        preserveAspectRatio="none"
+        className="absolute inset-x-0 -bottom-px h-16 w-full text-charcoal-950 sm:h-24 lg:h-32"
+      >
+        <path
+          fill="currentColor"
+          d="M0 96C150 62 300 58 470 82S800 128 980 92 1290 20 1440 34V140H0Z"
+        />
+      </svg>
     </section>
   );
 }

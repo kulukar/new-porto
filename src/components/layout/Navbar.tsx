@@ -391,7 +391,7 @@ export function Navbar({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 14, scale: 0.97 }}
               transition={{ type: "spring", stiffness: 380, damping: 28 }}
-              className="pointer-events-auto max-w-full rounded-full border border-white/15 bg-charcoal-950/75 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+              className="pointer-events-auto max-w-full rounded-full border border-white/15 bg-charcoal-950/92 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.55)] backdrop-blur-xl"
             >
               <nav
                 aria-label="Floating bottom navigation"

@@ -28,9 +28,6 @@
   --font-hand: var(--font-hand-hero);
 
   --animate-dot-wave: dot-wave 1.2s ease-in-out infinite;
-  --animate-marquee-up: marquee-up 28s linear infinite;
-  --animate-marquee-up-slow: marquee-up 34s linear infinite;
-  --animate-marquee-down: marquee-down 32s linear infinite;
 
   @keyframes dot-wave {
     0%,
@@ -45,23 +42,6 @@
     }
   }
 
-  @keyframes marquee-up {
-    0% {
-      transform: translate3d(0, 0, 0);
-    }
-    100% {
-      transform: translate3d(0, -50%, 0);
-    }
-  }
-
-  @keyframes marquee-down {
-    0% {
-      transform: translate3d(0, -50%, 0);
-    }
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-  }
 }
 
 body {
@@ -689,6 +669,126 @@ body {
   );
 }
 
+/* By day the meadow fades into the light sky of Selected Work, not into dark. */
+:root:not([data-daypart="night"]) .hero-night {
+  display: none;
+}
+
+.hero-edge {
+  background: linear-gradient(to bottom, transparent, var(--work-top));
+}
+
+/* Selected Work is a walk through the hero's meadow. By day it starts light and
+   ends at night. For visitors already in the night mood it stays night. */
+:root {
+  --work-top: #f3f6ee;
+  --work-text: var(--color-ink-950);
+  --work-muted: #2f3440;
+  --work-halo: rgb(246 249 242 / 78%);
+}
+
+:root[data-daypart="night"] {
+  --work-top: var(--color-charcoal-950);
+}
+
+:root[data-daypart="night"] .work-scene,
+.work-scene-dark {
+  --work-text: var(--color-cream-50);
+  --work-muted: #f1efec;
+  --work-halo: rgb(26 16 38 / 74%);
+}
+
+[data-daypart="night"] :is(.work-sky-day, .work-sky-dusk) {
+  display: none;
+}
+
+[data-daypart="night"] .work-sky-night {
+  opacity: 1 !important;
+}
+
+.work-sky-top {
+  background: linear-gradient(to bottom, var(--work-top), transparent);
+}
+
+/* The painting is taller than the screen. Scrolling pans down over it. */
+.work-painting {
+  --art-width: max(100vw, 96svh);
+  position: absolute;
+  top: 0;
+  left: calc((100vw - var(--art-width)) / 2);
+  width: var(--art-width);
+  aspect-ratio: 1536 / 2730;
+  will-change: transform;
+}
+
+/* A soft patch of light or shade that keeps the words readable on the art. */
+.work-copy::before {
+  content: "";
+  position: absolute;
+  inset: -42% -30%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    var(--work-halo) 45%,
+    transparent
+  );
+}
+
+.work-shot {
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-shot-window {
+  box-shadow:
+    0 2px 6px rgb(12 20 44 / 22%),
+    0 28px 60px -10px rgb(12 20 44 / 50%);
+}
+
+.work-shot-phones {
+  filter: drop-shadow(0 18px 20px rgb(20 20 50 / 40%));
+}
+
+.work-firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff3b0;
+  box-shadow: 0 0 12px 4px rgb(255 224 120 / 55%);
+  animation: work-firefly 5s ease-in-out infinite;
+}
+
+@keyframes work-firefly {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translate(0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(12px, -18px);
+  }
+}
+
+@media (hover: hover) {
+  .work-scene:has(.work-link:hover) .work-shot {
+    transform: translateY(-10px) scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-painting,
+  .work-scene .work-drift,
+  .work-scene .work-shot {
+    transform: none !important;
+    transition: none;
+  }
+
+  .work-firefly {
+    animation: none;
+  }
+}
+
 .figma-dot-grid {
   background-color: var(--color-charcoal-950);
   background-image: radial-gradient(rgb(255 255 255 / 11%) 1px, transparent 1px);
@@ -709,12 +809,6 @@ body {
   .animate-dot-wave {
     animation: none;
     opacity: 0.85;
-  }
-
-  .animate-marquee-up,
-  .animate-marquee-up-slow,
-  .animate-marquee-down {
-    animation: none;
   }
 }
 

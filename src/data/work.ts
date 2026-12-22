@@ -8,8 +8,51 @@ import { projectCover } from "@/data/covers";
 import type { SelectedWorkContent } from "@/domain/portfolio";
 
 export const selectedWorkContent: SelectedWorkContent = {
-  heading: "SELECTED WORK",
+  heading: "Selected work",
   backgroundSrc: "/images/work/selected-work-bg.webp",
+  skies: {
+    day: { path: "/images/work/meadow-day", widths: [640, 1080, 1536] },
+    dusk: { path: "/images/work/meadow-dusk", widths: [640, 1080, 1536] },
+    night: { path: "/images/work/meadow-night", widths: [640, 1080, 1536] },
+  },
+  featured: [
+    {
+      slug: "ground-detector",
+      summary:
+        "Raw sensor logs became three clear statuses, so KAI's depots can see which locomotive has a ground fault.",
+      shot: {
+        image: { path: "/projects/ground-detector/shot", widths: [640, 1094] },
+        width: 1094,
+        height: 816,
+        alt: "Ground Detector dashboard with ground event totals, trends, and the locomotives with the most events",
+        kind: "window",
+      },
+    },
+    {
+      slug: "kaigo-fukushishi",
+      summary:
+        "A study app for Japan's care worker exam, with reading support for people who aren't native speakers.",
+      shot: {
+        image: { path: "/projects/kaigo-fukushishi/shot", widths: [640, 1080, 1404] },
+        width: 1404,
+        height: 1070,
+        alt: "Kaigo Fukushishi app with the lesson list, home screen, and a quiz question marked right away",
+        kind: "phones",
+      },
+    },
+    {
+      slug: "smart-classroom",
+      summary:
+        "One dashboard to run a real diesel generator in class, then replay the session to study it later.",
+      shot: {
+        image: { path: "/projects/smart-classroom/shot", widths: [640, 1080, 1738] },
+        width: 1738,
+        height: 1013,
+        alt: "Smart Classroom dashboard with engine controls, gauges, and power readings",
+        kind: "window",
+      },
+    },
+  ],
   projects: [
     {
       slug: "ground-detector",

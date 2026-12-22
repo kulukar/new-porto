@@ -96,9 +96,26 @@ export interface ProjectSlot {
   caseStudy?: CaseStudy;
 }
 
+/** A project shown on the home page: one stop on the walk. */
+export interface FeaturedProject {
+  slug: string;
+  summary: string;
+  shot: {
+    image: ResponsiveImageSet;
+    width: number;
+    height: number;
+    alt: string;
+    /** A browser window gets rounded corners, phones are already cut out. */
+    kind: "window" | "phones";
+  };
+}
+
 export interface SelectedWorkContent {
   heading: string;
   backgroundSrc?: string;
+  /** The hero's meadow at three times of day, crossfaded while scrolling. */
+  skies: Record<"day" | "dusk" | "night", ResponsiveImageSet>;
+  featured: readonly FeaturedProject[];
   projects: readonly ProjectSlot[];
 }
 
