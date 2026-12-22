@@ -5,14 +5,14 @@ import sharp from "sharp";
 
 export const ogSize = { width: 1200, height: 630 };
 
-const [voisRainy, geist] = await Promise.all([
-  readFile(join(process.cwd(), "src/app/fonts/Vois-Rainy.ttf")),
+const [caveatBrush, geist] = await Promise.all([
+  readFile(join(process.cwd(), "src/assets/og/CaveatBrush-Regular.ttf")),
   readFile(join(process.cwd(), "src/assets/og/Geist-Regular.ttf")),
 ]);
 
 export const ogFonts = [
   { name: "Geist", data: geist, style: "normal" as const, weight: 400 as const },
-  { name: "Vois Rainy", data: voisRainy, style: "normal" as const, weight: 400 as const },
+  { name: "Caveat Brush", data: caveatBrush, style: "normal" as const, weight: 400 as const },
 ];
 
 // ImageResponse only renders PNG, which is over 1 MB with these illustrations.
