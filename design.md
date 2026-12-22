@@ -163,6 +163,9 @@ Do not introduce additional font families without a clear reason.
 The About page uses Caveat Brush for its headings and company names, in the same
 painted meadow.
 
+Case study pages use Caveat Brush for headings, picture captions, and the planks
+of the bridge. Body text stays in Geist.
+
 ### Type scale
 
 Use a responsive type scale. These values are starting points, not rigid
@@ -520,6 +523,13 @@ Use a consistent narrative:
 5.  Key decisions
 6.  Final solution
 7.  Outcome and learnings
+
+The page is a rope bridge over the painted meadow. The near bank holds the
+problem, every key decision is a plank, and the far bank holds the result. The
+character carries the planks and lays one for each decision that is read. The
+wind rocks the bridge, and it gets steadier with every plank. Every decision
+sits next to a picture from the real screens. Working material such as user
+flows goes below the water, at the end.
 
 Only publish metrics and results that can be substantiated. If a metric
 is unavailable, explain the qualitative outcome or omit it.

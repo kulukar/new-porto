@@ -4,7 +4,6 @@ import { kaigoFukushishiCaseStudy } from "@/data/case-studies/kaigo-fukushishi";
 import { rideIndexCaseStudy } from "@/data/case-studies/ride-index";
 import { smartClassroomCaseStudy } from "@/data/case-studies/smart-classroom";
 import { takumiCaseStudy } from "@/data/case-studies/takumi";
-import { projectCover } from "@/data/covers";
 import type { SelectedWorkContent } from "@/domain/portfolio";
 
 export const selectedWorkContent: SelectedWorkContent = {
@@ -58,9 +57,6 @@ export const selectedWorkContent: SelectedWorkContent = {
       contribution: "Design + frontend",
       client: "PT Machvory Digital Engineering",
       period: "Aug 2025 – Oct 2025",
-      cover: projectCover("ground-detector"),
-      imageAlt:
-        "Ground Detector railway monitoring interface displaying ground events and system status",
       userFlowSrc: "/projects/ground-detector/user-flow.webp",
       gallery: [
         "/projects/ground-detector/Galeri1.webp",
@@ -88,9 +84,6 @@ export const selectedWorkContent: SelectedWorkContent = {
       contribution: "Design",
       client: "PT Minori Indonesia",
       period: "2025",
-      cover: projectCover("kaigo-fukushishi"),
-      imageAlt:
-        "Kaigo Fukushishi mobile learning application screens for training modules and exam prep",
       userFlowSrc: "/projects/kaigo-fukushishi/user-flow.webp",
       wireframeSrc: "/projects/kaigo-fukushishi/Wireframe.webp",
       gallery: [
@@ -119,9 +112,6 @@ export const selectedWorkContent: SelectedWorkContent = {
       contribution: "Design + frontend",
       client: "PT Machvory Digital Engineering",
       period: "Nov 2025 – Jan 2026",
-      cover: projectCover("smart-classroom"),
-      imageAlt:
-        "Smart Classroom real-time monitoring and interactive learning web interface",
       userFlowSrc: "/projects/smart-classroom/user-flow.webp",
       gallery: [
         "/projects/smart-classroom/Galeri1.webp",
@@ -149,9 +139,6 @@ export const selectedWorkContent: SelectedWorkContent = {
       contribution: "Design + frontend",
       client: "PT Machvory Digital Engineering",
       period: "Oct 2025 – Nov 2025",
-      cover: projectCover("ride-index"),
-      imageAlt:
-        "Ride Index KAI railway monitoring dashboard with locomotive telemetry and heatmap views",
       userFlowSrc: "/projects/ride-index/user-flow.webp",
       gallery: [
         "/projects/ride-index/Galeri1.webp",
@@ -182,9 +169,6 @@ export const selectedWorkContent: SelectedWorkContent = {
       contribution: "Design",
       client: "Politeknik Takumi",
       period: "2024",
-      cover: projectCover("takumi"),
-      imageAlt:
-        "Politeknik Takumi redesigned university website and study program pages",
       gallery: [
         "/projects/takumi/Galeri1.webp",
         "/projects/takumi/Galeri2.webp",
@@ -211,9 +195,6 @@ export const selectedWorkContent: SelectedWorkContent = {
       contribution: "Design",
       client: "International Language Professional",
       period: "2025",
-      cover: projectCover("ilp"),
-      imageAlt:
-        "International Language Professional responsive language course landing page design",
       lineShot: {
         image: { path: "/projects/ilp/hang", widths: [480, 960] },
         width: 1620,

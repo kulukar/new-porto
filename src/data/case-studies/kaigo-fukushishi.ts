@@ -3,6 +3,14 @@ import type { CaseStudy } from "@/domain/portfolio";
 export const kaigoFukushishiCaseStudy: CaseStudy = {
   role: "UI/UX Designer",
   platform: "Mobile app (iOS)",
+  shot: {
+    image: { path: "/projects/kaigo-fukushishi/shot", widths: [640, 1080, 1404] },
+    width: 1404,
+    height: 1070,
+    alt: "Kaigo Fukushishi app with the lesson list, home screen, and a quiz question marked right away",
+    kind: "phones",
+  },
+  problem: "An exam in Japanese, for people still learning Japanese",
   context: [
     "Kaigo Fukushishi is Japan's national certification for care workers. This app helps people prepare for it: study the material, practice questions, and sit mock exams.",
     "The content is in Japanese, but many learners are not native speakers. Reading support had to be built into the screens from the start, not added later.",
@@ -19,24 +27,74 @@ export const kaigoFukushishiCaseStudy: CaseStudy = {
   ],
   decisions: [
     {
+      plank: "Reading help",
       title: "Reading support on every word",
       body: "Vocabulary shows furigana, an audio button, and an English translation you can switch on. Learners read the Japanese term and can still check the meaning when they need to.",
+      pictures: [
+        {
+          image: { path: "/projects/kaigo-fukushishi/proof-reading", widths: [640, 1118] },
+          width: 1118,
+          height: 1100,
+          alt: "A term with its reading, audio button, and English translation, next to the word list",
+          kind: "cutout",
+        },
+      ],
     },
     {
+      plank: "Got it, not yet",
       title: "Learners mark what they know",
       body: "Word lists and flashcards have two buttons: 覚えた (got it) and まだ (not yet). The count at the top shows what's left, so review time goes to the words that still need it.",
+      pictures: [
+        {
+          image: { path: "/projects/kaigo-fukushishi/proof-marking", widths: [640, 1114] },
+          width: 1114,
+          height: 1100,
+          alt: "Word list and flashcard, both with a got it and a not yet button",
+          kind: "cutout",
+        },
+      ],
     },
     {
+      plank: "Like the exam",
       title: "Practice mirrors the real exam",
       body: "Practice is split into Parts A, B, and C, with questions drawn at random from the matching chapters. The mock exam has the full 125 questions and a 120-minute timer, so the real exam doesn't feel new.",
+      pictures: [
+        {
+          image: { path: "/projects/kaigo-fukushishi/proof-exam", widths: [640, 1400] },
+          width: 1690,
+          height: 1100,
+          alt: "Practice by Part A, B, and C, the mock exam card, and a timed question",
+          kind: "cutout",
+        },
+      ],
     },
     {
+      plank: "Instant answers",
       title: "Feedback right after each answer",
       body: "Quizzes mark an answer green or red as soon as you pick it, instead of saving everything for a score at the end.",
+      pictures: [
+        {
+          image: { path: "/projects/kaigo-fukushishi/proof-feedback", widths: [640, 1116] },
+          width: 1116,
+          height: 1100,
+          alt: "Two quiz questions, a right answer in green and a wrong one in red",
+          kind: "cutout",
+        },
+      ],
     },
     {
+      plank: "Study order",
       title: "Navigation that follows how people study",
       body: "Home, Study, Practice, and Exam sit in the bottom bar in that order: learn the material, practice it, then test yourself. A study calendar shows what you worked on each day, color-coded by activity.",
+      pictures: [
+        {
+          image: { path: "/projects/kaigo-fukushishi/proof-home", widths: [640, 1108] },
+          width: 1108,
+          height: 1100,
+          alt: "Home screen with the bottom bar, next to the study calendar",
+          kind: "cutout",
+        },
+      ],
     },
   ],
   visualSystem: {
