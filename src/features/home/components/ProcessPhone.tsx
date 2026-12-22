@@ -5,9 +5,10 @@ import type { ReactNode } from "react";
 import { VariantImage } from "@/components/ui/VariantImage";
 import type { ProcessContent } from "@/domain/portfolio";
 
-/** The phone cutout, and the screen inside its frame. */
+/** The phone cutout, and the area the stages fill. It reaches 5px under the
+ * bezel. The frame image on top gives the screen its real corners. */
 const FRAME = { width: 646, height: 1335 };
-const SCREEN = { x: 16, y: 14, width: 614, height: 1306 };
+const SCREEN = { x: 21, y: 16, width: 604, height: 1303, radius: 84 };
 const SIZES = "(max-width: 767px) 50vw, 400px";
 
 const EDGE_POINTS = 40;
@@ -79,6 +80,7 @@ const FLOW_NODES = [
   { label: "Practice & assessment", x: 307, y: 1000, width: 420 },
   { label: "Certificate", x: 307, y: 1160, width: 300 },
 ] as const;
+const FLOW_VIEW = "0 -9 614 1325";
 const FLOW_NODE_HEIGHT = 84;
 const FLOW_LINES =
   "M307 232V308M307 392V440M162 498V440H452V498M162 582V638M162 722V778M452 582V638M162 862V910H452M452 722V910M307 910V958M307 1042V1118";
@@ -87,7 +89,7 @@ const FLOW_LINES =
 function FlowScreen() {
   return (
     <svg
-      viewBox={`0 0 ${SCREEN.width} ${SCREEN.height}`}
+      viewBox={FLOW_VIEW}
       className="h-full w-full bg-[#071330]"
       fontSize="34"
       fontWeight="500"
@@ -151,7 +153,7 @@ export function ProcessPhone({
           top: pct(SCREEN.y, FRAME.height),
           width: pct(SCREEN.width, FRAME.width),
           height: pct(SCREEN.height, FRAME.height),
-          borderRadius: "12.7% / 6%",
+          borderRadius: `${pct(SCREEN.radius, SCREEN.width)} / ${pct(SCREEN.radius, SCREEN.height)}`,
         }}
       >
         <Wipe progress={toFinal}>
@@ -161,6 +163,7 @@ export function ProcessPhone({
           <FlowScreen />
         </Wipe>
       </div>
+      <VariantImage set={phone.frame} alt="" fill sizes={SIZES} />
     </div>
   );
 }
