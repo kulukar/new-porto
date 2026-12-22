@@ -17,12 +17,27 @@ export const heroContent: HeroContent = {
     meadow: { path: "/images/hero/hero-meadow", widths: [640, 1080, 1536] },
     trees: { path: "/images/hero/hero-trees", widths: [400, 788] },
     treesBox: { left: 48.7, top: 43.15, width: 51.3, height: 17.11 },
-    characterSrc: "/images/hero/hero-character.webp",
+    characterSrcs: {
+      hold: "/images/hero/hero-character-kite.webp",
+      gasp: "/images/hero/hero-character-gasp.webp",
+      talk: "/images/hero/hero-character.webp",
+    },
     characterAlt:
-      "Illustrated portrait of Sareh Azis Panegar standing and making a peace sign in a sunlit green meadow",
-    characterHoverSrc: "/images/hero/hero-character-wave.webp",
-    characterHoverAlt:
-      "Illustrated portrait of Sareh Azis Panegar smiling and waving in a sunlit green meadow",
+      "Illustrated portrait of Sareh Azis Panegar flying a kite in a sunlit green meadow",
+    kites: [
+      {
+        src: "/images/hero/hero-kite-coral.webp",
+        colors: ["#d8482f", "#f7d9a0"],
+      },
+      {
+        src: "/images/hero/hero-kite-sky.webp",
+        colors: ["#2f6fc4", "#f7c948"],
+      },
+      {
+        src: "/images/hero/hero-kite-sun.webp",
+        colors: ["#f0a52c", "#fffaf0"],
+      },
+    ],
   },
   greeting: {
     id: "greeting",
@@ -33,6 +48,10 @@ export const heroContent: HeroContent = {
     night: { id: "mood-night", message: "Still up? Me too." },
   },
   thoughts: [
+    {
+      id: "kite",
+      message: "Okay, maybe one thing lost.",
+    },
     {
       id: "grass",
       message: "Touch grass? Already on it.",

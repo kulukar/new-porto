@@ -134,7 +134,7 @@ export function HeroSection({ content }: HeroSectionProps) {
       id="hero"
       aria-labelledby="hero-heading"
       onClick={handleClick}
-      className="relative isolate flex min-h-[100svh] w-full flex-col justify-center overflow-clip bg-surface-0"
+      className="relative isolate flex min-h-[100svh] w-full flex-col justify-end overflow-clip bg-surface-0"
     >
       <div
         aria-hidden="true"
@@ -252,15 +252,15 @@ export function HeroSection({ content }: HeroSectionProps) {
         className="pointer-events-none hero-edge absolute inset-x-0 bottom-0 z-[25] h-1/4"
       />
 
-      <Container className="daypart-ink pointer-events-none relative z-30 pt-20 pb-36 sm:py-24 lg:py-20">
+      <Container className="daypart-ink pointer-events-none relative z-30 pt-24 pb-9 sm:pb-14">
         <motion.div style={{ opacity: copyOpacity }}>
           <div
             data-hero-copy
-            className="mx-auto flex max-w-5xl *:pointer-events-auto flex-col items-center text-center [text-shadow:0_2px_20px_rgba(255,255,255,0.65)]"
+            className="hero-copy relative flex w-fit *:pointer-events-auto flex-col items-start [text-shadow:0_2px_20px_rgba(255,255,255,0.65)]"
           >
             <HeroTitle title={content.title} />
 
-            <p className="hero-description mt-4 max-w-[46ch] text-base leading-[1.45] font-medium text-balance text-ink-950 sm:text-lg md:max-w-none md:whitespace-pre-line lg:mt-5 lg:text-[19px]">
+            <p className="hero-description mt-3 max-w-[calc(93vw-138px)] text-[15px] leading-[1.45] font-medium text-pretty text-ink-950 sm:mt-4 sm:max-w-[25rem] sm:text-base lg:max-w-none lg:whitespace-pre-line lg:text-lg">
               {content.description}
             </p>
           </div>

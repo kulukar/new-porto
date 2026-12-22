@@ -14,6 +14,14 @@ export interface PlaceholderImageSet extends ResponsiveImageSet {
   placeholder: string;
 }
 
+/** What the hero character looks like at each moment. */
+export type CharacterPose = "hold" | "gasp" | "talk";
+
+export interface HeroKiteSail {
+  src: string;
+  colors: readonly [string, string];
+}
+
 export interface HeroArtwork {
   width: number;
   height: number;
@@ -22,10 +30,9 @@ export interface HeroArtwork {
   meadow: ResponsiveImageSet;
   trees: ResponsiveImageSet;
   treesBox: HeroArtworkLayerBox;
-  characterSrc: string;
+  characterSrcs: Record<CharacterPose, string>;
   characterAlt: string;
-  characterHoverSrc: string;
-  characterHoverAlt: string;
+  kites: readonly HeroKiteSail[];
 }
 
 export interface CharacterThought {
