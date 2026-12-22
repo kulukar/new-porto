@@ -318,25 +318,14 @@ body {
   clip-path: path("M0 0 H18 C17 6 14 11 7 14 C9 9 7 4 0 0 Z");
 }
 
-.hero-bubble-idle {
-  --tail-x: calc(50% - 7px);
-  border-radius: 18px 15px 17px 14px / 15px 18px 14px 17px;
-}
-
-.hero-bubble-idle::after {
-  width: 12px;
-  height: 8px;
-  clip-path: path("M0 0 H11 C10 4 8 7 4 8 C5 5 4 2 0 0 Z");
-}
-
 @media (min-width: 640px) {
-  .hero-bubble:not(.hero-bubble-idle) {
+  .hero-bubble {
     --tail-x: 56px;
   }
 }
 
 @media (min-width: 1024px) {
-  .hero-bubble:not(.hero-bubble-idle) {
+  .hero-bubble {
     --tail-x: 88px;
   }
 }
@@ -351,51 +340,39 @@ body {
   animation: hero-character-breathe 3.8s ease-in-out infinite;
 }
 
-.hero-character-idle .hero-pose-rest {
-  animation: hero-pose-rest 11s linear 6s infinite;
-}
-
-.hero-character-idle .hero-pose-wave {
-  animation: hero-pose-wave 11s linear 6s infinite;
-}
-
 @keyframes hero-character-breathe {
   50% {
     transform: scale(0.996, 1.014);
   }
 }
 
-/* The poses overlap while they swap, so the body never turns see-through. */
-@keyframes hero-pose-rest {
-  0%,
-  1.5%,
-  5%,
-  7.5%,
-  11%,
-  100% {
-    opacity: 1;
-  }
-  2.5%,
-  4%,
-  8.5%,
-  10% {
-    opacity: 0;
-  }
+/* The new pose covers the old one before that fades, so the body never turns
+   see-through. */
+.hero-pose {
+  transition: opacity 60ms linear 120ms;
 }
 
-@keyframes hero-pose-wave {
-  0%,
-  6%,
-  12%,
-  100% {
-    opacity: 0;
-  }
-  1.5%,
-  5%,
-  7.5%,
-  11% {
-    opacity: 1;
-  }
+.hero-pose-active {
+  z-index: 1;
+  transition: opacity 100ms linear;
+}
+
+.hero-kite {
+  transition: opacity 400ms ease-out;
+}
+
+.hero-kite-string {
+  stroke: #fffaf0;
+  stroke-width: 1.8;
+}
+
+.hero-kite-string-edge {
+  stroke: rgb(38 48 74 / 50%);
+  stroke-width: 3.2;
+}
+
+[data-daypart="night"] .hero-kite img {
+  filter: brightness(0.8) saturate(0.9);
 }
 
 .hero-birds,
@@ -695,8 +672,6 @@ body {
   .hero-grass-blade,
   .hero-disc-cloud,
   .hero-character-idle,
-  .hero-character-idle .hero-pose-rest,
-  .hero-character-idle .hero-pose-wave,
   .hero-word,
   .hero-title-written,
   .hero-description {
@@ -704,7 +679,9 @@ body {
   }
 
   .hero-disc,
-  .hero-celestial-label {
+  .hero-celestial-label,
+  .hero-pose,
+  .hero-kite {
     transition: none;
   }
 
