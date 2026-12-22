@@ -5,7 +5,7 @@ import { siteConfig } from "@/data/site";
 import { ogFonts, ogSize } from "@/lib/og";
 
 export const alt =
-  "Illustration of Sareh Azis Panegar sitting in a green meadow, with the text Sareh Azis Panegar, Product Designer";
+  "Illustration of Sareh Azis Panegar standing in a green meadow, with the text Sareh Azis Panegar, Product Designer";
 export const size = ogSize;
 export const contentType = "image/png";
 
