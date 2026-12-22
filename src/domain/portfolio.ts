@@ -84,8 +84,12 @@ export interface CaseStudy {
 export interface ProjectSlot {
   slug: string;
   title: string;
+  /** One sentence on the problem and what came out of it. */
+  summary: string;
   shortDescription: string;
   discipline: string;
+  /** What Sareh did on it, short enough for a caption. */
+  contribution: string;
   client?: string;
   period?: string;
   cover?: PlaceholderImageSet;
@@ -93,26 +97,28 @@ export interface ProjectSlot {
   userFlowSrc?: string;
   wireframeSrc?: string;
   gallery?: readonly string[];
+  /** The screen pegged to the line on the Work page. */
+  lineShot: ProjectShot;
   caseStudy?: CaseStudy;
+}
+
+export interface ProjectShot {
+  image: ResponsiveImageSet;
+  width: number;
+  height: number;
+  alt: string;
+  /** A browser window gets rounded corners, phones are already cut out. */
+  kind: "window" | "phones";
 }
 
 /** A project shown on the home page: one stop on the walk. */
 export interface FeaturedProject {
   slug: string;
-  summary: string;
-  shot: {
-    image: ResponsiveImageSet;
-    width: number;
-    height: number;
-    alt: string;
-    /** A browser window gets rounded corners, phones are already cut out. */
-    kind: "window" | "phones";
-  };
+  shot: ProjectShot;
 }
 
 export interface SelectedWorkContent {
   heading: string;
-  backgroundSrc?: string;
   /** The hero's meadow at three times of day, crossfaded while scrolling. */
   skies: Record<"day" | "dusk" | "night", ResponsiveImageSet>;
   featured: readonly FeaturedProject[];

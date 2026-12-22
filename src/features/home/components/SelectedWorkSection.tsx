@@ -214,7 +214,7 @@ function Scene({ featured, project, index, sceneRef }: SceneProps) {
               </Link>
             </h3>
             <p className="mt-3 max-w-[40ch] text-lg leading-[1.5] text-pretty text-(--work-text) md:mt-5 lg:text-xl">
-              {featured.summary}
+              {project.summary}
             </p>
             <p className="mt-4 flex flex-wrap gap-x-5 text-sm leading-normal font-medium text-(--work-muted) md:mt-6">
               <span>{project.caseStudy?.role}</span>

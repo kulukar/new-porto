@@ -824,6 +824,90 @@ body {
   }
 }
 
+/* The Work page hangs every project on a line over the meadow. The rope, drops
+   and tilts are worked out in WorkLine.tsx, in cqw of the line's width. */
+.line-painting-dusk {
+  mask-image: linear-gradient(to top, #000 190px, transparent 400px);
+}
+
+.line-painting-night {
+  mask-image: linear-gradient(to top, #000 60px, transparent 240px);
+}
+
+[data-daypart="night"] .line-painting-night {
+  mask-image: none;
+}
+
+.line-item {
+  --drop: var(--drop-2);
+  --tilt: var(--tilt-2);
+  padding-top: calc(var(--drop) * 1cqw);
+}
+
+@media (min-width: 768px) {
+  .line-item {
+    --drop: var(--drop-3);
+    --tilt: var(--tilt-3);
+  }
+}
+
+.line-shot {
+  rotate: calc(var(--tilt) * 1deg);
+  transform-origin: 50% 0;
+}
+
+/* The same soft patch as .work-copy, but it covers the last line too. */
+.line-halo {
+  z-index: -1;
+  margin: -4px -16px -30px;
+  border-radius: 999px;
+  background: var(--work-halo);
+  filter: blur(26px);
+}
+
+:root[data-daypart="night"] .work-scene.line-scene {
+  --work-halo: rgb(8 20 58 / 62%);
+}
+
+.line-peg {
+  --peg: clamp(6px, 0.7cqw, 9px);
+  position: absolute;
+  top: calc(var(--peg) * -1.5);
+  z-index: 1;
+  width: var(--peg);
+  height: calc(var(--peg) * 3.2);
+  translate: -50% 0;
+  border-radius: 2px;
+  background:
+    linear-gradient(#6d4a25, #6d4a25) 0 42% / 100% 2px no-repeat,
+    linear-gradient(90deg, #e6bc80, #b98245);
+  box-shadow: 0 2px 4px rgb(20 20 40 / 35%);
+}
+
+[data-daypart="night"] .line-shot,
+[data-daypart="night"] .line-rope {
+  filter: brightness(0.9);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .line-item:hover .line-swing {
+    animation: line-swing 1.8s ease-out;
+    transform-origin: 50% 0;
+  }
+}
+
+@keyframes line-swing {
+  20% {
+    transform: rotate(1.6deg);
+  }
+  45% {
+    transform: rotate(-1.1deg);
+  }
+  70% {
+    transform: rotate(0.5deg);
+  }
+}
+
 /* Playground is an outdoor cinema. The poles, projector, beam and character are
    sized in cqw, so they keep their place around the screen at any width. */
 .cinema-meadow {
