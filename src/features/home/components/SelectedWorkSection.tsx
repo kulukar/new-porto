@@ -327,17 +327,10 @@ export function SelectedWorkSection({
       <div ref={afterRef}>{children}</div>
       <div ref={lastStopRef}>{lastStop}</div>
 
-      <svg
+      <div
         aria-hidden="true"
-        viewBox="0 0 1440 140"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 -bottom-px h-16 w-full text-charcoal-950 sm:h-24 lg:h-32"
-      >
-        <path
-          fill="currentColor"
-          d="M0 96C150 62 300 58 470 82S800 128 980 92 1290 20 1440 34V140H0Z"
-        />
-      </svg>
+        className="work-sky-bottom absolute inset-x-0 bottom-0 -z-10 h-[42svh]"
+      />
     </div>
   );
 }

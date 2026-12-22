@@ -163,24 +163,17 @@ export interface SocialLinkItem {
   platform: SocialPlatform;
   label: string;
   href: string;
-  iconSrc?: string;
-  external?: boolean;
 }
 
 export interface ContactContent {
-  statusText: string;
-  headingLead: string;
-  headingMuted: string;
+  heading: string;
   description: string;
-  ctaLabel: string;
-  ctaHref: string;
-  emailLabel: string;
   email: string;
   socialLabel: string;
   socialLinks: readonly SocialLinkItem[];
-  backToTopLabel: string;
   copyright: string;
-  backgroundSrc?: string;
+  /** The night painting behind the footer. */
+  sky: ResponsiveImageSet;
 }
 
 export interface ExperienceHighlight {

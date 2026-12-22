@@ -681,6 +681,7 @@ body {
 /* Selected Work is a walk through the hero's meadow. By day it starts light and
    ends at night. For visitors already in the night mood it stays night. */
 :root {
+  --night-top: #0b1c4a;
   --work-top: #f3f6ee;
   --work-text: var(--color-ink-950);
   --work-muted: #2f3440;
@@ -708,6 +709,16 @@ body {
 
 .work-sky-top {
   background: linear-gradient(to bottom, var(--work-top), transparent);
+}
+
+/* The meadow fades into the footer's sky. */
+.work-sky-bottom {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(11 28 74 / 60%) 55%,
+    var(--night-top)
+  );
 }
 
 /* The painting is taller than the screen. Scrolling pans down over it. */
@@ -1214,4 +1225,274 @@ sakuga-toast:not(:defined) {
 sakuga-tabs:not(:defined) {
   display: inline-flex;
   min-height: 44px;
+}
+
+/* The footer is the night sky at the end of every page. It takes the color of
+   the page above it and fades into the painting. */
+.footer-sky {
+  --art-width: max(100vw, 68svh);
+  --ground: 84px;
+  --seat: 21%;
+  --moon-x: 88%;
+  --moon-y: 96px;
+  background: linear-gradient(
+    var(--color-charcoal-950),
+    var(--night-top) min(22%, 200px)
+  );
+}
+
+.footer-after-meadow .footer-sky {
+  background: var(--night-top);
+}
+
+/* The character is placed in the art, so they always sit on the same grass. The
+   art then moves until their blanket is --ground above the bottom, clear of the
+   navigation dock. */
+.footer-painting {
+  position: absolute;
+  bottom: var(--ground);
+  left: calc((100vw - var(--art-width)) * 0.66);
+  width: var(--art-width);
+  aspect-ratio: 1536 / 2730;
+  translate: 0 var(--seat);
+}
+
+.footer-art {
+  filter: brightness(1.18);
+  mask-image: linear-gradient(transparent 14%, #000 48%);
+}
+
+.footer-veil {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(transparent, #000 min(46%, 420px));
+}
+
+.footer-character {
+  position: absolute;
+  bottom: var(--seat);
+  left: 47%;
+  width: 36%;
+  aspect-ratio: 920 / 830;
+}
+
+.footer-lantern-glow {
+  position: absolute;
+  top: 28%;
+  left: -26%;
+  width: 95%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 205 110 / 42%),
+    rgb(255 190 90 / 14%) 45%,
+    transparent
+  );
+  animation: footer-lantern 4s ease-in-out infinite;
+}
+
+@keyframes footer-lantern {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  35% {
+    opacity: 0.82;
+  }
+  60% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.78;
+  }
+}
+
+/* A second, wider glow that fades in while they wave. */
+.footer-lantern-glow::after {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 196 92 / 55%),
+    rgb(255 176 70 / 20%) 48%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+
+.footer-character[data-awake="true"] .footer-lantern-glow::after {
+  opacity: 1;
+}
+
+.footer-figure {
+  position: absolute;
+  inset: 0;
+  transform-origin: 62% 92%;
+  animation: hero-character-breathe 4.6s ease-in-out infinite;
+}
+
+/* The shoulder and the neck in the 920 x 830 drawing. */
+.footer-arm-raised {
+  transform-origin: 74.35% 60.24%;
+}
+
+.footer-head {
+  transform-origin: 61.6% 52%;
+}
+
+/* The arm on the knee gives way to the raised one while that is still down. */
+.footer-arm-rest {
+  transition: opacity 100ms linear 380ms;
+}
+
+.footer-arm-raised {
+  visibility: hidden;
+  transition: visibility 0s 480ms;
+}
+
+.footer-character[data-awake="true"] .footer-arm-rest {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+.footer-character[data-awake="true"] .footer-arm-raised {
+  visibility: visible;
+  transition-delay: 0ms;
+}
+
+.footer-rising {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 500ms ease-out;
+}
+
+.footer-character[data-awake="true"] .footer-rising {
+  opacity: 1;
+}
+
+.footer-rising span {
+  position: absolute;
+  bottom: 14%;
+  border-radius: 50%;
+  background: #fff3b0;
+  box-shadow: 0 0 12px 4px rgb(255 224 120 / 55%);
+  animation: footer-rise 3.4s linear infinite;
+}
+
+@keyframes footer-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(9px, -70px);
+  }
+  75% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-4px, -140px);
+  }
+}
+
+.footer-moon {
+  position: absolute;
+  top: var(--moon-y);
+  left: var(--moon-x);
+  width: clamp(54px, 6.4vw, 104px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+}
+
+.footer-moon::before {
+  content: "";
+  position: absolute;
+  inset: -112%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(223 230 255 / 52%) 20%,
+    rgb(188 208 255 / 17%) 46%,
+    transparent
+  );
+}
+
+.footer-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: footer-star 6s ease-in-out infinite;
+}
+
+@keyframes footer-star {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.footer-shooting-star {
+  position: absolute;
+  top: 9%;
+  left: 62%;
+  width: clamp(90px, 13vw, 190px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    #fffdf2,
+    rgb(214 226 255 / 60%) 22%,
+    transparent
+  );
+  opacity: 0;
+  rotate: -24deg;
+  animation: hero-star-fall 13s linear 2s infinite;
+}
+
+@media (min-width: 768px) {
+  .footer-sky {
+    --art-width: max(100vw, 92svh);
+    --moon-x: 80%;
+    --moon-y: 7%;
+    --seat: 38.6%;
+  }
+
+  .footer-character {
+    left: 70%;
+    width: 18%;
+  }
+}
+
+@media (min-width: 1280px) {
+  .footer-sky {
+    --ground: 2.8vw;
+    --moon-y: 14%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-star,
+  .footer-shooting-star,
+  .footer-lantern-glow,
+  .footer-figure,
+  .footer-rising span {
+    animation: none;
+  }
+
+  .footer-arm-rest,
+  .footer-arm-raised {
+    transition: none;
+  }
 }

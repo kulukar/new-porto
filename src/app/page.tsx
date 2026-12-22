@@ -40,7 +40,9 @@ export default function Home() {
           <ProcessSection content={processContent} />
         </SelectedWorkSection>
       </main>
-      <ContactSection content={contactContent} />
+      <div className="footer-after-meadow">
+        <ContactSection content={contactContent} />
+      </div>
     </div>
   );
 }
