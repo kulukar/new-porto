@@ -21,7 +21,7 @@ export const selectedWorkContent: SelectedWorkContent = {
       summary:
         "Raw sensor logs became three clear statuses, so KAI's depots can see which locomotive has a ground fault.",
       shot: {
-        image: { path: "/projects/ground-detector/card", widths: [640, 1094] },
+        image: { path: "/projects/ground-detector/shot", widths: [640, 1094] },
         width: 1094,
         height: 816,
         alt: "Ground Detector dashboard with ground event totals, trends, and the locomotives with the most events",
@@ -33,7 +33,7 @@ export const selectedWorkContent: SelectedWorkContent = {
       summary:
         "A study app for Japan's care worker exam, with reading support for people who aren't native speakers.",
       shot: {
-        image: { path: "/projects/kaigo-fukushishi/card", widths: [640, 1080, 1404] },
+        image: { path: "/projects/kaigo-fukushishi/shot", widths: [640, 1080, 1404] },
         width: 1404,
         height: 1070,
         alt: "Kaigo Fukushishi app with the lesson list, home screen, and a quiz question marked right away",
@@ -45,7 +45,7 @@ export const selectedWorkContent: SelectedWorkContent = {
       summary:
         "One dashboard to run a real diesel generator in class, then replay the session to study it later.",
       shot: {
-        image: { path: "/projects/smart-classroom/card", widths: [640, 1080, 1738] },
+        image: { path: "/projects/smart-classroom/shot", widths: [640, 1080, 1738] },
         width: 1738,
         height: 1013,
         alt: "Smart Classroom dashboard with engine controls, gauges, and power readings",
