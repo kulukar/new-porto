@@ -1,9 +1,9 @@
 import { type RefObject, useEffect, useRef } from "react";
 
 /** Seconds. A gust slides the line by one sheet, then it is calm to read. */
-const GUST = 2.6;
-const CALM = 4.6;
-const FIRST_CALM = 2.6;
+const GUST = 2.4;
+const CALM = 1.7;
+const FIRST_CALM = 2;
 /** After someone moved the line themselves. */
 const CALM_AFTER_TOUCH = 8;
 /** The sheets swing before they start to slide. */
