@@ -9,9 +9,11 @@ interface PageMetadataInput {
 }
 
 const siteImage = {
-  url: "/opengraph-image",
+  // Social apps cache previews by URL, so raise v whenever the image changes.
+  url: "/opengraph-image?v=2",
   width: 1200,
   height: 630,
+  type: "image/jpeg",
   alt: `${siteConfig.brand.name}, product designer`,
 };
 

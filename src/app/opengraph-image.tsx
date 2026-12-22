@@ -1,21 +1,24 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/data/site";
-import { ogFonts, ogSize } from "@/lib/og";
+import { ogFonts, ogSize, jpegResponse, toJpeg } from "@/lib/og";
 
 export const alt =
-  "Illustration of Sareh Azis Panegar standing in a green meadow, with the text Sareh Azis Panegar, Product Designer";
+  "Illustration of Sareh Azis Panegar flying a kite in a sunlit green meadow, with the text Sareh Azis Panegar, Product Designer";
 export const size = ogSize;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 const heroImage = await readFile(
   join(process.cwd(), "src/assets/og/hero.jpg"),
   "base64",
 );
 
-export default function Image() {
-  return new ImageResponse(
+async function renderImage() {
+  "use cache";
+  cacheLife("max");
+  return toJpeg(new ImageResponse(
     (
       <div
         style={{
@@ -37,34 +40,27 @@ export default function Image() {
         <div
           style={{
             position: "absolute",
-            top: 0,
-            left: 0,
-            width: size.width,
-            height: size.height,
-            display: "flex",
-            backgroundImage:
-              "linear-gradient(180deg, rgba(17,19,24,0.88) 0%, rgba(17,19,24,0.6) 28%, rgba(17,19,24,0) 52%)",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            top: 48,
-            left: 64,
+            left: 56,
+            bottom: 52,
             display: "flex",
             flexDirection: "column",
-            color: "white",
+            color: "#111318",
           }}
         >
-          <div style={{ fontFamily: "Vois Rainy", fontSize: 80, lineHeight: 1 }}>
-            {siteConfig.brand.name.toUpperCase()}
+          <div style={{ fontFamily: "Caveat Brush", fontSize: 92, lineHeight: 1 }}>
+            {siteConfig.brand.name}
           </div>
-          <div style={{ marginTop: 16, fontSize: 30, opacity: 0.9 }}>
-            Product Designer · Frontend with AI
+          <div style={{ display: "flex", gap: 9, marginTop: 14, fontSize: 38 }}>
+            <span>Product</span>
+            <span>Designer</span>
           </div>
         </div>
       </div>
     ),
     { ...size, fonts: ogFonts },
-  );
+  ));
+}
+
+export default async function Image() {
+  return jpegResponse(await renderImage());
 }

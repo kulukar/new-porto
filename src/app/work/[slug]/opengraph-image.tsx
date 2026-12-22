@@ -1,13 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
 import { getProjectBySlug, getProjectSlugParams } from "@/data/projects";
 import { siteConfig } from "@/data/site";
-import { ogFonts, ogSize } from "@/lib/og";
+import { ogFonts, ogSize, jpegResponse, toJpeg } from "@/lib/og";
 
 export const alt = "Case study cover";
 export const size = ogSize;
-export const contentType = "image/png";
+export const contentType = "image/jpeg";
 
 const BAND_HEIGHT = 140;
 
@@ -15,12 +16,9 @@ export function generateStaticParams() {
   return getProjectSlugParams();
 }
 
-export default async function Image({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
+async function renderImage(slug: string) {
+  "use cache";
+  cacheLife("max");
   const project = getProjectBySlug(slug);
 
   const cover = project
@@ -30,7 +28,7 @@ export default async function Image({
       )}`
     : null;
 
-  return new ImageResponse(
+  return toJpeg(new ImageResponse(
     (
       <div
         style={{
@@ -78,5 +76,14 @@ export default async function Image({
       </div>
     ),
     { ...size, fonts: ogFonts },
-  );
+  ));
+}
+
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return jpegResponse(await renderImage(slug));
 }
