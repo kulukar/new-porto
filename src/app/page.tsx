@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { ContactSection } from "@/components/layout/ContactSection";
+import { InlineScript } from "@/components/ui/InlineScript";
 import { contactContent } from "@/data/contact";
 import { heroContent } from "@/data/hero";
 import { playgroundContent } from "@/data/playground";
@@ -11,6 +12,7 @@ import { HeroSection } from "@/features/home/components/HeroSection";
 import { PlaygroundSection } from "@/features/home/components/PlaygroundSection";
 import { ProcessSection } from "@/features/home/components/ProcessSection";
 import { SelectedWorkSection } from "@/features/home/components/SelectedWorkSection";
+import { daypartScript } from "@/lib/daypart";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -22,6 +24,7 @@ export const metadata: Metadata = pageMetadata({
 export default function Home() {
   return (
     <div className="relative flex min-h-screen flex-col bg-charcoal-950">
+      <InlineScript html={daypartScript} />
       <Navbar
         brand={siteConfig.brand}
         navigation={siteConfig.navigation}

@@ -134,7 +134,12 @@ export function Navbar({
 
   return (
     <>
-      <header className="absolute inset-x-0 top-0 z-30">
+      <header
+        className={cn(
+          "absolute inset-x-0 top-0 z-30 overflow-x-clip",
+          !isDarkHeader && "daypart-ink",
+        )}
+      >
         <Container className="flex h-20 items-center justify-between gap-4">
           <BrandLogo brand={brand} tone={tone} />
 

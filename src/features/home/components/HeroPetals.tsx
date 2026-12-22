@@ -34,6 +34,28 @@ function createPetal(width: number, height: number, anywhere: boolean): Petal {
   };
 }
 
+function drawFirefly(
+  context: CanvasRenderingContext2D,
+  petal: Petal,
+  now: number,
+) {
+  const pulse = 0.5 + 0.5 * Math.sin(now * 0.002 + petal.phase * 3);
+  const radius = petal.size * 3;
+  const glow = context.createRadialGradient(0, 0, 0, 0, 0, radius);
+  glow.addColorStop(0, "rgb(255 229 138 / 60%)");
+  glow.addColorStop(1, "rgb(255 229 138 / 0%)");
+  context.fillStyle = glow;
+  context.globalAlpha = 0.25 + 0.6 * pulse;
+  context.beginPath();
+  context.arc(0, 0, radius, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = "#fff3c4";
+  context.globalAlpha = 0.25 + 0.7 * pulse;
+  context.beginPath();
+  context.arc(0, 0, petal.size * 0.5, 0, Math.PI * 2);
+  context.fill();
+}
+
 export function HeroPetals({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -80,6 +102,7 @@ export function HeroPetals({ className }: { className?: string }) {
       const step = Math.min((now - last) / 16.67, 3);
       last = now;
       context.clearRect(0, 0, width, height);
+      const isNight = document.documentElement.dataset.daypart === "night";
 
       for (const petal of petals) {
         const dx = petal.x - pointer.x;
@@ -107,11 +130,15 @@ export function HeroPetals({ className }: { className?: string }) {
         context.save();
         context.translate(petal.x, petal.y);
         context.rotate(petal.rotation);
-        context.globalAlpha = 0.85;
-        context.fillStyle = petal.color;
-        context.beginPath();
-        context.ellipse(0, 0, petal.size, petal.size * 0.55, 0, 0, Math.PI * 2);
-        context.fill();
+        if (isNight) {
+          drawFirefly(context, petal, now);
+        } else {
+          context.globalAlpha = 0.85;
+          context.fillStyle = petal.color;
+          context.beginPath();
+          context.ellipse(0, 0, petal.size, petal.size * 0.55, 0, 0, Math.PI * 2);
+          context.fill();
+        }
         context.restore();
       }
 

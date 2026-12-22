@@ -130,7 +130,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
         aria-expanded={isOpen}
         aria-controls="character-speech-bubble"
         aria-label="Talk to Sareh character illustration"
-        className="group relative block aspect-[692/1093] w-[112px] origin-bottom cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:w-[140px] lg:w-[164px]"
+        className="hero-character group relative block aspect-[692/1093] w-[112px] origin-bottom cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600 sm:w-[140px] lg:w-[164px]"
       >
         <Image
           src={artwork.characterSrc}
@@ -165,7 +165,7 @@ export function CharacterBubble({ artwork, thoughts }: CharacterBubbleProps) {
         />
       </motion.button>
 
-      <GrassTuft className="pointer-events-none absolute bottom-[-1.5%] left-[8%] h-[13%] w-[86%]" />
+      <GrassTuft className="hero-character pointer-events-none absolute bottom-[-1.5%] left-[8%] h-[13%] w-[86%]" />
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { Container } from "@/components/ui/Container";
 import { VariantImage } from "@/components/ui/VariantImage";
 import type { HeroArtwork, HeroContent } from "@/domain/portfolio";
 import { CharacterBubble } from "@/features/home/components/CharacterBubble";
+import { HeroMood } from "@/features/home/components/HeroMood";
 import { HeroPetals } from "@/features/home/components/HeroPetals";
 import {
   MeadowFlower,
@@ -139,6 +140,8 @@ export function HeroSection({ content }: HeroSectionProps) {
         <div className="hero-sky-scrim absolute inset-0" />
       </div>
 
+      <HeroMood />
+
       <HeroPetals className="pointer-events-none absolute inset-0 z-[5] h-full w-full" />
 
       <div className="pointer-events-none absolute inset-0 z-20">
@@ -156,7 +159,7 @@ export function HeroSection({ content }: HeroSectionProps) {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] h-1/4 bg-gradient-to-b from-transparent to-charcoal-950"
       />
 
-      <Container className="relative z-30 pt-20 pb-36 sm:py-24 lg:py-20">
+      <Container className="daypart-ink relative z-30 pt-20 pb-36 sm:py-24 lg:py-20">
         <motion.div style={{ opacity: copyOpacity }}>
           <motion.div
             data-hero-copy

@@ -86,6 +86,108 @@ body {
     );
 }
 
+[data-daypart="morning"] .hero-mood-tint {
+  background: linear-gradient(
+    180deg,
+    rgb(255 226 214) 0%,
+    rgb(255 236 206) 45%,
+    rgb(238 240 214) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+[data-daypart="morning"] .hero-mood-glow {
+  background:
+    radial-gradient(
+      ellipse 60% 55% at 4% 48%,
+      rgb(255 214 140 / 62%),
+      transparent
+    ),
+    linear-gradient(
+      180deg,
+      transparent 42%,
+      rgb(255 244 222 / 38%) 56%,
+      transparent 74%
+    );
+  mix-blend-mode: screen;
+}
+
+[data-daypart="evening"] .hero-mood-tint {
+  background: linear-gradient(
+    180deg,
+    rgb(224 198 228) 0%,
+    rgb(255 208 174) 42%,
+    rgb(255 206 160) 60%,
+    rgb(222 176 150) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+[data-daypart="evening"] .hero-mood-glow {
+  background: radial-gradient(
+    ellipse 70% 50% at 12% 54%,
+    rgb(255 150 70 / 60%),
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+
+[data-daypart="night"] .hero-mood-tint {
+  background: linear-gradient(
+    180deg,
+    rgb(38 52 104) 0%,
+    rgb(66 84 142) 48%,
+    rgb(44 66 110) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+[data-daypart="night"] .hero-mood-glow {
+  background: radial-gradient(
+    ellipse 46% 52% at 80% 6%,
+    rgb(150 176 235 / 30%),
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+
+[data-daypart="night"] .hero-sky-scrim {
+  background: none;
+}
+
+[data-daypart="morning"] .hero-character {
+  filter: sepia(0.12) saturate(1.05);
+}
+
+[data-daypart="evening"] .hero-character {
+  filter: sepia(0.28) saturate(1.1) brightness(0.9);
+}
+
+[data-daypart="night"] .hero-character {
+  filter: brightness(0.56) saturate(0.72) hue-rotate(8deg);
+}
+
+[data-daypart="morning"] .daypart-ink,
+[data-daypart="evening"] .daypart-ink {
+  --color-ink-700: #23262f;
+}
+
+[data-daypart="night"] .daypart-ink {
+  --color-ink-950: #fbf6ea;
+  --color-ink-700: #d3d9ea;
+  --color-cream-50: #111318;
+  --color-charcoal-800: #e4dfd0;
+}
+
+[data-daypart="night"] .daypart-ink * {
+  text-shadow: 0 1px 14px rgb(10 16 40 / 55%);
+}
+
+[data-daypart="night"] .daypart-ink :is(sakuga-button, .bg-ink-950),
+[data-daypart="night"] .daypart-ink :is(sakuga-button, .bg-ink-950) * {
+  text-shadow: none;
+}
+
 .hero-trees {
   animation: hero-tree-sway 9s ease-in-out infinite;
   will-change: transform;
