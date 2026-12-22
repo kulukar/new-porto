@@ -5,7 +5,7 @@ import {
   HIP_HEIGHT,
   type Point,
   type Pose,
-} from "@/features/case-study/character";
+} from "@/features/character/rig";
 import { type BridgeShape, PLANK, RAIL } from "@/features/case-study/bridge";
 
 const STEP_LENGTH = 32;

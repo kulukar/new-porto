@@ -12,7 +12,7 @@ export interface Point {
   y: number;
 }
 
-export type Face = "smile" | "calm" | "effort";
+export type Face = "smile" | "calm" | "effort" | "gasp";
 
 export interface Pose {
   /** The middle of the hips, on the bridge. */
@@ -42,6 +42,7 @@ const PARTS = {
   "head-smile": [2, 2, 219, 216, 188, 74],
   "head-calm": [225, 2, 219, 216, 188, 74],
   "head-effort": [448, 2, 219, 216, 188, 74],
+  "head-gasp": [2, 334, 219, 216, 188, 74],
   torso: [671, 2, 185, 198, 298, 472],
   thigh: [2, 222, 65, 106, 466, 780],
   "far-thigh": [71, 222, 65, 106, 466, 780],
@@ -202,7 +203,8 @@ export function drawCharacter(
   back: CanvasRenderingContext2D,
   front: CanvasRenderingContext2D,
   sheet: CanvasImageSource,
-  wood: CanvasImageSource,
+  /** What the load is made of. Null when they carry nothing. */
+  wood: CanvasImageSource | null,
   pose: Pose,
 ) {
   const lean = toRadians(pose.lean);
@@ -249,7 +251,7 @@ export function drawCharacter(
   back.translate(rest.x, rest.y - pose.load.lift / POSE_SCALE);
   back.rotate(toRadians(pose.load.angle));
   back.scale(1 / POSE_SCALE, 1 / POSE_SCALE);
-  drawLoad(back, wood, pose.load.count);
+  if (wood) drawLoad(back, wood, pose.load.count);
   back.restore();
   drawArm(back, 1);
   drawLeg(0);

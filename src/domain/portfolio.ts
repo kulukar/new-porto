@@ -194,7 +194,6 @@ export interface PlaygroundContent {
   description: string;
   /** Only shown with reduced motion, when the shared painting stays on the sky. */
   meadow: ResponsiveImageSet;
-  characterSrc: string;
   experiments: readonly PlaygroundExperiment[];
 }
 

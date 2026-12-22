@@ -13,7 +13,7 @@ import {
   PARTS_SRC,
   type Pose,
   WOOD_SRC,
-} from "@/features/case-study/character";
+} from "@/features/character/rig";
 import { type CarriedPlank, Walker } from "@/features/case-study/walker";
 
 /** A section counts as reached once its top passes this share of the screen. */
