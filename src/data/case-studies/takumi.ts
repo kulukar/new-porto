@@ -123,4 +123,9 @@ export const takumiCaseStudy: CaseStudy = {
       body: "Open Sans for everything, a dark base, and one accent color per program, each with its hex code documented so the pages stay consistent when someone else updates them.",
     },
   ],
+  outcome: {
+    short: "Live, and still being updated.",
+    body: "The website is live and makes information easier to find for prospective students, current students, and campus staff. It keeps being updated, so it no longer matches these screens exactly.",
+    link: { label: "takumi.ac.id", href: "https://takumi.ac.id/" },
+  },
 };
