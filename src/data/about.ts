@@ -34,7 +34,7 @@ export const aboutContent: AboutContent = {
       ],
       kite: {
         src: "/images/about/kite-machvory.webp",
-        colors: ["#d8482f", "#fbe6c2"],
+        colors: ["#d8482f", "#f2b86b"],
       },
     },
     {
@@ -46,7 +46,7 @@ export const aboutContent: AboutContent = {
       caseStudies: [{ slug: "takumi", label: "Website redesign" }],
       kite: {
         src: "/images/about/kite-takumi.webp",
-        colors: ["#1f9a86", "#f6f0d8"],
+        colors: ["#1f9a86", "#cfe58f"],
       },
     },
     {
@@ -70,7 +70,7 @@ export const aboutContent: AboutContent = {
       caseStudies: [{ slug: "ilp", label: "Landing page" }],
       kite: {
         src: "/images/about/kite-ilp.webp",
-        colors: ["#7a55c7", "#bfe3f5"],
+        colors: ["#7a55c7", "#9fd3ee"],
       },
     },
   ],
