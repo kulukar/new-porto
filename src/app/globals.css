@@ -2001,6 +2001,14 @@ sakuga-tabs:not(:defined) {
   }
 }
 
+/* A phone on its side. A small bridge leaves room to read above it. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .case-page {
+    --bridge-height: 84px;
+    --bridge-water: 56px;
+  }
+}
+
 :root[data-daypart="night"] .case-page {
   --water-top: #2a4a80;
   --water-bottom: #10265c;
@@ -2143,6 +2151,17 @@ sakuga-tabs:not(:defined) {
   top: calc(var(--art-width) * -0.46 - 100dvh + var(--bridge-band) + 20px);
 }
 
+@media (max-height: 500px) and (orientation: landscape) {
+  .bridge-mist {
+    mask-image: linear-gradient(transparent, #000 48px);
+  }
+
+  .case-picture,
+  .case-pictures[data-count="2"] .case-picture {
+    --room: max(200px, 100svh - var(--bridge-band) - 40px);
+  }
+}
+
 .bridge-water {
   position: absolute;
   inset: 48% 0 0;
@@ -2174,10 +2193,19 @@ sakuga-tabs:not(:defined) {
 .bridge-cliff {
   position: absolute;
   top: 134px;
-  width: 1700px;
+  width: 2700px;
   height: 260px;
   margin-right: -20px;
-  background: url("/images/case-study/cliff.webp") 100% 0 / 900px 420px;
+  /* Every copy covers the ravine at the end of the next one, so wide screens
+     and small bridges show one long bank. */
+  --cliff: url("/images/case-study/cliff.webp");
+  background:
+    var(--cliff) right 0 top 0,
+    var(--cliff) right 650px top 0,
+    var(--cliff) right 1300px top 0,
+    var(--cliff) right 1950px top 0;
+  background-size: 900px 420px;
+  background-repeat: no-repeat;
   mask-image: linear-gradient(#000 45%, transparent 92%);
   /* The picture has a faint line on its last column. */
   clip-path: inset(0 8px 0 0);
