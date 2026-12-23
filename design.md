@@ -146,7 +146,7 @@ asset requires it.
 
 Use **Geist** as the primary UI typeface.
 
--   Geist: body copy, navigation, buttons, labels, metadata, project
+-   Geist: body copy, buttons, labels, metadata, project
     information.
 -   Geist Display (if available): large clean headings.
 -   Vois Rainy: optional decorative display accent only. It is not a UI
@@ -493,6 +493,10 @@ Use a multi-page structure with a clear route to the work.
 
 Keep navigation labels short and consistent. A resume link may be added
 as a secondary action if needed.
+
+The menu is set in Caveat Brush. The bottom bar is a wooden sign on two
+posts, in the same wood as the case study bridge, and a yellow clothespin
+marks the current page. Resume in the navbar is a small plank of that wood.
 
 ### Home
 

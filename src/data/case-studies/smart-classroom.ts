@@ -136,4 +136,8 @@ export const smartClassroomCaseStudy: CaseStudy = {
       body: "The style guide pairs DM Sans with IBM Plex Mono and keeps green as the main color. The full dashboard shows how far the readings go: power and performance, electrical output, gas analyzer, and thermal performance, each in its own block.",
     },
   ],
+  outcome: {
+    short: "In use on campus at Politeknik Negeri Semarang.",
+    body: "Students and lecturers at Politeknik Negeri Semarang use it on campus. Students get to see how a generator works, because they monitor it live on the web.",
+  },
 };

@@ -2,12 +2,16 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Container } from "@/components/ui/Container";
 import type { ActionLink, NavItem, SiteBrand } from "@/domain/navigation";
 import { cn } from "@/lib/cn";
 import { animateScrollTo } from "@/lib/smoothScroll";
+import { getVisibleElementById } from "@/lib/visibleElement";
+
+const DOCK_ITEM =
+  "relative h-full items-center gap-1.5 rounded-[5px] px-2.5 pb-1 text-lg whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-cream-50 max-[350px]:px-[7px] max-[350px]:text-base sm:px-4 sm:text-[21px]";
 
 interface NavbarProps {
   brand: SiteBrand;
@@ -86,11 +90,13 @@ export function Navbar({
   const [menuOpen, setMenuOpen] = useState(false);
   const [showBottomDock, setShowBottomDock] = useState(false);
   const [currentHref, setCurrentHref] = useState(activeHref);
+  const menuRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const isDarkHeader = tone === "dark";
 
   useEffect(() => {
     const updateScrollState = () => {
-      const heroEl = document.getElementById("hero");
+      const heroEl = getVisibleElementById("hero");
       const pastHero = heroEl
         ? heroEl.getBoundingClientRect().bottom <= 80
         : window.scrollY > 140;
@@ -107,7 +113,7 @@ export function Navbar({
       ];
 
       for (const section of sections) {
-        const el = document.getElementById(section.id);
+        const el = getVisibleElementById(section.id);
         if (el && el.getBoundingClientRect().top <= markerY) {
           setCurrentHref(section.href);
           return;
@@ -126,6 +132,30 @@ export function Navbar({
       window.removeEventListener("resize", updateScrollState);
     };
   }, [activeHref]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handlePointerDown = ({ target }: PointerEvent) => {
+      if (!(target instanceof Node)) return;
+      if (menuRef.current?.contains(target)) return;
+      // The button closes the menu itself.
+      if (menuButtonRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   function handleBackToTop() {
     animateScrollTo(0);
@@ -165,7 +195,7 @@ export function Navbar({
                         href={item.href}
                         aria-current={isActive ? "page" : undefined}
                         className={cn(
-                          "relative inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
+                          "relative inline-flex items-center rounded-full px-4 py-1 font-hand text-[19px] leading-7 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
                           isDarkHeader
                             ? cn(
                                 "focus-visible:outline-brand-600",
@@ -202,7 +232,7 @@ export function Navbar({
                                 damping: 32,
                               }}
                               aria-hidden="true"
-                              className="absolute inset-x-3 -bottom-0.5 h-[7px] text-ink-950/90"
+                              className="absolute inset-x-3 -bottom-1 h-[7px] text-ink-950/90"
                             >
                               <BrushUnderline />
                             </motion.span>
@@ -221,10 +251,10 @@ export function Navbar({
                 target={resumeAction.external ? "_blank" : undefined}
                 rel={resumeAction.external ? "noopener noreferrer" : undefined}
                 className={cn(
-                  "inline-flex min-h-[38px] items-center gap-1.5 px-[21px] text-sm font-medium transition-[background-color,scale] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97] motion-reduce:active:scale-100",
+                  "nav-wood nav-wood-button inline-flex min-h-[40px] items-center gap-1.5 px-5 pb-1 text-[19px] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97] motion-reduce:active:scale-100",
                   isDarkHeader
-                    ? "rounded-[10px] bg-brand-600 text-surface-0 hover:bg-brand-700 focus-visible:outline-brand-600"
-                    : "rounded-full bg-ink-950 text-cream-50 hover:bg-charcoal-800 focus-visible:outline-ink-950",
+                    ? "focus-visible:outline-surface-0"
+                    : "focus-visible:outline-ink-950",
                 )}
               >
                 <span>{resumeAction.label}</span>
@@ -234,6 +264,7 @@ export function Navbar({
           </div>
 
           <button
+            ref={menuButtonRef}
             type="button"
             className={cn(
               "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 md:hidden",
@@ -285,6 +316,7 @@ export function Navbar({
             >
               <Container>
                 <nav
+                  ref={menuRef}
                   id="mobile-navigation"
                   aria-label="Mobile navigation"
                   className={cn(
@@ -310,16 +342,16 @@ export function Navbar({
                             aria-current={isActive ? "page" : undefined}
                             onClick={() => setMenuOpen(false)}
                             className={cn(
-                              "flex items-center font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
+                              "flex items-center font-hand transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
                               isDarkHeader
                                 ? cn(
-                                    "min-h-11 rounded-xl px-3.5 text-sm focus-visible:outline-brand-600",
+                                    "min-h-11 rounded-xl px-3.5 text-lg focus-visible:outline-brand-600",
                                     isActive
                                       ? "bg-charcoal-800 text-surface-0"
                                       : "text-surface-0/80 hover:bg-charcoal-800/60",
                                   )
                                 : cn(
-                                    "min-h-14 text-lg focus-visible:outline-ink-950",
+                                    "min-h-14 text-[22px] focus-visible:outline-ink-950",
                                     isActive
                                       ? "text-ink-950"
                                       : "text-ink-950/60 hover:text-ink-950",
@@ -364,12 +396,7 @@ export function Navbar({
                             : undefined
                         }
                         onClick={() => setMenuOpen(false)}
-                        className={cn(
-                          "flex items-center justify-center gap-1.5 px-4 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
-                          isDarkHeader
-                            ? "min-h-11 rounded-xl bg-brand-600 text-sm text-surface-0 hover:bg-brand-700 focus-visible:outline-brand-600"
-                            : "min-h-12 rounded-full bg-ink-950 text-base text-cream-50 hover:bg-charcoal-800 focus-visible:outline-ink-950",
-                        )}
+                        className="nav-wood nav-wood-button nav-wood-wide flex min-h-12 items-center justify-center gap-1.5 px-4 pb-1 text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
                       >
                         <span>{resumeAction.label}</span>
                         <ExternalArrowIcon />
@@ -383,65 +410,57 @@ export function Navbar({
         </AnimatePresence>
       </header>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-2.5 sm:bottom-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-3.5 z-40 flex justify-center px-2 sm:bottom-5">
         <AnimatePresence>
           {showBottomDock && (
             <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 14, scale: 0.97 }}
+              initial={{ opacity: 0, y: 48 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 48 }}
               transition={{ type: "spring", stiffness: 380, damping: 28 }}
-              className="pointer-events-auto max-w-full rounded-full border border-white/15 bg-charcoal-950/92 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+              className="nav-sign pointer-events-auto relative isolate max-w-full"
             >
               <nav
                 aria-label="Floating bottom navigation"
-                className="flex items-center gap-1 overflow-x-auto sm:gap-1.5"
+                className="nav-wood flex h-[46px] items-center px-1.5 max-[350px]:px-0.5 sm:h-[50px] sm:px-2.5"
               >
-                <ul className="flex items-center gap-0.5 sm:gap-1">
+                <ul className="flex h-full items-center">
                   {navigation.map((item) => {
                     const isActive = item.href === currentHref;
 
                     return (
-                      <li key={item.label}>
+                      <li key={item.label} className="h-full">
                         <Link
                           href={item.href}
                           aria-current={isActive ? "page" : undefined}
                           className={cn(
-                            "relative inline-flex min-h-9 items-center rounded-full px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-9 sm:px-3.5 sm:text-sm",
-                            isActive
-                              ? "text-ink-950"
-                              : "text-surface-0/75 hover:bg-white/10 hover:text-surface-0",
+                            DOCK_ITEM,
+                            "inline-flex",
+                            isActive && "nav-wood-on",
                           )}
                         >
                           {isActive && (
                             <motion.span
-                              layoutId="bottom-dock-active-pill"
+                              layoutId="bottom-dock-active-peg"
                               transition={{
                                 type: "spring",
                                 stiffness: 420,
                                 damping: 32,
                               }}
                               aria-hidden="true"
-                              className="absolute inset-0 rounded-full bg-surface-0 shadow-[0_1px_4px_rgba(0,0,0,0.22)]"
-                            />
+                              className="absolute inset-x-0 -top-3 flex justify-center"
+                            >
+                              <span className="line-mark line-mark-on rotate-3" />
+                            </motion.span>
                           )}
-                          <span className="relative z-10">{item.label}</span>
-                          {isActive && (
-                            <span
-                              aria-hidden="true"
-                              className="relative z-10 ml-1.5 h-1.5 w-1.5 rounded-full bg-brand-600"
-                            />
-                          )}
+                          {item.label}
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
 
-                <span
-                  aria-hidden="true"
-                  className="mx-0.5 h-4 w-px shrink-0 bg-white/12 sm:mx-1"
-                />
+                <span aria-hidden="true" className="nav-wood-groove" />
 
                 {resumeAction && (
                   <a
@@ -450,24 +469,26 @@ export function Navbar({
                     rel={
                       resumeAction.external ? "noopener noreferrer" : undefined
                     }
-                    className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-surface-0 transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-0 sm:px-4 sm:text-sm"
+                    className={cn(DOCK_ITEM, "inline-flex")}
                   >
                     <span>{resumeAction.label}</span>
-                    <ExternalArrowIcon />
+                    <span className="hidden sm:inline">
+                      <ExternalArrowIcon />
+                    </span>
                   </a>
                 )}
 
-                <motion.button
+                <button
                   type="button"
                   onClick={handleBackToTop}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: "spring", stiffness: 420, damping: 28 }}
                   aria-label="Scroll back to top"
-                  className="hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 sm:inline-flex bg-white/8 text-surface-0 transition-colors duration-150 hover:border-white/35 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-0"
+                  className={cn(
+                    DOCK_ITEM,
+                    "hidden min-w-11 cursor-pointer justify-center sm:inline-flex",
+                  )}
                 >
                   <ArrowUpIcon />
-                </motion.button>
+                </button>
               </nav>
             </motion.div>
           )}

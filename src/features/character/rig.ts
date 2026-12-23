@@ -29,6 +29,8 @@ export interface Pose {
   feet: readonly [Foot, Foot];
   /** Where the hands reach for, near side first. */
   hands: readonly [Point, Point];
+  /** Hands held up in the air, near side first. The near one is behind the body. */
+  raised?: readonly [boolean, boolean];
   /** The planks on the far shoulder. */
   load: { count: number; angle: number; lift: number };
 }
@@ -52,7 +54,12 @@ const PARTS = {
   "far-upperarm": [316, 222, 72, 79, 202, 556],
   forearm: [392, 222, 60, 61, 174, 624],
   "far-forearm": [456, 222, 60, 61, 174, 624],
-  fist: [520, 222, 52, 47, 122, 674],
+  /** Seen from the back, thumb on top once the arm is mirrored. */
+  fist: [226, 336, 47, 43, 116, 682],
+  /** Seen from the side of the palm. */
+  "far-fist": [520, 222, 52, 47, 122, 674],
+  /** Held up, with the palm to the viewer. */
+  "raised-fist": [284, 336, 48, 57, 50, 190],
   shoe: [576, 222, 72, 44, 480, 1056],
   "far-shoe": [652, 222, 72, 44, 480, 1056],
 } as const;
@@ -78,6 +85,11 @@ const ANKLE: Point = { x: 524, y: 1066 };
 const ARM_TOP: Point = { x: 308, y: 592 };
 const ELBOW: Point = { x: 248, y: 668 };
 const HAND: Point = { x: 164, y: 722 };
+/** Of the raised fist: the wrist, and a point in the middle of the hand. */
+const WRIST: Point = { x: 127, y: 288 };
+const RAISED_HAND: Point = { x: 98, y: 240 };
+/** From the wrist to the hand, along the forearm. */
+const WRIST_LENGTH = 34;
 
 const getLength = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
 const getAngle = (a: Point, b: Point) => Math.atan2(b.y - a.y, b.x - a.x);
@@ -134,11 +146,20 @@ function drawPart(
   pivot: Point,
   at: Point,
   angle: number,
+  /** For a limb that bends the other way than in the art: the direction it has
+      there. It is mirrored across its own length. */
+  mirrored?: number,
 ) {
   const [left, top, width, height, x, y] = PARTS[name];
   context.save();
   context.translate(at.x, at.y);
-  context.rotate(angle);
+  if (mirrored === undefined) {
+    context.rotate(angle);
+  } else {
+    context.rotate(angle + mirrored);
+    context.scale(1, -1);
+    context.rotate(-mirrored);
+  }
   context.drawImage(
     sheet,
     left,
@@ -185,6 +206,18 @@ function drawLoad(
   }
 }
 
+/** Where the hand ends up for this pose. The arm is only so long. */
+export function getHand(pose: Pick<Pose, "hip" | "facing" | "lean" | "hands">, side: 0 | 1) {
+  const shoulder = getShoulder(pose, side);
+  const target = pose.hands[side];
+  const distance = getLength(shoulder, target);
+  const share = distance > ARM_REACH ? ARM_REACH / distance : 1;
+  return {
+    x: shoulder.x + (target.x - shoulder.x) * share,
+    y: shoulder.y + (target.y - shoulder.y) * share,
+  };
+}
+
 /** Where the far shoulder and the resting planks are for this pose. */
 export function getShoulder(pose: Pick<Pose, "hip" | "facing" | "lean">, side: 0 | 1) {
   const { x, y } = SHOULDERS[side];
@@ -197,7 +230,7 @@ export function getShoulder(pose: Pick<Pose, "hip" | "facing" | "lean">, side: 0
 
 /**
  * Draws one pose. The near arm goes on its own layer, because its hand holds
- * the handrail, which runs in front of the body.
+ * the handrail, which runs in front of the body. Both layers may be the same.
  */
 export function drawCharacter(
   back: CanvasRenderingContext2D,
@@ -231,15 +264,34 @@ export function drawCharacter(
   const drawArm = (context: CanvasRenderingContext2D, side: 0 | 1) => {
     const prefix = side === 1 ? "far-" : "";
     const start = onTorso(SHOULDERS[side]);
-    const { joint, end } = bend(start, toArt(pose.hands[side]), ARM, 1);
+    const isRaised = pose.raised?.[side] ?? false;
+    /** Behind the body the elbow hangs down, just as in the art. */
+    const isBehind = isRaised && side === 0;
+    const { joint, end } = bend(start, toArt(pose.hands[side]), ARM, isBehind ? -1 : 1);
     const upper = getAngle(start, joint);
-    const lower = getAngle(joint, end) - getAngle(ELBOW, HAND);
-    drawPart(context, sheet, `${prefix}upperarm`, ARM_TOP, start, upper - getAngle(ARM_TOP, ELBOW));
-    drawPart(context, sheet, `${prefix}forearm`, ELBOW, joint, lower);
-    drawPart(context, sheet, "fist", ELBOW, joint, lower);
+    const lower = getAngle(joint, end);
+    /** In the art this arm bends backward. Mirrored, the thumb is on top. */
+    const upperRest = getAngle(ARM_TOP, ELBOW);
+    const lowerRest = getAngle(ELBOW, HAND);
+    const mirror = (rest: number) => (isBehind ? undefined : rest);
+
+    if (isRaised) {
+      const wrist = {
+        x: end.x - Math.cos(lower) * WRIST_LENGTH,
+        y: end.y - Math.sin(lower) * WRIST_LENGTH,
+      };
+      const rest = getAngle(WRIST, RAISED_HAND);
+      drawPart(context, sheet, "raised-fist", WRIST, wrist, lower - rest, mirror(rest));
+    }
+    drawPart(context, sheet, `${prefix}upperarm`, ARM_TOP, start, upper - upperRest, mirror(upperRest));
+    drawPart(context, sheet, `${prefix}forearm`, ELBOW, joint, lower - lowerRest, mirror(lowerRest));
+    if (!isRaised) {
+      drawPart(context, sheet, `${prefix}fist`, ELBOW, joint, lower - lowerRest, lowerRest);
+    }
   };
 
-  for (const context of [back, front]) {
+  const layers = new Set([back, front]);
+  for (const context of layers) {
     context.save();
     context.translate(pose.hip.x, pose.hip.y);
     context.scale(pose.facing * pose.turn * POSE_SCALE, POSE_SCALE);
@@ -267,6 +319,5 @@ export function drawCharacter(
   drawPart(back, sheet, `head-${pose.face}`, NECK, neck, toRadians(pose.head));
   drawArm(front, 0);
 
-  back.restore();
-  front.restore();
+  for (const context of layers) context.restore();
 }

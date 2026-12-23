@@ -23,6 +23,7 @@ import {
 } from "@/features/home/components/HeroPetals";
 import { cn } from "@/lib/cn";
 import { DAYPART_PICK_EVENT, type Daypart } from "@/lib/daypart";
+import { isSplashPlaying, SPLASH_END_EVENT } from "@/lib/splash";
 
 interface CharacterBubbleProps {
   artwork: HeroArtwork;
@@ -49,6 +50,8 @@ function CharacterLight({ src }: { src: string }) {
 }
 
 const GREETING_DELAY_MS = 2300;
+/** After the splash the character is already there, so the wait is short. */
+const SPLASH_GREETING_DELAY_MS = 800;
 const MOOD_REACTION_DELAY_MS = 700;
 const SPOKEN_MS = 3200;
 /** How long the surprise lasts before the character talks. */
@@ -133,10 +136,23 @@ export function CharacterBubble({
   }, [thoughts.length]);
 
   useEffect(() => {
-    if (!hasGreeted) say(greeting, GREETING_DELAY_MS);
-    const greeted = window.setTimeout(() => {
-      hasGreeted = true;
-    }, GREETING_DELAY_MS);
+    let greeted = 0;
+    const greet = (delay: number) => {
+      if (hasGreeted) return;
+      say(greeting, delay);
+      greeted = window.setTimeout(() => {
+        hasGreeted = true;
+      }, delay);
+    };
+    const handleSplashEnd = () => {
+      hop();
+      greet(SPLASH_GREETING_DELAY_MS);
+    };
+    if (isSplashPlaying()) {
+      window.addEventListener(SPLASH_END_EVENT, handleSplashEnd, { once: true });
+    } else {
+      greet(GREETING_DELAY_MS);
+    }
 
     const handleDaypartPick = (event: Event) => {
       const daypart = (event as CustomEvent<Daypart>).detail;
@@ -149,8 +165,9 @@ export function CharacterBubble({
       window.clearTimeout(gaspTimer.current);
       clearSpokenTimers();
       window.removeEventListener(DAYPART_PICK_EVENT, handleDaypartPick);
+      window.removeEventListener(SPLASH_END_EVENT, handleSplashEnd);
     };
-  }, [clearSpokenTimers, greeting, moodReactions, say]);
+  }, [clearSpokenTimers, greeting, hop, moodReactions, say]);
 
   useEffect(() => {
     if (!isTalking) return;
@@ -231,7 +248,7 @@ export function CharacterBubble({
       />
       <div
         ref={rootRef}
-        className="pointer-events-auto absolute right-[7%] bottom-[5%] z-20 sm:bottom-[8%] lg:right-[9%] lg:bottom-[9%]"
+        className="hero-figure pointer-events-auto absolute right-[7%] bottom-[5%] z-20 sm:bottom-[8%] lg:right-[9%] lg:bottom-[9%]"
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse") setIsHovered(true);
         }}

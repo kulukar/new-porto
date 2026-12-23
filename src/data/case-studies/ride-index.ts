@@ -1,7 +1,7 @@
 import type { CaseStudy } from "@/domain/portfolio";
 
 export const rideIndexCaseStudy: CaseStudy = {
-  role: "UI/UX Designer & Frontend Developer",
+  role: "UI/UX Designer",
   platform: "Web dashboard",
   shot: {
     image: { path: "/projects/ride-index/shot", widths: [640, 1080, 1600] },
@@ -13,7 +13,7 @@ export const rideIndexCaseStudy: CaseStudy = {
   problem: "Three axes of vibration are a lot to read",
   context: [
     "Ride Index measures how comfortable a train ride is. A vibration sensor travels with the train between two stations, and the system turns its readings into a ride index score along the route.",
-    "Operators at KAI use it to find which trains and which stretches of track need attention. The data underneath is vibration on three axes, sampled over hundreds of kilometers, which is a lot to ask anyone to read directly.",
+    "It's meant to show operators at KAI which trains and which stretches of track need attention. The data underneath is vibration on three axes, sampled over hundreds of kilometers, which is a lot to ask anyone to read directly.",
   ],
   userGoal:
     "Understand the current condition of the locomotive and railway system through real-time data and visual insights.",
@@ -149,4 +149,8 @@ export const rideIndexCaseStudy: CaseStudy = {
       body: "The interpretation chart turns the run into kilometers per comfort level, from Just noticeable up to Extremely unpleasant. It answers the question operators actually ask: how much of this route needs work.",
     },
   ],
+  outcome: {
+    short: "Still in development for KAI.",
+    body: "It's still being developed for KAI, so it's too early to say what it changed.",
+  },
 };

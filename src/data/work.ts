@@ -135,8 +135,8 @@ export const selectedWorkContent: SelectedWorkContent = {
         "Train vibration readings became comfort scores in plain words, mapped along the route.",
       shortDescription:
         "Railway monitoring for KAI: a system overview, details for each locomotive, Ride Index readings, and a heatmap view.",
-      discipline: "UI/UX · Frontend",
-      contribution: "Design + frontend",
+      discipline: "UI/UX · Web Design",
+      contribution: "Design",
       client: "PT Machvory Digital Engineering",
       period: "Oct 2025 – Nov 2025",
       userFlowSrc: "/projects/ride-index/user-flow.webp",

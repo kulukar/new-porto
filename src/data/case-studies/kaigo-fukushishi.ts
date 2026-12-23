@@ -134,4 +134,8 @@ export const kaigoFukushishiCaseStudy: CaseStudy = {
       body: "One blue with a full tint and shade scale carries the brand, and red, orange, and green are kept for answer and progress states. The full set adds login with Apple and Google, sign up, the home screen with the next exam, the account page, and a learning report that shows progress per activity and a pass or fail result.",
     },
   ],
+  outcome: {
+    short: "A design for trainees at Minori, mainly Nagomi.",
+    body: "I designed it for trainees at Minori, mainly Nagomi, to make their assessments easier to work through. As far as I know, it stopped at the design stage.",
+  },
 };

@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: `Page not found — ${siteConfig.brand.name}`,
 };
 
+/** This page has no contact section, so Contact goes to the one on Home. */
+const navigation = siteConfig.navigation.map((item) =>
+  item.href.startsWith("#") ? { ...item, href: `/${item.href}` } : item,
+);
+
 const linkBase =
   "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 
@@ -17,7 +22,7 @@ export default function NotFound() {
     <div className="sakuga-on-dark relative flex min-h-screen flex-col bg-charcoal-950 text-surface-0">
       <Navbar
         brand={siteConfig.brand}
-        navigation={siteConfig.navigation}
+        navigation={navigation}
         resumeAction={siteConfig.resumeAction}
         activeHref=""
         tone="dark"

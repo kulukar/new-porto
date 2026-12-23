@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { cancelSmoothScroll } from "@/lib/smoothScroll";
+import { getVisibleElementById } from "@/lib/visibleElement";
 
 type CurtainPhase = "idle" | "covering" | "revealing";
 
@@ -29,6 +30,8 @@ export function PixelCurtainTransition() {
   const phaseRef = useRef<CurtainPhase>("idle");
   const prevPathnameRef = useRef(pathname);
   const pendingHashRef = useRef<string | null>(null);
+  /** Set by a click on a link, so Back and Forward keep their scroll position. */
+  const isLinkNavigationRef = useRef(false);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const revealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -84,6 +87,7 @@ export function PixelCurtainTransition() {
 
       setIris({ x: originX, y: originY, radius: coverRadius });
       pendingHashRef.current = url.hash || null;
+      isLinkNavigationRef.current = true;
       updatePhase("covering");
 
       const targetHref = `${url.pathname}${url.search}`;
@@ -129,14 +133,16 @@ export function PixelCurtainTransition() {
     cancelSmoothScroll();
     const targetHash = pendingHashRef.current;
     pendingHashRef.current = null;
+    const isLinkNavigation = isLinkNavigationRef.current;
+    isLinkNavigationRef.current = false;
 
     const syncTimer = setTimeout(() => {
       if (targetHash) {
-        const hashEl = document.getElementById(targetHash.slice(1));
+        const hashEl = getVisibleElementById(targetHash.slice(1));
         if (hashEl) {
           hashEl.scrollIntoView({ behavior: "instant", block: "start" });
         }
-      } else {
+      } else if (isLinkNavigation) {
         window.scrollTo({ top: 0, behavior: "instant" });
       }
 

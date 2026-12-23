@@ -66,4 +66,9 @@ export const ilpCaseStudy: CaseStudy = {
       ],
     },
   ],
+  outcome: {
+    short: "Live, with an easier way to sign up.",
+    body: "The website is live. It's there for students, and signing up is the main thing it made easier.",
+    link: { label: "ilp-cikarang.vercel.app", href: "https://ilp-cikarang.vercel.app/" },
+  },
 };
