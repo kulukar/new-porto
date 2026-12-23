@@ -1,7 +1,8 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+import { getSplashPhase, SPLASH_END_EVENT } from "@/lib/splash";
 
 const SECONDS_PER_LETTER = 0.042;
 const START_DELAY = 0.15;
@@ -11,6 +12,18 @@ let hasPlayed = false;
 /** Writes the headline word by word with a brush edge, once per page load. */
 export function HeroTitle({ title }: { title: string }) {
   const [isWritten, setIsWritten] = useState(() => hasPlayed);
+
+  useEffect(() => {
+    /** The splash brings the headline in, so it is not written again. */
+    function handleSplashEnd() {
+      if (getSplashPhase() !== "done") return;
+      hasPlayed = true;
+      setIsWritten(true);
+    }
+    window.addEventListener(SPLASH_END_EVENT, handleSplashEnd);
+    return () => window.removeEventListener(SPLASH_END_EVENT, handleSplashEnd);
+  }, []);
+
   const words = title.split(" ");
   const starts = words.map(
     (_, index) =>

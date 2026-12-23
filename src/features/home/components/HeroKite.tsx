@@ -3,6 +3,17 @@
 import Image from "next/image";
 import { type RefObject, useEffect, useRef } from "react";
 import type { HeroKiteSail } from "@/domain/portfolio";
+import {
+  getKiteRest,
+  getKiteSway,
+  getKiteWidth,
+  getTailPoint,
+  KITE_REST_TILT,
+  SAIL_CENTER,
+  TAIL_BOWS,
+  TAIL_PACE,
+} from "@/features/home/kite";
+import { SPLASH_END_EVENT } from "@/lib/splash";
 
 interface HeroKiteProps {
   sails: readonly HeroKiteSail[];
@@ -18,18 +29,8 @@ interface Point {
   y: number;
 }
 
-const BOWS = [0.34, 0.66, 0.98] as const;
 const TAIL_POINTS = 12;
 const LAUNCH_SECONDS = 1.9;
-const REST_TILT = -10;
-/** The middle and the lower tip of the sail, as a share of its height. */
-const SAIL_CENTER = 0.455;
-const SAIL_TIP = 0.952;
-/** Keeps the kite below the header. */
-const HEADER_SPACE = 92;
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
 const at = ({ x, y }: Point) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
 /** The kite in the character's hand. It slips away once `isLoose` is set. */
@@ -90,17 +91,12 @@ export function HeroKite({
       time += step;
       age += step;
 
-      const width = clamp(
-        Math.min(box.width * 0.062, box.height * 0.105),
-        46,
-        96,
-      );
-      const height = (width * 4) / 3;
+      const width = getKiteWidth(box);
       const isNarrow = box.width < 640;
       climb += ((state.isTugged ? 1 : 0) - climb) * (1 - Math.exp(-6 * step));
 
       let scale = 1;
-      let tilt = REST_TILT + Math.sin(time * 0.75) * 4 - climb * 7;
+      let tilt = KITE_REST_TILT + Math.sin(time * 0.75) * 4 - climb * 7;
 
       if (state.isLoose) {
         const pace = isNarrow ? 0.8 : 1;
@@ -112,22 +108,15 @@ export function HeroKite({
             Math.sin(age * 3.1) * 14,
         };
         scale = Math.max(0.4, 1 - age * 0.15);
-        tilt = REST_TILT - Math.min(age, 1) * 14 + Math.sin(age * 4.2) * 15;
+        tilt = KITE_REST_TILT - Math.min(age, 1) * 14 + Math.sin(age * 4.2) * 15;
       } else {
         const progress = isStill ? 1 : Math.min(1, age / LAUNCH_SECONDS);
         const rise = 1 - (1 - progress) ** 3;
-        const rest = {
-          x: hand.x - box.width * (isNarrow ? 0.09 : 0.155),
-          y: Math.max(
-            HEADER_SPACE + height * SAIL_CENTER,
-            hand.y - box.height * (isNarrow ? 0.3 : 0.38),
-          ),
-        };
-        const swayX = Math.sin(time * 0.62) * 7 + Math.sin(time * 1.13) * 3;
-        const swayY = Math.sin(time * 0.81 + 1) * 6 - climb * 16;
+        const rest = getKiteRest(box, hand);
+        const sway = getKiteSway(time);
         kite = {
-          x: hand.x + (rest.x - hand.x) * rise + swayX * rise,
-          y: hand.y + (rest.y - hand.y) * rise + swayY * rise,
+          x: hand.x + (rest.x - hand.x) * rise + sway.x * rise,
+          y: hand.y + (rest.y - hand.y) * rise + (sway.y - climb * 16) * rise,
         };
         scale = 0.25 + 0.75 * rise;
         tilt += (1 - rise) * 24;
@@ -135,7 +124,7 @@ export function HeroKite({
 
       const isGone =
         state.isLoose &&
-        (isStill || kite.x < -width * 2 || kite.y < -height * 2);
+        (isStill || kite.x < -width * 2 || kite.y < -width * 3);
       layer!.style.opacity = isGone ? "0" : "1";
       if (isGone) return;
 
@@ -172,28 +161,16 @@ export function HeroKite({
       }
       for (const path of strings) path.setAttribute("d", string);
 
-      const angle = (tilt * Math.PI) / 180;
-      const tip = (SAIL_TIP - SAIL_CENTER) * height * scale;
-      const length = width * 0.85 * scale;
-      const point = (share: number): Point => {
-        const wave = Math.sin(share * 5.5 - time * 2.4) - Math.sin(-time * 2.4);
-        return {
-          x:
-            kite.x -
-            Math.sin(angle) * tip +
-            (wave * width * 0.1 * scale - Math.sin(angle) * length * 0.5) *
-              share,
-          y: kite.y + Math.cos(angle) * tip + share * length,
-        };
-      };
+      const point = (share: number) =>
+        getTailPoint({ ...kite, width, tilt, scale }, time * TAIL_PACE, share);
       let tailPath = `M${at(point(0))}`;
       for (let index = 1; index <= TAIL_POINTS; index++) {
         tailPath += `L${at(point(index / TAIL_POINTS))}`;
       }
       tail.setAttribute("d", tailPath);
       bows.forEach((bow, index) => {
-        const here = point(BOWS[index]);
-        const before = point(BOWS[index] - 0.04);
+        const here = point(TAIL_BOWS[index]);
+        const before = point(TAIL_BOWS[index] - 0.04);
         const turn =
           (-Math.atan2(here.x - before.x, here.y - before.y) * 180) / Math.PI;
         bow.setAttribute(
@@ -217,7 +194,15 @@ export function HeroKite({
     });
     observer.observe(layer);
 
+    /** The splash hands its kite over exactly where this one starts. */
+    function takeOver() {
+      time = 0;
+      draw(0);
+    }
+    window.addEventListener(SPLASH_END_EVENT, takeOver);
+
     return () => {
+      window.removeEventListener(SPLASH_END_EVENT, takeOver);
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
@@ -241,7 +226,7 @@ export function HeroKite({
           strokeWidth="2.5"
           strokeLinecap="round"
         />
-        {BOWS.map((position, index) => (
+        {TAIL_BOWS.map((position, index) => (
           <path
             key={position}
             data-bow=""
