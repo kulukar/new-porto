@@ -52,7 +52,10 @@ const PARTS = {
   "far-upperarm": [316, 222, 72, 79, 202, 556],
   forearm: [392, 222, 60, 61, 174, 624],
   "far-forearm": [456, 222, 60, 61, 174, 624],
-  fist: [520, 222, 52, 47, 122, 674],
+  /** Seen from the back, thumb on top once the arm is mirrored. */
+  fist: [226, 336, 47, 43, 116, 682],
+  /** Seen from the side of the palm. */
+  "far-fist": [520, 222, 52, 47, 122, 674],
   shoe: [576, 222, 72, 44, 480, 1056],
   "far-shoe": [652, 222, 72, 44, 480, 1056],
 } as const;
@@ -134,11 +137,20 @@ function drawPart(
   pivot: Point,
   at: Point,
   angle: number,
+  /** For a limb that bends the other way than in the art: the direction it has
+      there. It is mirrored across its own length. */
+  mirrored?: number,
 ) {
   const [left, top, width, height, x, y] = PARTS[name];
   context.save();
   context.translate(at.x, at.y);
-  context.rotate(angle);
+  if (mirrored === undefined) {
+    context.rotate(angle);
+  } else {
+    context.rotate(angle + mirrored);
+    context.scale(1, -1);
+    context.rotate(-mirrored);
+  }
   context.drawImage(
     sheet,
     left,
@@ -233,10 +245,13 @@ export function drawCharacter(
     const start = onTorso(SHOULDERS[side]);
     const { joint, end } = bend(start, toArt(pose.hands[side]), ARM, 1);
     const upper = getAngle(start, joint);
-    const lower = getAngle(joint, end) - getAngle(ELBOW, HAND);
-    drawPart(context, sheet, `${prefix}upperarm`, ARM_TOP, start, upper - getAngle(ARM_TOP, ELBOW));
-    drawPart(context, sheet, `${prefix}forearm`, ELBOW, joint, lower);
-    drawPart(context, sheet, "fist", ELBOW, joint, lower);
+    const lower = getAngle(joint, end);
+    /** In the art this arm bends backward. Mirrored, the thumb is on top. */
+    const upperRest = getAngle(ARM_TOP, ELBOW);
+    const lowerRest = getAngle(ELBOW, HAND);
+    drawPart(context, sheet, `${prefix}upperarm`, ARM_TOP, start, upper - upperRest, upperRest);
+    drawPart(context, sheet, `${prefix}forearm`, ELBOW, joint, lower - lowerRest, lowerRest);
+    drawPart(context, sheet, `${prefix}fist`, ELBOW, joint, lower - lowerRest, lowerRest);
   };
 
   for (const context of [back, front]) {
