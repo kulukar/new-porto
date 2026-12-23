@@ -13,8 +13,8 @@ export const aboutContent: AboutContent = {
       id: "holink",
       company: "HoLink",
       role: "Product Designer",
-      period: "2026 to now",
-      note: "Digital products, from early research to the final UI.",
+      period: "Nov 2026 to now",
+      note: "Working on HoLink's SaaS product.",
       caseStudies: [],
       kite: {
         src: "/images/about/kite-holink.webp",
