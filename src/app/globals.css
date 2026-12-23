@@ -1617,25 +1617,26 @@ sakuga-tabs:not(:defined) {
 
 /* After dark the emblem in the middle of each sail is a small lantern. */
 [data-daypart="night"] .kite-sail img {
-  filter: brightness(0.78) saturate(0.9);
+  filter: sepia(0.18) brightness(0.92);
 }
 
+/* A lantern behind the paper, so the logo in front stays readable. */
 [data-daypart="night"] .kite-sail::after {
   content: "";
   position: absolute;
   top: 45%;
   left: 50%;
-  width: 120%;
+  z-index: -1;
+  width: 165%;
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgb(255 226 150 / 62%) 24%,
-    rgb(255 205 110 / 20%) 52%,
+    rgb(255 216 130 / 60%) 30%,
+    rgb(255 205 110 / 18%) 64%,
     transparent
   );
-  mix-blend-mode: screen;
 }
 
 .kite-flyer {
