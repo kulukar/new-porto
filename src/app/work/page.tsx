@@ -42,7 +42,7 @@ export default function WorkPage() {
       <main className="work-scene line-scene relative isolate flex-1 pt-26 pb-80 md:pt-32 md:pb-96">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+          className="line-paintings pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
           {PAINTINGS.map(({ id, className }) => (
             <VariantImage
@@ -51,7 +51,7 @@ export default function WorkPage() {
               alt=""
               fill
               sizes="(max-width: 767px) 180vw, 100vw"
-              className={cn("object-cover object-[50%_30%]", className)}
+              className={cn("line-painting object-cover", className)}
             />
           ))}
           <div className="work-sky-bottom absolute inset-x-0 bottom-0 h-60" />

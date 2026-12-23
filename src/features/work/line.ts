@@ -33,7 +33,7 @@ export function getColumn(index: number, { columns }: Line) {
 export const getShare = ({ width, height }: Pick<ProjectShot, "width" | "height">) =>
   Math.min(1, width / height / WIDEST_RATIO);
 
-export type HungShot = Pick<ProjectShot, "width" | "height" | "kind">;
+type HungShot = Pick<ProjectShot, "width" | "height" | "kind">;
 
 /** The drop and tilt that put both outer pegs on the rope. */
 function hang(index: number, shot: HungShot, line: Line) {
@@ -60,30 +60,4 @@ export function getHangStyle(index: number, shot: HungShot) {
     "--tilt-3": wide.tilt,
     "--share": `${(getShare(shot) * 100).toFixed(2)}%`,
   };
-}
-
-/** Where something stands in front of a sheet, as shares of the sheet's width. */
-export interface Spot {
-  left: number;
-  top: number;
-  width: number;
-}
-
-/**
- * How high the rope is at a point of that spot, measured from the spot's top.
- * Both the point and the answer are shares of the spot's width.
- */
-export function getRopeAbove(
-  index: number,
-  shot: HungShot,
-  line: Line,
-  spot: Spot,
-  x: number,
-) {
-  const { left, width } = getColumn(index, line);
-  const sheet = width * getShare(shot);
-  const sheetLeft = left + (width - sheet) / 2;
-  const rope = ropeY(sheetLeft + (spot.left + x * spot.width) * sheet, line);
-  const { drop } = hang(index, shot, line);
-  return ((rope - Number(drop)) / sheet - spot.top) / spot.width;
 }
