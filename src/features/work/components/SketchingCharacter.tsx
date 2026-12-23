@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import {
   ANKLE_HEIGHT,
   HIP_HEIGHT,
@@ -8,12 +8,24 @@ import {
   type Point,
   drawCharacter,
 } from "@/features/character/rig";
+import { RopeStrokes } from "@/features/work/components/LineParts";
+import {
+  type HungShot,
+  type Line,
+  PHONE_LINE,
+  type Spot,
+  WIDE_LINE,
+  getRopeAbove,
+} from "@/features/work/line";
 import { cn } from "@/lib/cn";
 
 const WIDTH = 170;
 const HEIGHT = 210;
 const HIP: Point = { x: 96, y: 143 };
 const GROUND = HIP.y + HIP_HEIGHT - ANKLE_HEIGHT;
+const SOLES = GROUND + ANKLE_HEIGHT;
+/** The ropes of the plank, on both sides of their feet. */
+const PLANK_ROPES = [68, 128] as const;
 
 /** From the fist to the point of the pencil. */
 const PENCIL_ANGLE = -2.55;
@@ -97,8 +109,67 @@ function drawPencil(context: CanvasRenderingContext2D, hand: Point) {
   context.restore();
 }
 
-/** The character in front of a sheet, putting lines on it with a pencil. */
-export function SketchingCharacter({ className }: { className?: string }) {
+/**
+ * A plank that hangs from the same rope as the sheets. The painting behind it
+ * moves with the screen size, so there is never a fixed spot of grass to stand on.
+ */
+function HangingPlank({
+  tops,
+  className,
+}: {
+  tops: readonly number[];
+  className?: string;
+}) {
+  const [left, right] = PLANK_ROPES;
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      fill="none"
+      className={cn(
+        "line-rope absolute inset-0 h-full w-full overflow-visible",
+        className,
+      )}
+    >
+      {PLANK_ROPES.map((x, index) => (
+        <g key={x}>
+          <RopeStrokes d={`M${x} ${tops[index].toFixed(2)}V${SOLES + 5}`} />
+          <ellipse cx={x} cy={tops[index]} rx="2.6" ry="3" fill="#b48a55" stroke="#6b4c2c" />
+        </g>
+      ))}
+      <path
+        d={`M${left - 7} ${SOLES - 4}H${right + 7}L${right + 10} ${SOLES + 2}H${left - 10}Z`}
+        fill="#d9ab6c"
+      />
+      <path
+        d={`M${left - 10} ${SOLES + 2}H${right + 10}V${SOLES + 8}H${left - 10}Z`}
+        fill="#a8743c"
+      />
+      <path
+        d={`M${left - 4} ${SOLES + 5}H${left + 24}M${left + 34} ${SOLES + 4.4}H${right - 2}`}
+        stroke="#8a5a2b"
+        strokeWidth="0.8"
+      />
+      <ellipse cx={HIP.x} cy={SOLES - 1} rx="24" ry="2.4" fill="#5a3a1c" opacity="0.4" />
+      {PLANK_ROPES.map((x) => (
+        <RopeStrokes key={x} d={`M${x} ${SOLES - 2}V${SOLES + 9}`} />
+      ))}
+    </svg>
+  );
+}
+
+/** The character on a plank in front of a sheet, putting lines on it with a pencil. */
+export function SketchingCharacter({
+  index,
+  shot,
+  phone,
+  wide,
+}: {
+  index: number;
+  shot: HungShot;
+  phone: Spot;
+  wide: Spot;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -155,22 +226,6 @@ export function SketchingCharacter({ className }: { className?: string }) {
       });
       context.globalAlpha = 1;
 
-      // Their shadow on the grass, softer toward the edge.
-      context.fillStyle = "rgb(20 40 20 / 0.12)";
-      for (const radius of [44, 38, 31]) {
-        context.beginPath();
-        context.ellipse(
-          HIP.x,
-          GROUND + ANKLE_HEIGHT - 1,
-          radius,
-          radius * 0.13,
-          0,
-          0,
-          Math.PI * 2,
-        );
-        context.fill();
-      }
-
       const point = onSheet(tip);
       const hand = { x: point.x - TIP.x, y: point.y - TIP.y };
       drawPencil(context, hand);
@@ -186,7 +241,8 @@ export function SketchingCharacter({ className }: { className?: string }) {
           { x: HIP.x + 9, y: GROUND, angle: 0 },
           { x: HIP.x - 9, y: GROUND, angle: 0 },
         ],
-        hands: [{ x: HIP.x + 30, y: HIP.y - 8 }, hand],
+        // The free hand holds on to the rope.
+        hands: [{ x: PLANK_ROPES[1], y: HIP.y - 12 }, hand],
         load: { count: 0, angle: 0, lift: 0 },
       });
       context.setTransform(1, 0, 0, 1, 0, 0);
@@ -231,12 +287,36 @@ export function SketchingCharacter({ className }: { className?: string }) {
     };
   }, []);
 
+  const getTops = (line: Line, spot: Spot) =>
+    PLANK_ROPES.map(
+      (x) => getRopeAbove(index, shot, line, spot, x / WIDTH) * WIDTH,
+    );
+  const percent = (share: number) => `${(share * 100).toFixed(2)}%`;
+  // Offsets from the top are measured in the height of the sheet.
+  const toTop = ({ top }: Spot) => percent((top * shot.width) / shot.height);
+
   return (
-    <canvas
-      ref={canvasRef}
+    <div
       aria-hidden="true"
-      className={cn("pointer-events-none", className)}
-      style={{ aspectRatio: `${WIDTH} / ${HEIGHT}` }}
-    />
+      className="pointer-events-none absolute top-(--top) left-(--left) w-(--width) md:top-(--top-md) md:left-(--left-md) md:w-(--width-md)"
+      style={
+        {
+          aspectRatio: `${WIDTH} / ${HEIGHT}`,
+          "--top": toTop(phone),
+          "--left": percent(phone.left),
+          "--width": percent(phone.width),
+          "--top-md": toTop(wide),
+          "--left-md": percent(wide.left),
+          "--width-md": percent(wide.width),
+        } as CSSProperties
+      }
+    >
+      <HangingPlank tops={getTops(PHONE_LINE, phone)} className="md:hidden" />
+      <HangingPlank
+        tops={getTops(WIDE_LINE, wide)}
+        className="hidden md:block"
+      />
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+    </div>
   );
 }

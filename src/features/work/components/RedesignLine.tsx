@@ -69,7 +69,12 @@ function SoonSheet({
       }
       companion={
         isBeingDrawn && (
-          <SketchingCharacter className="absolute top-[16%] left-[60%] w-[88%] md:top-[35%] md:left-[66%] md:w-[62%]" />
+          <SketchingCharacter
+            index={index}
+            shot={SHEET}
+            phone={{ left: 0.6, top: 0.107, width: 0.88 }}
+            wide={{ left: 0.66, top: 0.233, width: 0.62 }}
+          />
         )
       }
     >
