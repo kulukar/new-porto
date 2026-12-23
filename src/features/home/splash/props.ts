@@ -258,9 +258,10 @@ export function drawShout(context: Context, shout: Shout) {
       bubbleHeight,
       bubbleHeight * 0.46,
     );
-    context.moveTo(tail - 9, -3);
+    /** Clockwise like the bubble, or the overlap would become a hole. */
+    context.moveTo(tail + 9, -3);
     context.lineTo(tail - 3, size * 0.55);
-    context.lineTo(tail + 9, -3);
+    context.lineTo(tail - 9, -3);
     context.closePath();
   };
   context.translate(0, 4);
