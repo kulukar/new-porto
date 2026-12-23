@@ -27,9 +27,26 @@ function Words({ children, className }: { children: ReactNode; className?: strin
   );
 }
 
+type OutcomeLink = NonNullable<NonNullable<CaseStudy["outcome"]>["link"]>;
+
+function LiveLink({ link }: { link: OutcomeLink }) {
+  return (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="-my-3 inline-block py-3 font-medium whitespace-nowrap underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--work-text)"
+    >
+      {link.label} <span aria-hidden="true">↗</span>
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  );
+}
+
 function Facts({ project, caseStudy }: { project: ProjectSlot; caseStudy: CaseStudy }) {
+  const { outcome } = caseStudy;
   const facts = [
-    { label: "Where it ended up", value: caseStudy.outcome?.short, isWide: true },
+    { label: "Where it ended up", value: outcome?.short, link: outcome?.link, isWide: true },
     { label: "My part", value: caseStudy.role },
     { label: "Client", value: project.client },
     { label: "Timeline", value: project.period },
@@ -38,10 +55,18 @@ function Facts({ project, caseStudy }: { project: ProjectSlot; caseStudy: CaseSt
 
   return (
     <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-base leading-snug">
-      {facts.map(({ label, value, isWide }) => (
+      {facts.map(({ label, value, link, isWide }) => (
         <div key={label} className={cn(isWide && "col-span-2")}>
           <dt className="text-sm text-(--work-muted)">{label}</dt>
-          <dd className="font-medium">{value}</dd>
+          <dd className="font-medium">
+            {value}
+            {link && (
+              <>
+                {" "}
+                <LiveLink link={link} />
+              </>
+            )}
+          </dd>
         </div>
       ))}
     </dl>
@@ -208,6 +233,11 @@ export function CaseStudyArrival({ caseStudy }: { caseStudy: CaseStudy }) {
                 Where it ended up
               </h2>
               <p className="mt-4 text-xl leading-relaxed text-pretty">{outcome.body}</p>
+              {outcome.link && (
+                <p className="mt-4 text-lg">
+                  <LiveLink link={outcome.link} />
+                </p>
+              )}
             </Words>
           </section>
         )}

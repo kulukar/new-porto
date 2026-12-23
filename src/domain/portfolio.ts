@@ -113,7 +113,12 @@ export interface CaseStudy {
   visualSystem?: CaseStudyVisualSystem;
   screens?: readonly CaseStudyScreen[];
   /** Only what is known for sure. Leave it out otherwise. */
-  outcome?: { short: string; body: string };
+  outcome?: {
+    short: string;
+    body: string;
+    /** The live product, when anyone can open it. */
+    link?: { label: string; href: string };
+  };
   redesign?: CaseStudyRedesign;
 }
 
