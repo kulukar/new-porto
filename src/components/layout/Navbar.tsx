@@ -2,12 +2,13 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Container } from "@/components/ui/Container";
 import type { ActionLink, NavItem, SiteBrand } from "@/domain/navigation";
 import { cn } from "@/lib/cn";
 import { animateScrollTo } from "@/lib/smoothScroll";
+import { getVisibleElementById } from "@/lib/visibleElement";
 
 interface NavbarProps {
   brand: SiteBrand;
@@ -86,11 +87,13 @@ export function Navbar({
   const [menuOpen, setMenuOpen] = useState(false);
   const [showBottomDock, setShowBottomDock] = useState(false);
   const [currentHref, setCurrentHref] = useState(activeHref);
+  const menuRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const isDarkHeader = tone === "dark";
 
   useEffect(() => {
     const updateScrollState = () => {
-      const heroEl = document.getElementById("hero");
+      const heroEl = getVisibleElementById("hero");
       const pastHero = heroEl
         ? heroEl.getBoundingClientRect().bottom <= 80
         : window.scrollY > 140;
@@ -107,7 +110,7 @@ export function Navbar({
       ];
 
       for (const section of sections) {
-        const el = document.getElementById(section.id);
+        const el = getVisibleElementById(section.id);
         if (el && el.getBoundingClientRect().top <= markerY) {
           setCurrentHref(section.href);
           return;
@@ -126,6 +129,30 @@ export function Navbar({
       window.removeEventListener("resize", updateScrollState);
     };
   }, [activeHref]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handlePointerDown = ({ target }: PointerEvent) => {
+      if (!(target instanceof Node)) return;
+      if (menuRef.current?.contains(target)) return;
+      // The button closes the menu itself.
+      if (menuButtonRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   function handleBackToTop() {
     animateScrollTo(0);
@@ -234,6 +261,7 @@ export function Navbar({
           </div>
 
           <button
+            ref={menuButtonRef}
             type="button"
             className={cn(
               "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border backdrop-blur-md transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 md:hidden",
@@ -285,6 +313,7 @@ export function Navbar({
             >
               <Container>
                 <nav
+                  ref={menuRef}
                   id="mobile-navigation"
                   aria-label="Mobile navigation"
                   className={cn(
@@ -407,7 +436,7 @@ export function Navbar({
                           href={item.href}
                           aria-current={isActive ? "page" : undefined}
                           className={cn(
-                            "relative inline-flex min-h-9 items-center rounded-full px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-9 sm:px-3.5 sm:text-sm",
+                            "relative inline-flex min-h-9 items-center rounded-full px-2.5 py-1.5 text-xs max-[350px]:px-1.5 font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 sm:min-h-9 sm:px-3.5 sm:text-sm",
                             isActive
                               ? "text-ink-950"
                               : "text-surface-0/75 hover:bg-white/10 hover:text-surface-0",
@@ -429,7 +458,7 @@ export function Navbar({
                           {isActive && (
                             <span
                               aria-hidden="true"
-                              className="relative z-10 ml-1.5 h-1.5 w-1.5 rounded-full bg-brand-600"
+                              className="relative z-10 ml-1.5 h-1.5 w-1.5 rounded-full bg-brand-600 max-[380px]:hidden"
                             />
                           )}
                         </Link>
@@ -453,7 +482,9 @@ export function Navbar({
                     className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-medium whitespace-nowrap text-surface-0 transition-colors duration-150 hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-surface-0 sm:px-4 sm:text-sm"
                   >
                     <span>{resumeAction.label}</span>
-                    <ExternalArrowIcon />
+                    <span className="max-[380px]:hidden">
+                      <ExternalArrowIcon />
+                    </span>
                   </a>
                 )}
 

@@ -153,14 +153,13 @@ export function ProjectLine({
           </ul>
           <button
             type="button"
-            aria-pressed={stopped}
             onClick={() => setStopped((current) => !current)}
             className={cn(
               "h-11 cursor-pointer text-sm font-medium text-(--work-muted) underline underline-offset-4 hover:text-(--work-text)",
               FOCUS_RING,
             )}
           >
-            Stop the wind
+            {stopped ? "Start the wind" : "Stop the wind"}
           </button>
         </div>
       </LineWords>

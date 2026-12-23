@@ -6,6 +6,7 @@ import {
   destroySmoothScroll,
   startSmoothScroll,
 } from "@/lib/smoothScroll";
+import { getVisibleElementById } from "@/lib/visibleElement";
 
 export function SmoothScroll() {
   useEffect(() => {
@@ -37,7 +38,7 @@ export function SmoothScroll() {
         return;
       }
 
-      const sectionEl = document.getElementById(url.hash.slice(1));
+      const sectionEl = getVisibleElementById(url.hash.slice(1));
       if (!sectionEl) return;
 
       event.preventDefault();
