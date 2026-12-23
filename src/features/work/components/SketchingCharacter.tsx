@@ -156,20 +156,16 @@ export function SketchingCharacter({ className }: { className?: string }) {
       context.globalAlpha = 1;
 
       // Their shadow on the grass, softer toward the edge.
-      context.fillStyle = "rgb(20 40 20 / 0.12)";
-      for (const radius of [44, 38, 31]) {
-        context.beginPath();
-        context.ellipse(
-          HIP.x,
-          GROUND + ANKLE_HEIGHT - 1,
-          radius,
-          radius * 0.13,
-          0,
-          0,
-          Math.PI * 2,
-        );
-        context.fill();
-      }
+      context.save();
+      context.translate(HIP.x, GROUND + ANKLE_HEIGHT - 1);
+      context.scale(1, 0.15);
+      const shadow = context.createRadialGradient(0, 0, 8, 0, 0, 46);
+      shadow.addColorStop(0, "rgb(6 16 12 / 0.6)");
+      shadow.addColorStop(0.5, "rgb(6 16 12 / 0.3)");
+      shadow.addColorStop(1, "rgb(6 16 12 / 0)");
+      context.fillStyle = shadow;
+      context.fillRect(-46, -46, 92, 92);
+      context.restore();
 
       const point = onSheet(tip);
       const hand = { x: point.x - TIP.x, y: point.y - TIP.y };

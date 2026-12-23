@@ -964,6 +964,27 @@ body {
 
 /* The Work page hangs its projects on two lines over the meadow. On a still line
    the drops and tilts come from features/work/line.ts, in cqw of its width. */
+/* The character by the last sheet stands on the painted hill. The painting is
+   placed so that the edge of its grass always passes behind their legs, at any
+   screen size, as far as the painting still fills the page. */
+.line-paintings {
+  container-type: size;
+}
+
+.line-painting {
+  /* From their soles to the bottom, and how far up the hill goes on behind them. */
+  --below: 442px;
+  --hill: calc(var(--below) + 3cqw);
+  /* As object-fit: cover makes it, for a painting of 1536 by 2730. */
+  --painted: max(177.8cqw, 100cqh);
+  object-position: 50%
+    clamp(
+      100cqh - var(--painted),
+      100cqh - var(--hill) - 0.575 * var(--painted),
+      0px
+    );
+}
+
 .line-painting-dusk {
   mask-image: linear-gradient(to top, #000 190px, transparent 400px);
 }
