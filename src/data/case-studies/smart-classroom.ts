@@ -184,5 +184,18 @@ export const smartClassroomCaseStudy: CaseStudy = {
         },
       },
     ],
+    demo: {
+      src: "/demos/genset-lab/index.html",
+      title: "Genset Lab demo",
+      heading: "Go on, press the red button",
+      body: "This one really runs. Change the speed, pull the emergency stop, then open Playback and replay a run. The data is made up, so nothing can break.",
+      poster: {
+        image: { path: "/projects/smart-classroom/proof-new-engine", widths: [640, 1200] },
+        width: 728,
+        height: 612,
+        alt: "",
+        kind: "window",
+      },
+    },
   },
 };

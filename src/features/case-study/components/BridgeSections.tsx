@@ -198,6 +198,14 @@ function Redesign({ redesign }: { redesign: CaseStudyRedesign }) {
           {redesign.heading}
         </h2>
         <p className={cn("mt-4", BODY)}>{redesign.intro}</p>
+        {redesign.demo && (
+          <a
+            href="#demo"
+            className="nav-wood nav-wood-button mt-6 inline-flex min-h-13 items-center gap-2 px-6 pb-1 text-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--work-text)"
+          >
+            Try the demo <span aria-hidden="true">↓</span>
+          </a>
+        )}
       </Words>
       <div className="mt-8 grid items-start gap-8 md:grid-cols-2 lg:gap-12">
         <Picture picture={redesign.before} className="case-picture-free" />

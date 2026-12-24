@@ -230,6 +230,7 @@ export const selectedWorkContent: SelectedWorkContent = {
         summary:
           "Smart Classroom again, with the generator itself in the middle: every reading points at the part it comes from.",
         href: "/work/smart-classroom#redesign",
+        hasDemo: true,
         shot: {
           image: {
             path: "/projects/smart-classroom/hang-redesign",

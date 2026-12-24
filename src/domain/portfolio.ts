@@ -77,12 +77,23 @@ export interface CaseStudyDecision {
 }
 
 /** Work done on the same product after the project ended. */
+/** A working copy of the design, served from public/demos. */
+export interface CaseStudyDemo {
+  src: string;
+  title: string;
+  heading: string;
+  body: string;
+  /** Stands in for the demo on small screens, where it opens full screen. */
+  poster: CaseStudyPicture;
+}
+
 export interface CaseStudyRedesign {
   heading: string;
   intro: string;
   before: CaseStudyPicture;
   after: CaseStudyPicture;
   points: readonly { title: string; body: string; picture: CaseStudyPicture }[];
+  demo?: CaseStudyDemo;
 }
 
 export interface CaseStudyScreen {
@@ -161,6 +172,7 @@ export interface RedesignSlot {
   title: string;
   summary: string;
   href: string;
+  hasDemo?: boolean;
   shot: ProjectShot;
 }
 
