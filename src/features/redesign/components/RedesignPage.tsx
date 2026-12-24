@@ -81,7 +81,7 @@ export function RedesignPage({
   return (
     <main className={cn("min-h-svh overflow-x-clip pb-16 md:pb-24", className)}>
       <div id="stage">{stage}</div>
-      <FloatingBack href={project.href} label={project.title} />
+      <FloatingBack />
 
       <section aria-label="What changed" className={cn(EDGE, "pt-24 md:pt-36")}>
         {points.map(({ title: heading, body, picture }) => (
