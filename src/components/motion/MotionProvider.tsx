@@ -2,6 +2,7 @@
 
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
+import { CursorTail } from "@/components/motion/CursorTail";
 import { PixelCurtainTransition } from "@/components/motion/PixelCurtainTransition";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 
@@ -15,6 +16,7 @@ export function MotionProvider({ children }: MotionProviderProps) {
       <SmoothScroll />
       <PixelCurtainTransition />
       {children}
+      <CursorTail />
     </MotionConfig>
   );
 }
