@@ -44,6 +44,68 @@
 
 }
 
+/* The mouse pointer is a small kite. CursorTail adds its swaying tail. */
+:root {
+  --cursor-normal: auto;
+  --cursor-link: pointer;
+  --cursor-drag: grab;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --cursor-normal: url("/images/cursor/kite-normal.png") 2 2, auto;
+    --cursor-link: url("/images/cursor/kite-link.png") 2 2, pointer;
+    --cursor-drag: url("/images/cursor/kite-drag.png") 2 5, grab;
+  }
+
+  @supports (cursor: image-set(url("a.png") 1x) 2 2, auto) {
+    :root {
+      --cursor-normal: image-set(
+          url("/images/cursor/kite-normal.png") 1x,
+          url("/images/cursor/kite-normal-2x.png") 2x
+        )
+        2 2, auto;
+      --cursor-link: image-set(
+          url("/images/cursor/kite-link.png") 1x,
+          url("/images/cursor/kite-link-2x.png") 2x
+        )
+        2 2, pointer;
+      --cursor-drag: image-set(
+          url("/images/cursor/kite-drag.png") 1x,
+          url("/images/cursor/kite-drag-2x.png") 2x
+        )
+        2 5, grab;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    cursor: var(--cursor-normal);
+  }
+
+  a[href],
+  button:not(:disabled) {
+    cursor: var(--cursor-link);
+  }
+
+  button:disabled,
+  label {
+    cursor: var(--cursor-normal);
+  }
+}
+
+/* Outside the layers, so they win over Tailwind's own utilities. */
+.cursor-pointer,
+.cursor-zoom-in {
+  cursor: var(--cursor-link);
+}
+
+.cursor-grab,
+.active\:cursor-grabbing:active {
+  cursor: var(--cursor-drag);
+}
+
 body {
   background: var(--color-surface-0);
   color: var(--color-ink-950);
@@ -746,7 +808,7 @@ body {
   color: #111318;
   font-size: 18px;
   line-height: 1.2;
-  cursor: pointer;
+  cursor: var(--cursor-link);
   transition: opacity 300ms ease-out;
 }
 
@@ -1109,17 +1171,17 @@ body {
     translate: -50% 0;
     padding-top: 16px;
     overflow-x: clip;
-    cursor: grab;
+    cursor: var(--cursor-drag);
     touch-action: pan-y;
     user-select: none;
   }
 
   .wind-line[data-dragging="true"] {
-    cursor: grabbing;
+    cursor: var(--cursor-drag);
   }
 
   .wind-line[data-dragging="true"] a {
-    cursor: grabbing;
+    cursor: var(--cursor-drag);
   }
 
   .wind-line > ul {
@@ -1264,7 +1326,7 @@ body {
   left: calc(var(--u) * 102);
   width: calc(var(--u) * 108);
   height: calc(var(--u) * 164);
-  cursor: pointer;
+  cursor: var(--cursor-link);
   border-radius: calc(var(--u) * 12);
 }
 
@@ -2513,7 +2575,7 @@ sakuga-tabs:not(:defined) {
   position: absolute;
   top: -176px;
   left: -42px;
-  cursor: pointer;
+  cursor: var(--cursor-link);
   pointer-events: auto;
 }
 
@@ -2634,7 +2696,7 @@ sakuga-tabs:not(:defined) {
   gap: 1.25rem;
   width: fit-content;
   border-radius: 999px;
-  cursor: pointer;
+  cursor: var(--cursor-link);
   font-size: 1.3125rem;
   font-weight: 600;
 }
@@ -2671,15 +2733,15 @@ sakuga-tabs:not(:defined) {
   appearance: none;
   background: linear-gradient(90deg, #141817 var(--at), #cdd3d0 var(--at)) center / 100% 4px
     no-repeat;
-  cursor: grab;
+  cursor: var(--cursor-drag);
 }
 
 .genset-speed:active {
-  cursor: grabbing;
+  cursor: var(--cursor-drag);
 }
 
 .genset-speed:disabled {
-  cursor: default;
+  cursor: var(--cursor-normal);
 }
 
 .genset-speed:focus-visible {
@@ -2745,7 +2807,7 @@ sakuga-tabs:not(:defined) {
   aspect-ratio: 1;
   border: 3px solid rgb(255 255 255 / 75%);
   border-radius: 50%;
-  cursor: pointer;
+  cursor: var(--cursor-link);
   transform: translate(-50%, -50%);
   transition:
     border-color 0.2s,
@@ -2946,7 +3008,7 @@ sakuga-tabs:not(:defined) {
 .demo-back {
   gap: 0.5rem;
   padding-inline: 1.375rem;
-  cursor: pointer;
+  cursor: var(--cursor-link);
 }
 
 .demo-back:hover,
