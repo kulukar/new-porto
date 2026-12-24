@@ -210,10 +210,10 @@ export const selectedWorkContent: SelectedWorkContent = {
     description: "Made on my own, with sample data.",
     items: [
       {
-        title: "Ground Detector",
+        title: "Ground Fault Monitor",
         summary:
-          "The locomotive became the interface: every motor sits on its own wheel, and every fault gets an owner.",
-        href: "/work/ground-detector#redesign",
+          "Ground Detector again, with the locomotive as the interface: every motor sits on its own wheel.",
+        href: "/redesigns/ground-fault-monitor",
         shot: {
           image: {
             path: "/projects/ground-detector/hang-redesign",
@@ -229,8 +229,7 @@ export const selectedWorkContent: SelectedWorkContent = {
         title: "Genset Lab",
         summary:
           "Smart Classroom again, with the generator itself in the middle: every reading points at the part it comes from.",
-        href: "/work/smart-classroom#redesign",
-        hasDemo: true,
+        href: "/redesigns/genset-lab",
         shot: {
           image: {
             path: "/projects/smart-classroom/hang-redesign",

@@ -7,7 +7,6 @@ import type {
   CaseStudyVisualSystem,
   ProjectSlot,
 } from "@/domain/portfolio";
-import { LiveDemo } from "@/features/case-study/components/LiveDemo";
 import { cn } from "@/lib/cn";
 
 const WIDE = "(max-width: 1360px) 92vw, 1264px";
@@ -86,7 +85,7 @@ export function CaseStudyArchive({
   project: ProjectSlot;
   next: ProjectSlot;
 }) {
-  const { screens = [], visualSystem, redesign } = project.caseStudy ?? {};
+  const { screens = [], visualSystem } = project.caseStudy ?? {};
   const diagrams = getDiagrams(project);
   const images = screens.map(({ imageSrc, imageAlt, title }) => ({
     src: imageSrc,
@@ -100,8 +99,6 @@ export function CaseStudyArchive({
   return (
     <div className="case-deep text-cream-50">
       <Container>
-        {redesign?.demo && <LiveDemo demo={redesign.demo} />}
-
         {hasMaterial && (
           <section aria-labelledby="archive" className="mb-24 space-y-20 md:mb-32 md:space-y-28">
             <h2

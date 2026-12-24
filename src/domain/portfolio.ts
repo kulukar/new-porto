@@ -76,24 +76,39 @@ export interface CaseStudyDecision {
   flows?: readonly CaseStudyFlow[];
 }
 
-/** Work done on the same product after the project ended. */
-/** A working copy of the design, served from public/demos. */
-export interface CaseStudyDemo {
-  src: string;
-  title: string;
-  heading: string;
-  body: string;
-  /** Stands in for the demo on small screens, where it opens full screen. */
-  poster: CaseStudyPicture;
-}
-
+/** Work done on the same product after the project ended. It has its own page. */
 export interface CaseStudyRedesign {
   heading: string;
   intro: string;
   before: CaseStudyPicture;
   after: CaseStudyPicture;
+  page: { label: string; href: string };
+}
+
+/** A working copy of a redesign, served from public/demos. */
+export interface RedesignDemo {
+  src: string;
+  /** Where phones start, when the redesign has screens made for them. */
+  phoneSrc?: string;
+  title: string;
+}
+
+export interface RedesignFrameGroup {
+  title: string;
+  body: string;
+  frames: readonly { title: string; src: string; width: number; height: number }[];
+}
+
+export interface RedesignPageContent {
+  title: string;
+  href: string;
+  description: string;
+  /** The real project it started from. */
+  project: { title: string; href: string };
+  next: { title: string; href: string };
+  demo: RedesignDemo;
   points: readonly { title: string; body: string; picture: CaseStudyPicture }[];
-  demo?: CaseStudyDemo;
+  frameGroups: readonly RedesignFrameGroup[];
 }
 
 export interface CaseStudyScreen {
@@ -172,7 +187,6 @@ export interface RedesignSlot {
   title: string;
   summary: string;
   href: string;
-  hasDemo?: boolean;
   shot: ProjectShot;
 }
 

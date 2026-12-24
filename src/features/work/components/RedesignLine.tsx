@@ -102,7 +102,7 @@ export function RedesignLine({
           className="grid grid-cols-2 gap-y-12 md:grid-cols-3 md:gap-y-16"
           style={{ columnGap: `${GAP}cqw` }}
         >
-          {items.map(({ title, summary, href, hasDemo, shot }, index) => (
+          {items.map(({ title, summary, href, shot }, index) => (
             <HangingSheet
               key={href}
               index={index}
@@ -123,8 +123,7 @@ export function RedesignLine({
                 {summary}
               </p>
               <p className={NOTE}>
-                {hasDemo ? "See it and try it" : "See the redesign"}{" "}
-                <span aria-hidden="true">→</span>
+                See it and try it <span aria-hidden="true">→</span>
               </p>
             </HangingSheet>
           ))}

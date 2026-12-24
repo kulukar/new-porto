@@ -160,42 +160,6 @@ export const smartClassroomCaseStudy: CaseStudy = {
       kind: "window",
       caption: "My redesign",
     },
-    points: [
-      {
-        title: "The generator explains itself",
-        body: "The photo became a cutaway, and each reading points at the part it comes from. Green marks the parts that move the energy along, so students can follow it from fuel to electricity.",
-        picture: {
-          image: { path: "/projects/smart-classroom/proof-new-engine", widths: [640, 1200] },
-          width: 728,
-          height: 612,
-          alt: "Cutaway generator with lines from temperature, engine speed, NOx, torque, and active power to their parts",
-          kind: "window",
-        },
-      },
-      {
-        title: "One lane for each reading",
-        body: "Playback used to draw every line in one chart. Now each reading gets its own lane on a shared timeline, so you can see what the torque did at the moment the voltage dipped.",
-        picture: {
-          image: { path: "/projects/smart-classroom/proof-new-playback", widths: [640, 1400] },
-          width: 1392,
-          height: 660,
-          alt: "Playback with six readings in separate lanes and one playhead across all of them",
-          kind: "window",
-        },
-      },
-    ],
-    demo: {
-      src: "/demos/genset-lab/index.html",
-      title: "Genset Lab demo",
-      heading: "Go on, press the red button",
-      body: "This one really runs. Change the speed, pull the emergency stop, then open Playback and replay a run. The data is made up, so nothing can break.",
-      poster: {
-        image: { path: "/projects/smart-classroom/proof-new-engine", widths: [640, 1200] },
-        width: 728,
-        height: 612,
-        alt: "",
-        kind: "window",
-      },
-    },
+    page: { label: "Step inside Genset Lab", href: "/redesigns/genset-lab" },
   },
 };

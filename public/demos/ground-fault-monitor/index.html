@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ground Fault Monitor demo</title>
+<meta name="claude:search" content="Interactive demo of Ground Fault Monitor, a dashboard that watches leakage current on locomotive traction motors. Click wheels on a side view of a locomotive, explore a rail map, read charts and tables, and follow a ground fault from detection to repair across a desktop workshop role and a phone depot role. White and light grey SaaS look with black accents, red for faults. All data is fictional.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dialog"></dialog>
+<dialog id="drawer"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+<input type="file" id="photo" accept="image/jpeg,image/png" hidden>
+<script src="icons.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
