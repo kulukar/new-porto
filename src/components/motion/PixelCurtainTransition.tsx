@@ -64,6 +64,7 @@ export function PixelCurtainTransition() {
       const anchor = (event.target as HTMLElement | null)?.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
       if (anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      if ("noCurtain" in anchor.dataset) return;
 
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin) return;
