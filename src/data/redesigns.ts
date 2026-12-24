@@ -14,7 +14,7 @@ export const gensetLab: RedesignPageContent = {
   ...GENSET_LAB,
   description:
     "My redesign of Smart Classroom, a dashboard for a diesel generator lab. Kill the engine, start it again, and look through every screen.",
-  project: { title: "Smart Classroom", href: "/work/smart-classroom" },
+  project: { title: "Smart Classroom", href: "/work/smart-classroom#redesign" },
   next: GROUND_FAULT_MONITOR,
   demo: { src: "/demos/genset-lab/index.html", title: "Genset Lab" },
   points: [
@@ -48,7 +48,7 @@ export const groundFaultMonitor: RedesignPageContent = {
   ...GROUND_FAULT_MONITOR,
   description:
     "My redesign of Ground Detector, a dashboard that watches locomotive motors for ground faults. Pick a wheel, and look through every screen.",
-  project: { title: "Ground Detector", href: "/work/ground-detector" },
+  project: { title: "Ground Detector", href: "/work/ground-detector#redesign" },
   next: GENSET_LAB,
   demo: {
     src: "/demos/ground-fault-monitor/index.html",

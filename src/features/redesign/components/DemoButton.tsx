@@ -10,6 +10,11 @@ import {
 import type { RedesignDemo } from "@/domain/portfolio";
 import { pauseSmoothScroll, resumeSmoothScroll } from "@/lib/smoothScroll";
 
+/** Room at the end of each demo screen, so the back button never covers the
+    last lines, and its messages appear above the button. */
+const ROOM_FOR_BACK =
+  "body:not(:has(.phone)), .pscroll { padding-bottom: 5.5rem !important } #toasts { margin-bottom: 4.5rem }";
+
 /** Anything inside a demo that Escape should close before the demo itself. */
 const OPEN_POPUP =
   ".pop, dialog[open], #inbox:not([hidden]), #menu:not([hidden])";
@@ -40,7 +45,11 @@ function DemoDialog({
   /** Keys pressed inside the frame never reach this page on their own. */
   function handleLoad(event: SyntheticEvent<HTMLIFrameElement>) {
     const frame = event.currentTarget.contentWindow;
-    frame?.addEventListener(
+    if (!frame) return;
+    const style = frame.document.createElement("style");
+    style.textContent = ROOM_FOR_BACK;
+    frame.document.head.append(style);
+    frame.addEventListener(
       "keydown",
       ({ key }) => {
         if (key === "Escape" && !frame.document.querySelector(OPEN_POPUP)) onClose();
@@ -57,23 +66,19 @@ function DemoDialog({
         event.preventDefault();
         onClose();
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-[#141817] text-white open:flex open:flex-col"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-white"
     >
-      <div className="flex items-center justify-between gap-4 px-4 py-2 sm:px-6">
-        <p className="font-hand text-2xl leading-none">{title}</p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-11 cursor-pointer px-3 text-base font-semibold underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-white"
-        >
-          Close
-        </button>
-      </div>
+      <button type="button" onClick={onClose} className="redesign-pill demo-back">
+        <span aria-hidden="true">←</span>
+        <span>
+          Back<span className="max-sm:sr-only"> to {title}</span>
+        </span>
+      </button>
       <iframe
         src={window.matchMedia("(max-width: 639px)").matches ? phoneSrc : src}
         title={title}
         onLoad={handleLoad}
-        className="min-h-0 w-full flex-1 bg-white"
+        className="block size-full"
       />
     </dialog>
   );
@@ -91,12 +96,26 @@ export function DemoButton({
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
+  /* The open demo is a step in the history, so the phone's back gesture
+     closes it instead of leaving the page. */
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = () => setIsOpen(false);
+    window.addEventListener("popstate", close);
+    return () => window.removeEventListener("popstate", close);
+  }, [isOpen]);
+
+  function open() {
+    window.history.pushState(null, "");
+    setIsOpen(true);
+  }
+
   return (
     <>
-      <button type="button" onClick={() => setIsOpen(true)} className={className}>
+      <button type="button" onClick={open} className={className}>
         {children}
       </button>
-      {isOpen && <DemoDialog demo={demo} onClose={() => setIsOpen(false)} />}
+      {isOpen && <DemoDialog demo={demo} onClose={() => window.history.back()} />}
     </>
   );
 }

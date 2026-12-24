@@ -4,6 +4,7 @@ import { VariantImage } from "@/components/ui/VariantImage";
 import { type LightboxImage, ZoomableImage } from "@/components/ui/ZoomableImage";
 import type { RedesignPageContent } from "@/domain/portfolio";
 import { DemoButton } from "@/features/redesign/components/DemoButton";
+import { FloatingBack } from "@/features/redesign/components/FloatingBack";
 import { STAGE_LINK } from "@/features/redesign/components/StageHeader";
 import { cn } from "@/lib/cn";
 
@@ -79,7 +80,8 @@ export function RedesignPage({
 }) {
   return (
     <main className={cn("min-h-svh overflow-x-clip pb-16 md:pb-24", className)}>
-      {stage}
+      <div id="stage">{stage}</div>
+      <FloatingBack href={project.href} label={project.title} />
 
       <section aria-label="What changed" className={cn(EDGE, "pt-24 md:pt-36")}>
         {points.map(({ title: heading, body, picture }) => (
