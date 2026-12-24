@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genset Lab interactive demo</title>
+<meta name="claude:search" content="Interactive demo of Genset Lab, a generator training dashboard for a diesel engine teaching lab. Start and stop the engine, move the speed and brake sliders, watch gauges and callouts on a cutaway generator, record a run, then replay it on stacked charts. Also has history, class, user and device tables and three roles. Pale grey canvas, white cards, green for energy. All data is fictional.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="header"></header>
+<main id="main" tabindex="-1"></main>
+<dialog id="dialog"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept=".csv,text/csv" hidden>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

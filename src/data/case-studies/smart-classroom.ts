@@ -140,4 +140,26 @@ export const smartClassroomCaseStudy: CaseStudy = {
     short: "In use on campus at Politeknik Negeri Semarang.",
     body: "Students and lecturers at Politeknik Negeri Semarang use it on campus. Students get to see how a generator works, because they monitor it live on the web.",
   },
+  redesign: {
+    heading: "And past the bridge",
+    intro:
+      "After the project I redesigned it on my own and called it Genset Lab. It's an exploration, not the version the campus uses, and the names and readings in it are made up.",
+    before: {
+      image: { path: "/projects/smart-classroom/shot", widths: [640, 1080, 1738] },
+      width: 1738,
+      height: 1013,
+      alt: "The original dashboard with a sidebar, a small photo of the generator, and multicolored gauges",
+      kind: "window",
+      caption: "The original",
+    },
+    after: {
+      image: { path: "/projects/smart-classroom/proof-new-dashboard", widths: [640, 1400] },
+      width: 1440,
+      height: 1098,
+      alt: "The redesigned dashboard with a large cutaway generator between the controls and the readings",
+      kind: "window",
+      caption: "My redesign",
+    },
+    page: { label: "Step inside Genset Lab", href: "/redesigns/genset-lab" },
+  },
 };

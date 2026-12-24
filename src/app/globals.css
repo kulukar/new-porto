@@ -2559,3 +2559,438 @@ sakuga-tabs:not(:defined) {
     var(--night-top) min(30rem, 100%)
   );
 }
+
+/* Redesign pages: one product at full size on a plain page, with one number. */
+.redesign-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.genset-number,
+.loco-number {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+
+.genset-number {
+  margin: 2.25rem 0 0 0.75rem;
+  font-size: min(37vw, 13rem);
+}
+
+.genset-power {
+  margin: 1.5rem 1.25rem 0;
+  color: #5d6764;
+  font-size: 1.125rem;
+}
+
+.genset-kw {
+  margin-left: 0.4rem;
+  color: #00805a;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.genset-engine {
+  position: relative;
+  width: 130%;
+  max-width: 44rem;
+  margin: 1.5rem 0 1.5rem -8%;
+}
+
+.genset-engine img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.genset-grey {
+  filter: grayscale(1);
+}
+
+/* Color travels from the engine to the generator as it comes up to speed. */
+.genset-live {
+  --edge: calc(var(--glow) * 116%);
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(90deg, #000 calc(var(--edge) - 14%), transparent var(--edge));
+}
+
+.genset-controls {
+  display: grid;
+  gap: 1.75rem;
+  margin: auto 1.25rem 2rem;
+}
+
+.genset-kill {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  width: fit-content;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1.3125rem;
+  font-weight: 600;
+}
+
+.genset-kill:focus-visible,
+.loco-wheel:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 8px;
+}
+
+.genset-knob {
+  width: clamp(4.5rem, 7.2vw, 6.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e02d2d;
+  transition:
+    transform 0.12s,
+    background-color 0.3s;
+}
+
+.genset-kill:hover .genset-knob {
+  transform: scale(1.04);
+}
+
+.genset-kill:active .genset-knob {
+  transform: scale(0.9);
+}
+
+.genset-speed {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin-top: 0.25rem;
+  appearance: none;
+  background: linear-gradient(90deg, #141817 var(--at), #cdd3d0 var(--at)) center / 100% 4px
+    no-repeat;
+  cursor: grab;
+}
+
+.genset-speed:active {
+  cursor: grabbing;
+}
+
+.genset-speed:disabled {
+  cursor: default;
+}
+
+.genset-speed:focus-visible {
+  outline: 3px solid #141817;
+  outline-offset: 4px;
+}
+
+.genset-speed::-webkit-slider-thumb {
+  width: 2rem;
+  height: 2rem;
+  appearance: none;
+  border: 3px solid #141817;
+  border-radius: 50%;
+  background: radial-gradient(circle, #141817 0.45rem, #fff 0.5rem);
+}
+
+.genset-speed::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid #141817;
+  border-radius: 50%;
+  background: radial-gradient(circle, #141817 0.45rem, #fff 0.5rem);
+}
+
+.loco-words {
+  margin-top: 2.25rem;
+  padding-inline: 1.25rem;
+}
+
+.loco-number {
+  margin-left: -0.04em;
+  font-size: min(29vw, 11rem);
+  transition: color 0.3s;
+}
+
+.loco-note {
+  max-width: 21rem;
+  margin-top: 1.5rem;
+  color: #55545b;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.loco-track {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.loco-train {
+  position: relative;
+  width: 77.5rem;
+  padding-bottom: 4rem;
+}
+
+.loco-wheel {
+  position: absolute;
+  top: calc((100% - 4rem) * 0.805);
+  width: 8%;
+  aspect-ratio: 1;
+  border: 3px solid rgb(255 255 255 / 75%);
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition:
+    border-color 0.2s,
+    scale 0.2s;
+}
+
+.loco-wheel:hover {
+  border-color: #fff;
+  scale: 1.06;
+}
+
+.loco-wheel[aria-pressed="true"] {
+  border-width: 7px;
+  border-color: #fff;
+  scale: 1.16;
+}
+
+.loco-wheel-worst[aria-pressed="true"] {
+  border-color: #e02d3c;
+}
+
+.loco-wheel span {
+  position: absolute;
+  top: calc(100% + 1.5rem);
+  left: 50%;
+  color: #5c5b62;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.loco-wheel[aria-pressed="true"] span {
+  top: calc(100% + 1rem);
+  color: #151517;
+  font-size: 1.75rem;
+}
+
+.loco-wheel-worst[aria-pressed="true"] span {
+  color: #d92536;
+}
+
+.loco-hint {
+  padding: 1rem 1.25rem 2rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+@media (min-width: 1024px) {
+  .redesign-stage {
+    height: 100svh;
+    min-height: 40rem;
+  }
+
+  .genset-number {
+    position: absolute;
+    top: max(9.5rem, 17.5svh);
+    left: 4vw;
+    margin: 0;
+    font-size: min(23vw, 37svh);
+  }
+
+  .genset-power {
+    position: absolute;
+    top: max(9.5rem, 17.5svh);
+    right: 5vw;
+    margin: 0;
+    font-size: 1.3125rem;
+    text-align: right;
+  }
+
+  .genset-kw {
+    display: block;
+    margin: 0;
+    font-size: clamp(2.25rem, 3.2vw, 3.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .genset-engine {
+    position: absolute;
+    right: 2vw;
+    bottom: 1.5svh;
+    width: min(67vw, (100svh - 15rem) * 1.545);
+    max-width: none;
+    margin: 0;
+  }
+
+  .genset-controls {
+    position: absolute;
+    bottom: 5svh;
+    left: 5vw;
+    gap: 7svh;
+    width: 22vw;
+    margin: 0;
+  }
+
+  .loco-words {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-top: 3svh;
+    padding-inline: 5vw;
+  }
+
+  .loco-number {
+    font-size: clamp(6rem, min(16.4vw, (100svh - 26.8vw - 17rem) * 1.2), 24rem);
+  }
+
+  .loco-note {
+    margin-top: 0;
+    font-size: 1.3125rem;
+  }
+
+  .loco-track {
+    overflow: visible;
+  }
+
+  .loco-train {
+    width: 112vw;
+    margin-left: -6vw;
+  }
+
+  .loco-hint {
+    position: absolute;
+    bottom: 1.4rem;
+    left: 50%;
+    padding: 0;
+    transform: translateX(-50%);
+  }
+}
+
+.redesign-frames {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2.5rem 2rem;
+  margin-top: 2rem;
+}
+
+/* Two desktop screens to a row, everything else to the same scale. */
+.redesign-frames li {
+  flex: none;
+  width: max(9.5rem, var(--scale) * 100%);
+}
+
+.redesign-frame {
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px rgb(20 24 23 / 12%);
+}
+
+.redesign-phones {
+  gap: 2.5rem 1.25rem;
+}
+
+.redesign-phones li {
+  width: calc(50% - 0.625rem);
+}
+
+.redesign-phones .redesign-frame {
+  border-radius: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .redesign-frames:not(.redesign-phones) li {
+    width: calc(var(--scale) * (50% - 1rem));
+  }
+
+  .redesign-phones li {
+    width: calc((100% - 6.25rem) / 6);
+  }
+}
+
+/* The way back out of a redesign, floating over whatever is on screen. */
+.redesign-pill {
+  position: fixed;
+  z-index: 40;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  border-radius: 999px;
+  background: #141817;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 22%),
+    0 12px 32px -6px rgb(20 24 23 / 45%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.demo-back {
+  gap: 0.5rem;
+  padding-inline: 1.375rem;
+  cursor: pointer;
+}
+
+.demo-back:hover,
+.floating-back a:hover {
+  background: #2c3331;
+}
+
+.demo-back:focus-visible,
+.floating-back a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+
+.floating-back {
+  transition:
+    opacity 0.2s,
+    translate 0.25s ease-out;
+}
+
+.floating-back-hidden {
+  opacity: 0;
+  translate: -50% 1.5rem;
+}
+
+.floating-back a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-inline: 1.375rem 1.125rem;
+  border-radius: 999px 0 0 999px;
+}
+
+.floating-back a:last-child {
+  padding-inline: 1.125rem 1.25rem;
+  border-left: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 0 999px 999px 0;
+}
+
+@media (max-width: 639px) {
+  /* Clear of the demos' own tab bar and add button. */
+  .demo-back {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom));
+    left: 1rem;
+    translate: none;
+  }
+}

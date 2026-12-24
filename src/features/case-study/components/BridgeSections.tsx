@@ -198,23 +198,17 @@ function Redesign({ redesign }: { redesign: CaseStudyRedesign }) {
           {redesign.heading}
         </h2>
         <p className={cn("mt-4", BODY)}>{redesign.intro}</p>
+        <Link
+          href={redesign.page.href}
+          className="nav-wood nav-wood-button mt-6 inline-flex min-h-13 items-center gap-2 px-6 pb-1 text-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--work-text)"
+        >
+          {redesign.page.label} <span aria-hidden="true">→</span>
+        </Link>
       </Words>
       <div className="mt-8 grid items-start gap-8 md:grid-cols-2 lg:gap-12">
         <Picture picture={redesign.before} className="case-picture-free" />
         <Picture picture={redesign.after} className="case-picture-free" />
       </div>
-      {redesign.points.map(({ title, body, picture }) => (
-        <div
-          key={title}
-          className="mt-20 grid items-center gap-7 md:mt-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16"
-        >
-          <Words>
-            <h3 className={HEADING}>{title}</h3>
-            <p className={cn("mt-4", BODY)}>{body}</p>
-          </Words>
-          <Picture picture={picture} />
-        </div>
-      ))}
     </section>
   );
 }

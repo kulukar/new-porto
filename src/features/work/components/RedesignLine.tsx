@@ -123,7 +123,7 @@ export function RedesignLine({
                 {summary}
               </p>
               <p className={NOTE}>
-                See the redesign <span aria-hidden="true">→</span>
+                See it and try it <span aria-hidden="true">→</span>
               </p>
             </HangingSheet>
           ))}

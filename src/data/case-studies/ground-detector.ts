@@ -190,29 +190,6 @@ export const groundDetectorCaseStudy: CaseStudy = {
       kind: "window",
       caption: "My redesign",
     },
-    points: [
-      {
-        title: "The locomotive is the interface",
-        body: "Each traction motor sits on its own wheel. The one with the most faults shows up before you read a single number.",
-        picture: {
-          image: { path: "/projects/ground-detector/proof-new-locomotive", widths: [640, 900] },
-          width: 900,
-          height: 360,
-          alt: "Side view of a locomotive with a count under each wheel and TM3 circled in red",
-          kind: "window",
-        },
-      },
-      {
-        title: "Every fault gets an owner",
-        body: "Detect, acknowledge, assign, repair, resolve. Workshop and depot follow the same event, and the depot can do its part from a phone.",
-        picture: {
-          image: { path: "/projects/ground-detector/proof-new-phones", widths: [640, 1235] },
-          width: 1235,
-          height: 852,
-          alt: "Three phone screens: the depot today, the progress of one event, and notes with photos",
-          kind: "cutout",
-        },
-      },
-    ],
+    page: { label: "Step inside Ground Fault Monitor", href: "/redesigns/ground-fault-monitor" },
   },
 };

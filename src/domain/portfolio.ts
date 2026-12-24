@@ -76,13 +76,39 @@ export interface CaseStudyDecision {
   flows?: readonly CaseStudyFlow[];
 }
 
-/** Work done on the same product after the project ended. */
+/** Work done on the same product after the project ended. It has its own page. */
 export interface CaseStudyRedesign {
   heading: string;
   intro: string;
   before: CaseStudyPicture;
   after: CaseStudyPicture;
+  page: { label: string; href: string };
+}
+
+/** A working copy of a redesign, served from public/demos. */
+export interface RedesignDemo {
+  src: string;
+  /** Where phones start, when the redesign has screens made for them. */
+  phoneSrc?: string;
+  title: string;
+}
+
+export interface RedesignFrameGroup {
+  title: string;
+  body: string;
+  frames: readonly { title: string; src: string; width: number; height: number }[];
+}
+
+export interface RedesignPageContent {
+  title: string;
+  href: string;
+  description: string;
+  /** The real project it started from. */
+  project: { title: string; href: string };
+  next: { title: string; href: string };
+  demo: RedesignDemo;
   points: readonly { title: string; body: string; picture: CaseStudyPicture }[];
+  frameGroups: readonly RedesignFrameGroup[];
 }
 
 export interface CaseStudyScreen {
@@ -174,8 +200,8 @@ export interface SelectedWorkContent {
     heading: string;
     description: string;
     items: readonly RedesignSlot[];
-    /** One note per sheet that is still being drawn. */
-    soon: readonly [string, string];
+    /** One note per sheet that is still being drawn, the character on the last one. */
+    soon: readonly string[];
   };
 }
 
