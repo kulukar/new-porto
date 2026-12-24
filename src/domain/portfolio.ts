@@ -174,8 +174,8 @@ export interface SelectedWorkContent {
     heading: string;
     description: string;
     items: readonly RedesignSlot[];
-    /** One note per sheet that is still being drawn. */
-    soon: readonly [string, string];
+    /** One note per sheet that is still being drawn, the character on the last one. */
+    soon: readonly string[];
   };
 }
 

@@ -225,7 +225,23 @@ export const selectedWorkContent: SelectedWorkContent = {
           kind: "window",
         },
       },
+      {
+        title: "Genset Lab",
+        summary:
+          "Smart Classroom again, with the generator itself in the middle: every reading points at the part it comes from.",
+        href: "/work/smart-classroom#redesign",
+        shot: {
+          image: {
+            path: "/projects/smart-classroom/hang-redesign",
+            widths: [480, 960],
+          },
+          width: 1440,
+          height: 960,
+          alt: "The redesigned Smart Classroom dashboard, pale grey with a large cutaway generator in the middle",
+          kind: "window",
+        },
+      },
     ],
-    soon: ["On the drawing board", "Drawing the first lines"],
+    soon: ["Drawing the first lines"],
   },
 };
